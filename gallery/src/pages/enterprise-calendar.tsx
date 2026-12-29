@@ -38,7 +38,7 @@ function EditableDemo() {
           重新生成
         </Button>
       }
-      status={<InlineNotice tone="info" message="国家安排已取到" testId="enterprise-calendar-demo-status" />}
+      status={<InlineNotice tone="info" message="已同步国家放假安排" testId="enterprise-calendar-demo-status" />}
       renderDayPopover={(day, close) => (
         <CompanyCalendarDayEditor
           day={day}

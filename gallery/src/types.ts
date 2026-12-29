@@ -23,6 +23,8 @@ export interface GalleryPage {
   group: GalleryGroup;
   /** 本页演示到的公共导出名(组件名);覆盖率检查按它核对。 */
   covers: readonly string[];
+  /** 整屏展示页(如示例应用):占满陈列区视口,不包外边距与陈列页头。 */
+  fullViewport?: boolean;
   /** 懒加载:注册表本身不引入任何组件,覆盖率单测与 Playwright 可以直接 import。 */
   load: () => Promise<{ default: ComponentType }>;
 }

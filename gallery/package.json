@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "playwright test",
-    "bundle": "node ./scripts/check-bundle.mjs"
+    "bundle": "node ./scripts/check-bundle.mjs",
+    "readme:shots": "node ./scripts/readme-shots.mjs"
   },
   "dependencies": {
     "@easy-enterprise/ui": "workspace:*"

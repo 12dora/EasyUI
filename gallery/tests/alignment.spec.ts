@@ -40,6 +40,7 @@ const CORE_PAGES: readonly string[] = [
   "plate-input",
   "segmented",
   "shell",
+  "showcase",
   "stat",
   "status-badge",
   "tabs",

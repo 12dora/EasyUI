@@ -1,58 +1,166 @@
-# EasyUI(`@easy-enterprise/ui`)
+# EasyUI
 
-面向企业内部应用的 React 组件与界面库:提供设计令牌、应用外壳、页面模板、表单与表格套件,以及登录、会话、设置等企业通用界面。基于 React 19 + TypeScript,样式采用 Tailwind v4 与 `src/theme.css` 令牌。当前处于 0.x 阶段,次版本号可能包含破坏性变更(附升级步骤,见 [`CHANGELOG.md`](CHANGELOG.md))。
+面向企业后台的 React 组件库，提供应用外壳、数据表格、表单、图表、登录与权限界面和页面模板，适用于 CRM、ERP、OA 等管理系统。
 
-## 宿主如何使用
+基于 React 19、TypeScript、Tailwind CSS v4 和 Ant Design 6。
 
-以版本化 tarball(`easy-enterprise-ui-X.Y.Z.tgz`)分发,放进宿主 `frontend/vendor/`,用 `file:` 依赖安装;不发布到 registry,包内是 TypeScript 源码,宿主用 `transpilePackages` 编译。安装、升级、Tailwind `@source`、`easyui-doctor` 与 `easyui-codemod` 见 [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md)。
+[在线演示](https://12dora.github.io/EasyUI/) · [组件文档](docs/COMPONENTS.md) · [更新记录](CHANGELOG.md) · [English](#english)
 
-页面编写规则(随包发布,给开发者与 AI agent):[`UI-RULES.md`](UI-RULES.md)。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview-light.png" alt="EasyUI 企业后台示例：侧栏导航、指标卡、趋势图、待办与合同表格">
+</picture>
 
-## Peer 依赖
+## 功能
 
-- 必需:`react` / `react-dom` ≥ 19、`motion` ≥ 12。
-- 可选:`antd` ^6.5.2(用于 `./table` 及其子路径、`./antd`、`./enterprise/authorization`、`./enterprise-local-accounts`、`./enterprise-usage`、`./ai-assistant`、`./upload/preview`、`./watermark/react`、`./watermark/settings`、`./next/antd`、`./testing/vitest-env` 等入口;宿主固定 `6.5.2`)、`@ant-design/cssinjs`、`@tiptap/*`(仅 `./rich-text`)、`next` ≥ 16(仅 `./next`、`./next/antd`)。
-- 门禁:`eslint` ≥ 9、`typescript` ≥ 5(`easyui-check-smells` 与 `eslint-smells` 片段使用)。
+| 模块 | 内容 |
+| --- | --- |
+| 应用外壳 | 侧栏、顶栏、手机导航、页头、面包屑、通知中心 |
+| 页面模板 | 列表页、详情页、工作台、设置页、表单页 |
+| 数据表格 | 服务端与本地表格、可编辑表格、树形展开、列设置、筛选、合计、手机卡片 |
+| 表单 | 等宽列栅格、分步表单、实体选择、地区与地址、富文本、附件 |
+| 图表 | 折线、柱状、条形、环形、组合图、热力格、指标卡 |
+| 企业功能 | 登录与会话、账号安全、权限控件、公司日历、使用统计、明水印与隐水印 |
+| 文档与文件 | PDF 预览、长文阅读、文件浏览、打印、导出 |
+| 外观 | 浅色与深色、主题色、表格密度、中英文界面 |
+| 移动端 | 响应式布局、触屏操作、钉钉 H5 适配 |
+| 质量工具 | ESLint 规则、代码门禁、Playwright 布局检查、升级脚本 |
 
-`dayjs`、`qrcode`、`@rc-component/form`、`react-easy-crop`、`react-hotkeys-hook` 随包安装,只被用到它们的入口按需加载。
+## 界面
 
-## 入口
+| 数据表格 | 表单 |
+| --- | --- |
+| ![React 数据表格：筛选、排序、合计与分页](docs/images/table.png) | ![React 企业表单：分组与多列布局](docs/images/form.png) |
 
-公共入口以 `package.json` 的 `exports` 为准,各入口的导出名见 [`api-surface.json`](api-surface.json)。根入口重新导出布局 / 外壳 / 企业面 / 数据 / 模板;`./antd` / `./table` / `./charts` 与重界面只走子路径(见 [`docs/COMPONENTS.md`](docs/COMPONENTS.md))。新代码按名字使用最具体的子路径入口。
+| 图表 | 公司日历 |
+| --- | --- |
+| ![React 图表：折线、柱状、条形与环形图](docs/images/charts.png) | ![公司日历：全年放假与调休安排](docs/images/calendar.png) |
 
-边界:`src/` 不 import 宿主代码(不含 `@/…`、`next/…`,`src/next` 除外)。
+| 智能识别 | 手机 |
+| --- | --- |
+| ![智能识别：从邮件提取内容并逐项核对](docs/images/ai-assistant.png) | <img src="docs/images/overview-phone.png" alt="EasyUI 手机端界面" width="280"> |
 
-## 在本仓库开发
+全部组件见[在线演示](https://12dora.github.io/EasyUI/)。
+
+## 快速开始
+
+以 Vite 项目为例，要求 Node.js 22 及以上。
+
+**1. 安装**
 
 ```bash
-pnpm install
-pnpm gates:changed   # 开发内循环:只查改动文件
-bash scripts/gates.sh --failed    # 修完后只重跑上次失败的测试文件(可再跑 gates:changed 补受影响的)
-pnpm gates           # 发版前 / CI 全量:smells、api:check、typecheck、vitest 并行
-pnpm gallery:dev     # 组件陈列站,http://127.0.0.1:5177
-pnpm release:pack    # 打包并验收,产物在 dist-pack/
+pnpm add "github:12dora/EasyUI#v0.118.2" react react-dom motion@12 antd@6.5.2
+pnpm add -D tailwindcss @tailwindcss/vite @types/node
 ```
 
-其他脚本:`pnpm lint`(坏味道棘轮)、`pnpm typecheck`、`pnpm api:surface` / `pnpm api:check`(公共 API 快照)、`pnpm pack:check`、`pnpm bundle:check`。陈列站与浏览器回归见 [`gallery/README.md`](gallery/README.md)。
+在 `vite.config.ts` 中启用 `@tailwindcss/vite`。
+
+**2. 引入样式**
+
+```css
+/* src/index.css，导入顺序不可调整 */
+@import "@easy-enterprise/ui/layers.css";
+@import "tailwindcss";
+@import "@easy-enterprise/ui/theme.css";
+@import "@easy-enterprise/ui/table.css";
+
+@source "../node_modules/@easy-enterprise/ui/src";
+```
+
+**3. 挂载 Provider**
+
+```tsx
+// src/main.tsx
+import "./index.css";
+import { EasyAntdProvider } from "@easy-enterprise/ui/antd";
+import { EasyUIProvider } from "@easy-enterprise/ui/core";
+import { createRoot } from "react-dom/client";
+import { App } from "./App";
+
+createRoot(document.getElementById("root")!).render(
+  <EasyUIProvider locale="zh-CN">
+    <EasyAntdProvider locale="zh-CN">
+      <App />
+    </EasyAntdProvider>
+  </EasyUIProvider>,
+);
+```
+
+**4. 使用组件**
+
+```tsx
+// src/App.tsx
+import { Card, CardHeader } from "@easy-enterprise/ui/primitives/card";
+import { ClientTable, moneyColumn } from "@easy-enterprise/ui/table";
+
+interface Contract {
+  id: string;
+  customer: string;
+  amount: number;
+}
+
+const CONTRACTS: Contract[] = [
+  { id: "HT-2026-101", customer: "示例科技", amount: 120000 },
+  { id: "HT-2026-102", customer: "星河物流", amount: 86000 },
+];
+
+export function App() {
+  return (
+    <Card flush>
+      <CardHeader title="合同" count={CONTRACTS.length} />
+      <ClientTable<Contract>
+        testId="contracts"
+        rowKey="id"
+        rows={CONTRACTS}
+        columns={[
+          { title: "合同编号", dataIndex: "id" },
+          { title: "客户", dataIndex: "customer" },
+          moneyColumn({ title: "金额" }, { pick: (row) => row.amount, currency: "CNY" }),
+        ]}
+      />
+    </Card>
+  );
+}
+```
+
+Next.js 项目见 [Next 适配](docs/NEXT.md)，离线安装与版本升级见[安装与升级](docs/DISTRIBUTION.md)。
+
+## 依赖
+
+- 必需：`react`、`react-dom` ≥ 19，`motion` ≥ 12，`tailwindcss` v4。
+- 可选：`antd` 6.5.2（表格、表单等），`@tiptap/*`（富文本），`next` ≥ 16（Next 适配）。
+
+完整列表见 `package.json`，公共入口与导出见 [`api-surface.json`](api-surface.json)。当前为 0.x 版本，次版本可能包含不兼容变更，升级步骤见[更新记录](CHANGELOG.md)。
 
 ## 文档
 
-| 文档 | 内容 |
+| 主题 | 文档 |
 | --- | --- |
-| [`UI-RULES.md`](UI-RULES.md) | 页面编写规则与对应的 lint / 巡检 |
-| [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件参考 |
-| [`docs/DESIGN-SPEC.md`](docs/DESIGN-SPEC.md) | 令牌、尺寸、分层、手机与钉钉、组件契约 |
-| [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) | 发布、宿主安装与升级、doctor / codemod |
-| [`docs/GATES.md`](docs/GATES.md) | 坏味道门禁、eslint 插件规则、CI 与本地门禁 |
-| [`docs/testing.md`](docs/testing.md) | `./testing` 与 Playwright 几何巡检 |
-| [`docs/enterprise.md`](docs/enterprise.md) | 企业界面:会话、登录、登出、设置、权限引导、公共区 |
-| [`docs/permission.md`](docs/permission.md) | `./permission` 权限感知按钮与链接 |
-| [`docs/APPEARANCE.md`](docs/APPEARANCE.md) | 主题、主色、密度与首屏脚本 |
-| [`docs/WORKSPACE.md`](docs/WORKSPACE.md)、[`docs/COMPACT.md`](docs/COMPACT.md) | 工作区外框、紧凑外壳 |
-| [`docs/NEXT.md`](docs/NEXT.md)、[`docs/DINGTALK.md`](docs/DINGTALK.md)、[`docs/DINGTALK-DEVICE-CHECKLIST.md`](docs/DINGTALK-DEVICE-CHECKLIST.md) | Next 适配、钉钉 H5、真机检查表 |
-| [`docs/CHARTS.md`](docs/CHARTS.md)、[`docs/PDF.md`](docs/PDF.md)、[`docs/READER.md`](docs/READER.md)、[`docs/WATERMARK.md`](docs/WATERMARK.md) | 图表、PDF 预览、阅读器、水印 |
-| [`CHANGELOG.md`](CHANGELOG.md) | 更新记录 |
+| 组件 | [组件参考](docs/COMPONENTS.md)、[图表](docs/CHARTS.md)、[PDF 预览](docs/PDF.md)、[长文阅读](docs/READER.md) |
+| 设计 | [设计规范](docs/DESIGN-SPEC.md)、[页面编写规则](UI-RULES.md)、[外观](docs/APPEARANCE.md)、[工作区](docs/WORKSPACE.md)、[紧凑外壳](docs/COMPACT.md) |
+| 接入 | [安装与升级](docs/DISTRIBUTION.md)、[Next](docs/NEXT.md)、[钉钉 H5](docs/DINGTALK.md)、[真机检查](docs/DINGTALK-DEVICE-CHECKLIST.md) |
+| 企业功能 | [登录、会话与设置](docs/enterprise.md)、[权限](docs/permission.md)、[水印](docs/WATERMARK.md)、[使用统计](docs/USAGE.md) |
+| 质量 | [代码门禁](docs/GATES.md)、[测试工具](docs/testing.md) |
+
+## 本地开发
+
+```bash
+pnpm install
+pnpm gallery:dev     # 组件演示：http://127.0.0.1:5177
+pnpm gates:changed   # 检查改动
+pnpm gates           # 完整检查
+```
+
+`src/` 不得引用具体应用的代码。陈列站说明见 [`gallery/README.md`](gallery/README.md)。
+
+## 反馈
+
+问题与建议请提交 [Issue](https://github.com/12dora/EasyUI/issues)。
+
+## English
+
+EasyUI is a React component library for enterprise admin panels: app shell, data tables, forms, charts, authentication and permission screens, and page templates. It is built with React 19, TypeScript, Tailwind CSS v4 and Ant Design 6, with light and dark themes, responsive layouts, and Chinese and English UI text. [Live demo](https://12dora.github.io/EasyUI/)
 
 ## 许可证
 
-[Apache License 2.0](LICENSE)。
+[Apache License 2.0](LICENSE)

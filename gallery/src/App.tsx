@@ -1,7 +1,8 @@
 import { EasyAntdProviderZh } from "@easy-enterprise/ui/antd/provider-zh";
+import { AppearanceProvider, DEFAULT_SITE_APPEARANCE, type ColorScheme, type SiteAppearanceSettings } from "@easy-enterprise/ui/appearance";
 import { EmptyState } from "@easy-enterprise/ui/primitives/empty-state";
 import { Toaster } from "@easy-enterprise/ui/primitives/toaster";
-import { Component, lazy, Suspense, useState, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
+import { Component, lazy, Suspense, useMemo, useState, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
 
 import { GalleryNav, GalleryPageHeader, GalleryToolbar } from "./app-chrome";
 import { useGalleryRoute } from "./demo";
@@ -39,28 +40,58 @@ function lazyPage(page: GalleryPage): LazyExoticComponent<ComponentType> {
   return component;
 }
 
-function PageStage({ page, width }: { page: GalleryPage | undefined; width: GalleryWidth }) {
-  // 手机宽度:舞台固定 390px;舞台是工作区容器,ws-* 变体按它的宽度生效。
-  const frame = width === "phone" ? "w-[390px] max-w-full border border-hairline bg-paper p-4" : "w-full";
+/** 从 hash 查询参数读外观明暗(`?scheme=dark|light`);未指定返回 undefined,让 AppearanceProvider 保持被动。 */
+function schemeParamOf(params: URLSearchParams): ColorScheme | null {
+  const value = params.get("scheme");
+  return value === "dark" || value === "light" ? value : null;
+}
+
+function LoadedPage({ page, bare }: { page: GalleryPage; bare: boolean }) {
+  const Page = lazyPage(page);
+  const full = Boolean(page.fullViewport);
+  const pageClass = full ? (bare ? "h-dvh min-w-0" : "h-full min-w-0 [&>div]:h-full") : "flex min-w-0 flex-col gap-8";
+  const body = (
+    <PageLoadBoundary key={page.id} pageId={page.id}>
+      <Suspense fallback={<div className="p-4 text-body text-ink-faint">加载中</div>}>
+        <div className={pageClass} data-gallery-page={page.id}>
+          <Page />
+        </div>
+      </Suspense>
+    </PageLoadBoundary>
+  );
+  if (bare || full) return body;
   return (
-    <div className={`easy-workspace mx-auto min-w-0 ${frame}`} data-test-id="gallery-stage" data-width={width === "phone" ? "390" : "fluid"}>
-      {page ? <LoadedPage page={page} /> : <EmptyState kind="notFound" size="page" title="页面不存在" testId="gallery-not-found" />}
+    <div className="flex min-w-0 flex-col gap-6">
+      <GalleryPageHeader page={page} />
+      {body}
     </div>
   );
 }
 
-function LoadedPage({ page }: { page: GalleryPage }) {
-  const Page = lazyPage(page);
+function PageStage({ page, width, bare }: { page: GalleryPage | undefined; width: GalleryWidth; bare: boolean }) {
+  const full = Boolean(page?.fullViewport);
+  const phoneFrame = full ? "h-full w-[390px] max-w-full border-x border-hairline bg-paper" : "w-[390px] max-w-full border border-hairline bg-paper p-4";
+  const fluidFrame = full ? "h-full w-full" : "w-full";
+  const frame = width === "phone" ? phoneFrame : fluidFrame;
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <GalleryPageHeader page={page} />
-      <PageLoadBoundary key={page.id} pageId={page.id}>
-        <Suspense fallback={<div className="text-body text-ink-faint">加载中</div>}>
-          <div className="flex min-w-0 flex-col gap-8" data-gallery-page={page.id}>
-            <Page />
-          </div>
-        </Suspense>
-      </PageLoadBoundary>
+    <div className={`easy-workspace mx-auto min-w-0 ${frame}`} data-test-id="gallery-stage" data-width={width === "phone" ? "390" : "fluid"}>
+      {page ? <LoadedPage page={page} bare={bare} /> : <EmptyState kind="notFound" size="page" title="页面不存在" testId="gallery-not-found" />}
+    </div>
+  );
+}
+
+function GalleryShell({ activeId, page, width, onWidthChange }: { activeId: string; page: GalleryPage | undefined; width: GalleryWidth; onWidthChange: (next: GalleryWidth) => void }) {
+  const full = Boolean(page?.fullViewport);
+  const mainClass = full ? "h-[calc(100dvh-3rem)] min-w-0 overflow-hidden" : "min-w-0 p-4 md:p-6";
+  return (
+    <div className="min-h-screen bg-paper-deep md:flex">
+      <GalleryNav activeId={activeId} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <GalleryToolbar activeId={activeId} width={width} onWidthChange={onWidthChange} />
+        <main className={mainClass}>
+          <PageStage page={page} width={width} bare={false} />
+        </main>
+      </div>
     </div>
   );
 }
@@ -70,18 +101,25 @@ export function App() {
   const [width, setWidth] = useState<GalleryWidth>("fluid");
   const activeId = route.id || (GALLERY_PAGES[0]?.id ?? "");
   const page = findGalleryPage(activeId);
+  const bare = route.params.get("bare") === "1";
+  const scheme = schemeParamOf(route.params);
+  const siteAppearance = useMemo<SiteAppearanceSettings | undefined>(
+    () => (scheme ? { ...DEFAULT_SITE_APPEARANCE, colorScheme: scheme } : undefined),
+    [scheme],
+  );
+  const bareClass = page?.fullViewport ? "min-h-dvh bg-paper" : "min-h-dvh bg-paper-deep p-6";
   return (
-    <EasyAntdProviderZh>
-      <div className="min-h-screen bg-paper-deep md:flex">
-        <GalleryNav activeId={activeId} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <GalleryToolbar activeId={activeId} width={width} onWidthChange={setWidth} />
-          <main className="min-w-0 p-4 md:p-6">
-            <PageStage page={page} width={width} />
-          </main>
-        </div>
-      </div>
-      <Toaster labels={{ dismiss: "关闭" }} />
-    </EasyAntdProviderZh>
+    <AppearanceProvider site={siteAppearance}>
+      <EasyAntdProviderZh>
+        {bare ? (
+          <div className={bareClass}>
+            <PageStage page={page} width="fluid" bare />
+          </div>
+        ) : (
+          <GalleryShell activeId={activeId} page={page} width={width} onWidthChange={setWidth} />
+        )}
+        <Toaster labels={{ dismiss: "关闭" }} />
+      </EasyAntdProviderZh>
+    </AppearanceProvider>
   );
 }

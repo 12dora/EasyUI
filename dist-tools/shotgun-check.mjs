@@ -1,5 +1,5 @@
 // shotgun-check.mjs (EasyUI 霰弹门禁独立版)
-// easyui-version: 0.118.1
+// easyui-version: 0.118.2
 // body-sha256: f4f4f6db206f6db41a831b12940889e8ebc4077ea7a3387d690494125c576ddb
 // 本文件由 EasyUI 的 scripts/build-shotgun-standalone.mjs 生成,请勿手改;升级时用 EasyUI 的 scripts/vendor-shotgun.sh 覆盖。
 // 只依赖 node 内置模块;typescript 取运行目录(cwd)里宿主自己的。口径见 EasyUI docs/GATES.md「霰弹门禁」。

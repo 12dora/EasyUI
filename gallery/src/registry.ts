@@ -9,6 +9,8 @@ export { GALLERY_GROUPS, type GalleryGroup, type GalleryPage } from "./types";
  * 覆盖率单测(coverage.test.ts)与 Playwright 用例都直接 import 它,不能把页面代码拖进来。
  */
 export const GALLERY_PAGES: readonly GalleryPage[] = [
+  // 首项是默认页
+  { id: "showcase", title: "示例应用", group: "布局", covers: [], fullViewport: true, load: () => import("./pages/showcase") },
   // 基础
   {
     id: "foundations",

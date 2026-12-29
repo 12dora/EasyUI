@@ -48,7 +48,12 @@ export function GalleryNav({ activeId }: { activeId: string }) {
       className="sticky top-0 hidden h-screen w-56 shrink-0 overflow-y-auto border-r border-hairline bg-paper md:block"
       data-part="gallery-nav"
     >
-      <div className="flex h-12 items-center px-4 text-card-title font-semibold text-ink">EasyUI 组件陈列</div>
+      <div className="flex h-12 items-center justify-between gap-2 px-4">
+        <span className="text-card-title font-semibold text-ink">EasyUI 组件陈列</span>
+        <a href="https://github.com/12dora/EasyUI" target="_blank" rel="noreferrer" className="text-caption text-action hover:underline" data-test-id="gallery-nav-github">
+          GitHub
+        </a>
+      </div>
       <NavSearch query={query} onQueryChange={setQuery} />
       <nav className="flex flex-col gap-4 px-2 pb-6" aria-label="组件页面">
         {groups.length === 0 ? <div className="px-2 text-caption text-ink-faint" data-test-id="gallery-nav-empty">无匹配页面</div> : null}

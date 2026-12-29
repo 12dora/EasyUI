@@ -4,6 +4,15 @@
 0.x 次版本号可以含破坏性变更,一律写在「破坏性变更」里。
 宿主以 `vendor/easy-enterprise-ui-X.Y.Z.tgz` + `file:` 引用,安装见 `docs/DISTRIBUTION.md`。更早版本的记录未收录。
 
+## 0.118.2
+
+宿主无需改动即可升级。
+
+### 新增
+
+- 在线演示与示例应用页；README 增加安装步骤、示例代码和界面截图。
+- 支持从 GitHub 按版本标签安装：`pnpm add "github:12dora/EasyUI#v0.118.2"`。
+
 ## 0.118.1
 
 宿主无需改动即可升级。
