@@ -4,6 +4,21 @@
 0.x 次版本号可以含破坏性变更,一律写在「破坏性变更」里。
 宿主以 `vendor/easy-enterprise-ui-X.Y.Z.tgz` + `file:` 引用,安装见 `docs/DISTRIBUTION.md`。更早版本的记录未收录。
 
+## 0.119.0
+
+宿主无需改动即可升级。可见变化:姓名带括号备注时,文字头像改取姓名里的字。
+
+### 新增
+
+- `FlowTreeCanvas`(新入口 `@easy-enterprise/ui/flow-tree`):自上而下的树形流程画布。分支并排展开后自动汇合,支持嵌套、提前结束的分支、终点标记(`endLabel`)与判断次序(`ordered`);卡片标题区(`icon` / `label` / `typeLabel`)由库绘制,正文(`renderStep`)可选且为空时不占位;可插入步骤(缩放低于 60% 时隐藏「⊕」不改布局)、新增 / 左右移动 / 删除分支、收起分支、标记问题、高亮路径;只读、窄屏与高亮路径时不显示编辑控件。首次显示适配画布宽度且不低于 67%,宿主改 `selectedId` 即展开所在分支并滚动到该项。键盘可完成选中、移动、插入与删除。
+- `useCanvasZoom`、`CanvasZoomViewport`、`CanvasZoomBar`(新入口 `@easy-enterprise/ui/primitives/canvas-zoom`):任意可滚动画布的缩放。按档缩放、适配画布、Ctrl / ⌘ + 滚轮以指针为中心缩放、`reveal(element)` 只滚动画布自身。
+- `PersonTag`、`PersonTagGroup`(`@easy-enterprise/ui/primitives/person-tag`,同时从 `@easy-enterprise/ui/primitives` 导出):头像 + 姓名 + 可选状态;多人时折叠为「+N」,可展开浮层或以纯文字显示(`overflow="text"`,用于可点卡片内)。
+- `UserAvatar` 新增 `size="2xs"`(24px,单字)。
+
+### 修复
+
+- `UserAvatar` 与 `avatarInitials` 取字时忽略姓名后的括号备注:「王小明（北区）」显示「小明」,不再取到备注或括号。
+
 ## 0.118.3
 
 宿主无需改动即可升级。

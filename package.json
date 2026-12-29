@@ -1,6 +1,6 @@
 {
   "name": "@easy-enterprise/ui",
-  "version": "0.118.3",
+  "version": "0.119.0",
   "description": "面向企业后台的 React 组件库：应用外壳、数据表格、表单、图表、登录与权限界面和页面模板。",
   "keywords": [
     "react",
@@ -75,6 +75,7 @@
     "./search-ui": "./src/search/ui.ts",
     "./sortable": "./src/sortable/index.ts",
     "./file-browser": "./src/file-browser/index.ts",
+    "./flow-tree": "./src/flow-tree/index.ts",
     "./upload": "./src/upload/index.ts",
     "./upload/preview": "./src/upload/preview.ts",
     "./demo": "./src/demo/index.ts",
@@ -100,6 +101,7 @@
     "./primitives/avatar": "./src/primitives/avatar.tsx",
     "./primitives/badge": "./src/primitives/badge.tsx",
     "./primitives/button": "./src/primitives/button.tsx",
+    "./primitives/canvas-zoom": "./src/primitives/canvas-zoom.tsx",
     "./primitives/card": "./src/primitives/card.tsx",
     "./primitives/card-body": "./src/primitives/card-body.tsx",
     "./primitives/card-header": "./src/primitives/card-header.tsx",
@@ -163,6 +165,7 @@
     "./primitives/page-state": "./src/primitives/page-state.tsx",
     "./primitives/panel-surface": "./src/primitives/panel-surface.tsx",
     "./primitives/pending-label": "./src/primitives/pending-label.tsx",
+    "./primitives/person-tag": "./src/primitives/person-tag.tsx",
     "./primitives/popover-surface": "./src/primitives/popover-surface.tsx",
     "./primitives/portal": "./src/primitives/portal.tsx",
     "./primitives/progress-bar": "./src/primitives/progress-bar.tsx",

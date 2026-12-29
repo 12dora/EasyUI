@@ -5,6 +5,7 @@ import { UserAvatar } from "@easy-enterprise/ui";
 import { Demo, StateGrid, Variant } from "../demo";
 
 const SIZES = [
+  { value: "2xs", label: "单字" },
   { value: "xs", label: "超小" },
   { value: "sm", label: "小号" },
   { value: "md", label: "中号" },

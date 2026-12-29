@@ -111,6 +111,9 @@ import { EASY_WATERMARK_LABEL_CATALOG } from "./watermark/watermark-labels";
 import { SAVE_BAR_LABEL_CATALOG } from "./primitives/save-bar-labels";
 import { RECORD_NAVIGATOR_LABEL_CATALOG } from "./primitives/record-navigator-labels";
 import { TOGGLE_GRID_LABEL_CATALOG } from "./primitives/toggle-grid-labels";
+import { CANVAS_ZOOM_LABEL_CATALOG } from "./primitives/canvas-zoom-labels";
+import { PERSON_TAG_LABEL_CATALOG } from "./primitives/person-tag-labels";
+import { FLOW_TREE_LABEL_CATALOG } from "./flow-tree/flow-tree-labels";
 
 /**
  * 库内全部默认文案目录:新增带文案的组件必须登记在这里,zh-CN / en 键一致、字符串非空。
@@ -240,6 +243,9 @@ const CATALOGS: readonly BilingualLabels<object>[] = [
   DESIGNER_ISSUE_LABEL_CATALOG,
   VIEWPORT_PANEL_LABEL_CATALOG,
   PROTECTED_IMAGE_LABEL_CATALOG,
+  CANVAS_ZOOM_LABEL_CATALOG,
+  PERSON_TAG_LABEL_CATALOG,
+  FLOW_TREE_LABEL_CATALOG,
   enterpriseCatalog(),
 ];
 

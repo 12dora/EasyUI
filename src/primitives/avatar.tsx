@@ -10,9 +10,11 @@ import { hasUnsafeUrlShape } from "../errors/scrub";
  * 供顶栏身份菜单与权限引导页等共用。
  */
 
-type AvatarSize = "xs" | "sm" | "md" | "lg";
+type AvatarSize = "2xs" | "xs" | "sm" | "md" | "lg";
 
 const SIZE_CLASS: Record<AvatarSize, string> = {
+  /** 24px:PersonTag 等紧凑人名标签里的头像,单字缩写。 */
+  "2xs": "h-6 w-6 text-caption",
   /** 32px:48px 顶栏里的头像(按钮本身 36px 命中区)。 */
   xs: "h-8 w-8 text-caption",
   sm: "h-9 w-9 text-caption",
@@ -86,12 +88,18 @@ export function UserAvatar({ name, avatarUrl, size = "sm", className = "", testI
       className={`${sizeClass} flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-full bg-action-soft font-semibold text-action-ink ${className}`}
       data-test-id={testId}
     >
-      <span aria-hidden="true">{avatarInitials(name)}</span>
+      <span aria-hidden="true">{size === "2xs" ? singleInitial(name) : avatarInitials(name)}</span>
     </span>
   );
 }
 
 const HAN = /\p{Script=Han}/u;
+
+/** 取字前去掉姓名后的括号备注(「王小明（北区）」→「王小明」),否则会取到备注或括号;整串都是备注时原样返回。 */
+function bareName(name: string): string {
+  const trimmed = name.trim();
+  return trimmed.replace(/\s*[(（].*$/u, "") || trimmed;
+}
 
 /**
  * 头像里的字:中文名按企业通讯录惯例取名不取姓 —— 两字名整名(李芳)、三字及以上取后两字(王小明 → 小明、
@@ -99,7 +107,7 @@ const HAN = /\p{Script=Han}/u;
  * 按码点切分(`Array.from`),不会切开一个字;绝不加省略号。
  */
 export function avatarInitials(name: string): string {
-  const trimmed = name.trim();
+  const trimmed = bareName(name);
   const compact = trimmed.replace(/\s+/g, "");
   if (HAN.test(compact)) {
     const chars = Array.from(compact);
@@ -108,4 +116,12 @@ export function avatarInitials(name: string): string {
   const parts = trimmed.split(/\s+/).filter(Boolean);
   if (parts.length >= 2) return `${Array.from(parts[0])[0] ?? ""}${Array.from(parts[parts.length - 1])[0] ?? ""}`.toUpperCase();
   return (Array.from(compact).slice(0, 2).join("") || "ET").toUpperCase();
+}
+
+/** 2xs(24px) 头像只能放一个字:中文名取末字(王小明 → 明、李芳 → 芳),其余取首字母大写(Ada Lovelace → A)。 */
+function singleInitial(name: string): string {
+  const compact = bareName(name).replace(/\s+/g, "");
+  const chars = Array.from(compact);
+  if (chars.length === 0) return "E";
+  return (HAN.test(compact) ? chars[chars.length - 1] : chars[0])!.toUpperCase();
 }

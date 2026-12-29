@@ -53,7 +53,7 @@
 **1. 安装**
 
 ```bash
-pnpm add "github:12dora/EasyUI#v0.118.3" react react-dom motion@12 antd@6.5.2
+pnpm add "github:12dora/EasyUI#v0.119.0" react react-dom motion@12 antd@6.5.2
 pnpm add -D tailwindcss @tailwindcss/vite @types/node
 ```
 

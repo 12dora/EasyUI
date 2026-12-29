@@ -467,7 +467,7 @@ default 时长全部取自 `DURATION`；subtle 由 default 派生（时长 ×0.6
 | `CountSegmentBar` | `size` | xs / sm / md | 轨道高 6 / 8 / 12 | sm |
 | `CompositionBar` | `size` | xs / sm / md | 轨道高 6 / 8 / 12 | md |
 | `StarRating` | `size` | sm / md | 星 14 / 20（§2.4） | md |
-| `UserAvatar` / `EntityAvatar` | `size` | xs / sm / md / lg | 32 / 36 / 40 / 56（§2.4） | sm |
+| `UserAvatar` / `EntityAvatar` | `size` | 2xs（仅 `UserAvatar`）/ xs / sm / md / lg | 24 / 32 / 36 / 40 / 56（§2.4；2xs 为单字缩写） | sm |
 | `Card` / `ChartCard` | `size` | sm / md / lg | 内边距与标题带（§2.2） | md |
 | `List` / `ListRow` | `size` | sm / md / lg | 行内边距与前导列（§2.3） | md |
 | `EmptyState` | `size` | compact / section / page | 卡片内 / 页面区块 / 整页（page 缺省 `surface="card"`，宿主不再自包卡片） | section |
@@ -582,6 +582,8 @@ antd 的 CSS-in-JS 样式注入 `antd` 层（`EasyAntdConfig` 默认 `layer`）�
 | `Section` | 页内分区；`actions` 在窄屏换行后仍靠右 | 自写选择器给操作区补 `margin-left: auto` |
 | `Badge` | 只表示需要关注的流程状态、计数、少见的异常标记；正常态用文字（`StatusBadge` 的 `none`）；数值列（金额 / 数量 / 计数，`align: "right"` 的列 lint 也按数值列算）**永远不放**徽标；日期这类非数值单元格里确需标记时，徽标放在值的**左侧** | 单独占一行；当分类标签堆叠；表示普通属性；给正常态（已启用 / 已付款 / 已完成）上色 |
 | `Delta` | 环比 / 同比变化，必须同时给 `caption`（对比基准，如「较上月」） | 只写「+5.2%」不写基准；越低越好的指标忘记 `invert` |
+| `CanvasZoomViewport` / `CanvasZoomBar` / `useCanvasZoom` | 可缩放画布（流程图、平面图等独立于业务内容）：`useCanvasZoom` 管理档位步进、`fit()`（一次性全览且不超 100%，水平居中顶端对齐）、`reveal(el)`（仅滚动视口本身且留 24px 余量）与 Ctrl / ⌘ + 滚轮连续锚点缩放；`CanvasZoomViewport` 按自然尺寸 × 比例撑开滚动盒；`CanvasZoomBar` 为带边框浮层工具栏（`role="toolbar"`，由宿主 `className` 定位） | 缩放时用 `scrollIntoView` 拖滚外层页面；把画布缩放耦合进某一个流程或图表组件；在无缩放需求的长页面滥用 |
+| `FlowTreeCanvas` | 自顶向下流程树画布（审批流、报修 / 工单处理流等步骤与并排条件 / 并行分支）：卡片标题区（`icon` / `label` / `typeLabel`）由库绘制，可选 `renderStep` 仅负责正文（为空时不画分隔线与空白），`renderBranch` 定制胶囊分支表头（两者内容均必须非交互）；有序分叉（`ordered`）在非固定分支前标顺位号，可选 `endLabel` 在主干末尾与终结卡片下方画终点标记；选中、折叠、键盘导航与右下角缩放条由画布承接（首显适配宽度且不低于 67%，缩放低于 60% 时隐藏「⊕」而不改布局），`selectedId` 变化时自动展开祖先分支并最小滚动定位；缺失编辑回调、处于只读 / 高亮模式（`highlightedIds` 非 null）或紧凑视口时自动隐藏编辑控件；文案目录 `FLOW_TREE_LABEL_CATALOG`（仅 `./flow-tree` 子路径） | 在 `renderStep` 重复绘制步骤标题；在 `renderStep` / `renderBranch` 内放按钮、链接或输入框；在画布里写死具体审批或表单字段；用 `scrollIntoView` 拖滚宿主页面 |
 | `DesignerWorkspace` | 设计器类全屏工作区（表单 / 流程 / 报表设计）：`bar` 顶栏 + `overlay` 细条插槽 + 三栏 `palette` / `canvas` / `inspector` 各自滚动；`view` 非 null / undefined 即单栏（预览 / 加载 / 错误），null / undefined 即三栏（`preview ? <Preview /> : null` 照常回三栏），三栏若同时给出则保持挂载、叠在单栏之下不可见（`inert` + `aria-hidden`，不用 `display:none`），回到编辑时画布滚动位置与分组展开状态还在，三栏都没给时不渲染空栅格；模态层 `role="dialog"` + `aria-modal`，名称取 `aria-label`（缺省文案目录「设计器」，`labels` / `locale`）；经 `Portal` 挂到 `body` 盖住外壳，根节点是工作区容器（`easy-workspace`，层内 `ws-*` 按层宽生效，打开期间是 `useWorkspaceWidth` 的所有者）；挂载期间外壳 `inert`（`keep` 缺省留 `[data-toaster]`），层里打开的弹层保持可交互（层重挂时也不被冻住），卸载还原；Esc 不关闭；窄屏 `56px | 1fr | 320px`、≥ 1280px `248px | 1fr | 360px`，`paletteCompact` 是窄屏图标条（不给则左栏两档都是 248px）；testId：`-overlay` / `-body` / `-panes` / `-palette` / `-canvas` / `-inspector` / `-view` | 宿主为预览 / 加载另留一套外壳；在层里自己再套 `easy-workspace`；把字段类型、画布拖放、校验、保存塞进库；在工作区里再套 AppShell；用 Esc 关掉未保存的设计稿 |
 | `InspectorSection` | 属性面板分区：细线分隔 + `text-caption` 小标题；`collapsible` 时标题是折叠按钮（`aria-expanded`），`forceOpen` 在分区有问题时强制展开且点不收起；testId：`-toggle` / `-body` | 有问题的分组仍可折上；手写 `text-[12px]` 小标题与箭头 |
 | `IssueList` + `issuesUnder` / `issueAt` / `firstIssue` | 按路径定位的问题（`{ path, message }`，点分前缀，`fields.1` 不匹配 `fields.10`）：画布顶部「N 个问题」按钮，点一下 `onJump(issues[0])`，宿主把路径映射到选区 / 页签；总数只在这一处 `aria-live` 播报；没有问题时不显示按钮；点击不冒泡；testId：`-jump` / `-live` | 逐卡片挂 live region；库里解析宿主的路径语法；问题为 0 时显示「0 个问题」 |
@@ -686,6 +688,7 @@ antd 的 CSS-in-JS 样式注入 `antd` 层（`EasyAntdConfig` 默认 `layer`）�
 | `ImagePreview` / `ProtectedImageGallery` | 附件图片放大查看（`./upload/preview`）。 | 用 antd `<Image>` 当缩略图 |
 | `ImageCropDialog` | 选图后先裁剪再上传。 | 原图直接上传再由后端裁 |
 | `EntityAvatar` | 公司、项目、产品头像（固定分类色）。 | 给人物用（用 `UserAvatar`） |
+| `PersonTag` / `PersonTagGroup` | 负责人、处理人、参与人等紧凑人员展示（24px 高，`2xs` 头像 + 自动截断姓名 + 可选状态）；多人用 `PersonTagGroup` 按 `max` 折叠为 `+N`，放在可点卡片内传 `overflow="text"`（避免嵌套按钮，隐藏姓名保留读屏）。 | 在可点卡片里用默认 `overflow="popover"` 造成按钮套按钮；自拼头像 + 姓名 + `StatusBadge` |
 | `EntityPicker` | 客户、人员、产品等远程选择。 | 一次拉全量再前端过滤；名称没回来时显示原始 id |
 | `AddressPicker` | 录入地址 / 地点；搜索 / 反查 / 静态图由宿主注入。 | 把地图服务密钥交给库 |
 | `RegionCascader` | 省 / 市（`levels={3}` 再加区县），值是 GB/T 2260 代码。 | 用自由文本框填省市区 |

@@ -3,7 +3,7 @@
  * Import from `@easy-enterprise/ui` (the package barrel) or directly, e.g.
  * `import { Button } from "@easy-enterprise/ui/primitives/button"`.
  * 较重的专用界面不进本入口,只走各自子路径:`date-calendar`、`schedule-calendar`、`remote-screen`、
- * `saved-filters`(含 `useSavedFilters`)、`designer-workspace`、`version-history-drawer`、`attachment-field`。
+ * `saved-filters`(含 `useSavedFilters`)、`designer-workspace`、`version-history-drawer`、`attachment-field`、`canvas-zoom`。
  */
 
 export { Button, type ButtonProps } from "./button";
@@ -73,6 +73,7 @@ export { TabList, TabPanel, tabPanelId, tabTriggerId, type TabDefinition, type T
 export { Toaster, type ToasterProps } from "./toaster";
 export { useOverlayMotion, useExitPresence, type OverlayMotion, type ExitPresence, type ExitPresenceOptions } from "./use-overlay-motion";
 export { UserAvatar, avatarInitials } from "./avatar";
+export { PersonTag, PersonTagGroup, type PersonTagGroupProps, type PersonTagItem, type PersonTagProps, type PersonTagStatus } from "./person-tag";
 export { EntityAvatar, entityInitials, entityPaletteIndex, type EntityAvatarProps, type EntityAvatarShape, type EntityAvatarSize } from "./entity-avatar";
 export { StarRating, type StarRatingAccessibleName, type StarRatingDisplayProps, type StarRatingInputProps, type StarRatingLabels, type StarRatingProps, type StarRatingSize } from "./star-rating";
 export { DiffRows, type DiffRow, type DiffRowsLabels, type DiffRowsProps } from "./diff-rows";

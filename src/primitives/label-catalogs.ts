@@ -21,3 +21,4 @@ export { DESIGNER_ISSUE_LABEL_CATALOG } from "./designer-labels";
 export { VIEWPORT_PANEL_LABEL_CATALOG } from "./viewport-panel-labels";
 export { FLOATING_BAR_LABEL_CATALOG, type FloatingBarLabels } from "./floating-bar-labels";
 export { EXPANDABLE_LIST_LABEL_CATALOG, type ExpandableListLabels } from "./expandable-list-labels";
+export { PERSON_TAG_LABEL_CATALOG, type PersonTagLabels } from "./person-tag-labels";

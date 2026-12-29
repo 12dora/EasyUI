@@ -5,6 +5,8 @@
  * 所以 100% 对应 pdfjs 视口 scale = 96 / 72。
  */
 
+import { nextZoomStep } from "../primitives/zoom-steps";
+
 /** pdfjs 视口 scale 1 → CSS 像素(同 pdf.js viewer 的 PDF_TO_CSS_UNITS)。 */
 const PDF_TO_CSS_UNITS = 96 / 72;
 export const PDF_ZOOM_MIN = 50;
@@ -26,8 +28,7 @@ export function clampPage(page: number, total: number): number {
 
 /** 从当前实际百分比走到下一个 / 上一个档位;已在端点则停在端点。 */
 export function stepZoom(currentPercent: number, direction: "in" | "out"): number {
-  if (direction === "in") return PDF_ZOOM_STEPS.find((step) => step > currentPercent + 0.5) ?? PDF_ZOOM_MAX;
-  return [...PDF_ZOOM_STEPS].reverse().find((step) => step < currentPercent - 0.5) ?? PDF_ZOOM_MIN;
+  return nextZoomStep(currentPercent, direction, PDF_ZOOM_STEPS);
 }
 
 /** 适合宽度的百分比:容器内宽 ÷ 页面在 100% 时的宽度。尺寸未知时回落到 100%。 */

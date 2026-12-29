@@ -36,6 +36,12 @@ describe("avatarInitials", () => {
     expect(avatarInitials("alice")).toBe("AL");
   });
 
+  it("姓名后的括号备注不参与取字", () => {
+    expect(avatarInitials("王小明（北区）")).toBe("小明");
+    expect(avatarInitials("Ada Lovelace (North)")).toBe("AL");
+    expect(avatarInitials("（临时）")).not.toBe("");
+  });
+
   it("从不输出省略号,空名回落到占位", () => {
     for (const name of ["王小明", "上官明明", "Ada Lovelace", ""]) expect(avatarInitials(name)).not.toContain("…");
     expect(avatarInitials("   ")).toBe("ET");
@@ -49,6 +55,28 @@ describe("UserAvatar", () => {
     expect(circle.textContent).toBe("小明");
     expect(circle.className).toContain("whitespace-nowrap");
     expect(circle.className).not.toContain("truncate");
+  });
+
+  it("2xs(24px) 头像只显示单字:中文取末字,西文取首字母,单字名原样显示", async () => {
+    const cases: ReadonlyArray<[string, string]> = [
+      ["王小明", "明"],
+      ["李芳", "芳"],
+      ["明", "明"],
+      ["Ada Lovelace", "A"],
+      ["alice", "A"],
+      ["x", "X"],
+      ["   ", "E"],
+    ];
+    for (const [name, expected] of cases) {
+      view = await mount(<UserAvatar name={name} size="2xs" testId="avatar" />);
+      const circle = byTestId(view.host, "avatar");
+      expect(circle.textContent).toBe(expected);
+      expect(circle.className).toContain("h-6");
+      expect(circle.className).toContain("w-6");
+      expect(circle.className).toContain("text-caption");
+      await view.unmount();
+      view = null;
+    }
   });
 
   it("initials 圆圈是 role=img,名称是全名(与 EntityAvatar 一致),字母本身对读屏隐藏", async () => {

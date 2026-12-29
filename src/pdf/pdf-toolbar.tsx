@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Icon } from "../icons/icon";
 import { Button } from "../primitives/button";
+import { ZoomControls } from "../primitives/zoom-controls";
 import { formatPdfLabel } from "./pdf-model";
 import type { PdfPreviewLabels } from "./pdf-preview-labels";
 import { partId } from "../primitives/test-id";
@@ -73,27 +74,6 @@ function PageControls({ labels, testId, numPages, page, onPage }: Pick<PdfToolba
   );
 }
 
-function ZoomControls(props: Pick<PdfToolbarProps, "labels" | "testId" | "numPages" | "percent" | "fit" | "canZoomIn" | "canZoomOut" | "onZoom" | "onFit">) {
-  const { labels, testId, numPages, percent, fit, canZoomIn, canZoomOut, onZoom, onFit } = props;
-  const ready = numPages > 0;
-  return (
-    <div className="flex items-center gap-1">
-      <Button iconOnly variant="ghost" size="sm" aria-label={labels.zoomOut} title={labels.zoomOut} disabled={!ready || !canZoomOut} onClick={() => onZoom("out")} testId={partId(testId, "zoom-out")}>
-        <Icon glyph="minus" />
-      </Button>
-      <span className="min-w-12 text-center text-body tabular-nums text-ink-soft" data-test-id={partId(testId, "zoom")}>
-        {ready ? `${Math.round(percent)}%` : "–"}
-      </span>
-      <Button iconOnly variant="ghost" size="sm" aria-label={labels.zoomIn} title={labels.zoomIn} disabled={!ready || !canZoomIn} onClick={() => onZoom("in")} testId={partId(testId, "zoom-in")}>
-        <Icon glyph="plus" />
-      </Button>
-      <Button variant={fit ? "outline" : "ghost"} size="sm" aria-pressed={fit} disabled={!ready} onClick={onFit} testId={partId(testId, "fit")}>
-        {labels.fitWidth}
-      </Button>
-    </div>
-  );
-}
-
 /** 顶部细工具栏:左 翻页 · 中 缩放 / 适合宽度 ·(查找)· 右 宿主动作(下载、新窗口打开)·(全屏)。 */
 export function PdfToolbar({ actions, find, fullscreen, ...props }: PdfToolbarProps) {
   return (
@@ -105,7 +85,17 @@ export function PdfToolbar({ actions, find, fullscreen, ...props }: PdfToolbarPr
       data-test-id={partId(props.testId, "toolbar")}
     >
       <PageControls {...props} />
-      <ZoomControls {...props} />
+      <ZoomControls
+        percent={props.percent}
+        canZoomIn={props.canZoomIn}
+        canZoomOut={props.canZoomOut}
+        onZoom={props.onZoom}
+        onFit={props.onFit}
+        fit={props.fit}
+        ready={props.numPages > 0}
+        labels={{ zoomIn: props.labels.zoomIn, zoomOut: props.labels.zoomOut, fit: props.labels.fitWidth }}
+        testId={props.testId}
+      />
       {find ? <FindToggle {...props} find={find} /> : null}
       {actions || fullscreen ? (
         <div className="ml-auto flex items-center gap-1">

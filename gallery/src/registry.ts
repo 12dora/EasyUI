@@ -35,7 +35,9 @@ export const GALLERY_PAGES: readonly GalleryPage[] = [
 
   // 布局
   { id: "card", title: "卡片", group: "布局", summary: "承载一组相关内容。", doc: "#card-家族", covers: ["Card", "BlockHeader", "CardHeader", "CardBody", "CardFooter", "CardAction", "CardTitleLink", "CardGrid", "CardInset", "CardInsetScope", "CardHeaderActions", "SourceLine"], load: () => import("./pages/card") },
+  { id: "canvas-zoom", title: "画布缩放", group: "布局", summary: "放大、缩小或适配整张画布。", doc: "#重界面仅子路径", covers: ["CanvasZoomViewport", "CanvasZoomBar"], load: () => import("./pages/canvas-zoom") },
   { id: "designer", title: "设计器工作区", group: "布局", summary: "工具栏、画布与属性面板。", doc: "#重界面仅子路径", covers: ["DesignerWorkspace", "InspectorSection", "IssueList"], load: () => import("./pages/designer") },
+  { id: "flow-tree", title: "流程画布", group: "布局", summary: "设计带分支的流程。", doc: "#重界面仅子路径", covers: ["FlowTreeCanvas"], load: () => import("./pages/flow-tree") },
   { id: "list", title: "列表", group: "布局", summary: "逐行展示记录与操作。", doc: "#详情与指标", covers: ["List", "ListRow"], load: () => import("./pages/list") },
   { id: "split-pane", title: "主从布局", group: "布局", summary: "左侧选择，右侧查看详情。", doc: "#splitpane", covers: ["SplitPane"], load: () => import("./pages/split-pane") },
   { id: "splitter", title: "可拖动分栏", group: "布局", summary: "拖动分隔线调整两侧宽度。", doc: "#splitter", covers: ["Splitter"], load: () => import("./pages/splitter") },
@@ -168,6 +170,7 @@ export const GALLERY_PAGES: readonly GalleryPage[] = [
   { id: "motion", title: "动效", group: "基础", summary: "展开、收起与切换的过渡效果。", doc: "#动效与-esc-层栈", covers: ["Reveal", "CollapseReveal", "ConditionalReveal", "CollapsibleRail", "Disclosure", "ExpandableList", "ExpandableListToggle", "AppendedList", "AsyncStateTransition", "KeepPreviousFrame", "ValueSwap", "KeyedCrossfade"], load: () => import("./pages/motion") },
   { id: "motion-policy", title: "动效策略", group: "基础", summary: "统一开启、减弱或关闭动效。", doc: "#动效与-esc-层栈", covers: ["MotionPolicy", "DataRegion", "DataRegionSkeleton", "CardGridItem"], load: () => import("./pages/motion-policy") },
   { id: "motion-presence", title: "增删动效", group: "基础", summary: "增加、删除和移动内容时的过渡。", doc: "#动效与-esc-层栈", covers: ["ExitCollapse"], load: () => import("./pages/motion-presence") },
+  { id: "person-tag", title: "人员标签", group: "基础", summary: "显示人员及其状态，人数较多时折叠。", doc: "#其他通用件", covers: ["PersonTag", "PersonTagGroup"], load: () => import("./pages/person-tag") },
   { id: "provider", title: "应用级 Provider", group: "基础", maintainer: true, covers: ["EasyUIProvider", "EasyRouterProvider", "RouterLink", "ControlSizeProvider"], load: () => import("./pages/provider") },
 ];
 
