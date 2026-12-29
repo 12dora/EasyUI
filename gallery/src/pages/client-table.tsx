@@ -31,7 +31,7 @@ function ClientDemo() {
   const [selected, setSelected] = useState<Key[]>([]);
   const columns = useMemberColumns(filters);
   return (
-    <Demo title="本地列表" description="28 条成员,每页 10 条;姓名支持拼音与首字母检索,部门多选筛选,入职日期本地排序。">
+    <Demo title="本地列表" description="支持姓名拼音检索、部门多选筛选与本地排序。">
       <Card>
         <CardHeader title="成员" count={MEMBERS.length} meta={selected.length > 0 ? `已选 ${selected.length} 项` : undefined} />
         <CardBody>
@@ -82,7 +82,7 @@ function DensityDemo() {
     setTimeout(() => setSaving(false), 600);
   };
   return (
-    <Demo title="行高偏好" description="TableDensityProvider 挂在外壳上一次,页面里的每张表都跟随。">
+    <Demo title="行高偏好">
       <TableDensityProvider value={density} onChange={save} saving={saving}>
         <div className="flex flex-col gap-3">
           <DensitySwitch />
@@ -98,7 +98,7 @@ function CardsDemo() {
   const [page, setPage] = useState(1);
   const columns = useMemberColumns(filters);
   return (
-    <Demo title="卡片列表" description="紧凑版式(工作区窄于 ws-md)下表格自动换成 TableCards;这里直接渲染。第一列为标题,操作列贴底。">
+    <Demo title="卡片列表">
       <StateGrid columns={2}>
         <Variant label="默认">
           <TableCards<Member>
@@ -114,13 +114,13 @@ function CardsDemo() {
             pagination={{ current: page, pageSize: 4, onChange: (next) => setPage(next) }}
           />
         </Variant>
-        <Variant label="加载中 / 空">
+        <Variant label="加载中与空状态">
           <div className="flex flex-col gap-4">
             <TableCards<Member> testId="members-cards-loading" rowKey="id" columns={columns} rows={[]} labels={TABLE_LABELS} loading />
             <TableCards<Member> testId="members-cards-empty" rowKey="id" columns={columns} rows={[]} labels={TABLE_LABELS} />
           </div>
         </Variant>
-        <Variant label="刷新中（loading / refreshing）">
+        <Variant label="刷新中">
           <div className="flex flex-col gap-4">
             <TableCards<Member> testId="members-cards-refreshing" rowKey="id" columns={columns} rows={MEMBERS.slice(0, 2)} labels={TABLE_LABELS} loading />
             <TableCards<Member> testId="members-cards-refreshing-empty" rowKey="id" columns={columns} rows={[]} labels={TABLE_LABELS} refreshing />
@@ -152,27 +152,22 @@ function ShellDemo() {
   const [sort, setSort] = useState<string | null>(null);
   const [envelope, setEnvelope] = useState<DataTablePagination>({ page: 1, pageSize: 5, totalItems: CONTRACTS.length });
   return (
-    <Demo title="DataTableShell" description="底层封装:排序第三次点击清空(三态),排序串按 field:asc|desc 回调。">
-      <div className="flex flex-col gap-2">
-        <code className="text-caption text-ink-faint" data-test-id="shell-sort">
-          sort = {sort ?? "(未排序)"}
-        </code>
-        <DataTableShell<Contract>
-          testId="contracts-shell"
-          rowKey="id"
-          size="small"
-          scroll={{ x: "max-content" }}
-          columns={SHELL_COLUMNS}
-          dataSource={shellRows(sort, envelope)}
-          pagination={envelope}
-          onPageChange={(page, pageSize) => setEnvelope((current) => ({ ...current, page, pageSize }))}
-          onSortChange={(next) => {
-            setSort(next);
-            setEnvelope((current) => ({ ...current, page: 1 }));
-          }}
-          empty="暂无数据"
-        />
-      </div>
+    <Demo title="表头排序" description="点击表头依次升序、降序、恢复默认。">
+      <DataTableShell<Contract>
+        testId="contracts-shell"
+        rowKey="id"
+        size="small"
+        scroll={{ x: "max-content" }}
+        columns={SHELL_COLUMNS}
+        dataSource={shellRows(sort, envelope)}
+        pagination={envelope}
+        onPageChange={(page, pageSize) => setEnvelope((current) => ({ ...current, page, pageSize }))}
+        onSortChange={(next) => {
+          setSort(next);
+          setEnvelope((current) => ({ ...current, page: 1 }));
+        }}
+        empty="暂无数据"
+      />
     </Demo>
   );
 }
@@ -190,9 +185,9 @@ function ActivateDemo() {
     onRowActivate: (row: Member) => setActive(row.name),
   } as const;
   return (
-    <Demo title="整行激活" description="onRowActivate / rowHref:点击或回车激活,行可聚焦;卡片形态(紧凑版式)同样生效。">
+    <Demo title="整行激活" description="点击或按回车激活整行，表格与卡片一致。">
       <p className="m-0 text-caption text-ink-faint" data-test-id="members-activated">
-        {active ? `已激活:${active}` : "点任意一行"}
+        {active ? `已激活：${active}` : "点击任意一行"}
       </p>
       <StateGrid columns={2}>
         <Variant label="表格">
@@ -218,24 +213,24 @@ const EMPTY_REFRESHING_STATE = { data: [] as Member[], loading: false, refreshin
 function StateDemo() {
   const columns = useMemberColumns(NO_MEMBER_FILTERS);
   return (
-    <Demo title="状态" description="首次加载只转圈；已有行时再加载是刷新态 —— 行留在原地调暗 + 顶边进度条（与 DataTable 同一套）。">
+    <Demo title="状态">
       <StateGrid columns={3}>
         <Variant label="加载中">
           <ClientTable<Member> testId="members-loading" rowKey="id" columns={columns.slice(0, 3)} rows={[]} labels={TABLE_LABELS} loading />
         </Variant>
-        <Variant label="刷新中（rows + loading）">
+        <Variant label="刷新中">
           <ClientTable<Member> testId="members-refreshing" rowKey="id" columns={columns.slice(0, 3)} rows={REFRESH_ROWS} labels={TABLE_LABELS} loading />
         </Variant>
-        <Variant label="state={asyncData}：刷新中">
+        <Variant label="异步态刷新">
           <ClientTable<Member> testId="members-state" rowKey="id" columns={columns.slice(0, 3)} state={REFRESHING_STATE} labels={TABLE_LABELS} />
         </Variant>
-        <Variant label="state={asyncData}：空列表重取">
+        <Variant label="空列表重取">
           <ClientTable<Member> testId="members-state-empty" rowKey="id" columns={columns.slice(0, 3)} state={EMPTY_REFRESHING_STATE} labels={TABLE_LABELS} />
         </Variant>
-        <Variant label="空">
+        <Variant label="暂无数据">
           <ClientTable<Member> testId="members-empty" rowKey="id" columns={columns.slice(0, 3)} rows={[]} labels={TABLE_LABELS} />
         </Variant>
-        <Variant label="不分页(pagination=false)">
+        <Variant label="不分页">
           <ClientTable<Member>
             testId="members-all"
             rowKey="id"

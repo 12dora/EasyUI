@@ -45,7 +45,7 @@ type PrefetchStatus = "idle" | "running" | "done";
 const STATUS_TEXT: Record<PrefetchStatus, string> = {
   idle: "未预取",
   running: "预取中……",
-  done: "预取完成（键已在缓存里时不会再请求）",
+  done: "预取完成",
 };
 
 function phaseText(state: { loading: boolean; refreshing: boolean }): string {
@@ -93,7 +93,7 @@ function PrefetchDemo() {
   return (
     <Demo
       title="预取后挂载"
-      description="先点「预取」，等完成后再「打开面板」：首帧直接是预取的数据，随后静默复查成新一轮结果；不预取直接打开则先出骨架。"
+      description="先点「预取」再「打开面板」，首帧直出缓存。"
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -131,8 +131,8 @@ function ReplaceDemo() {
   };
   return (
     <Demo
-      title="更新函数写穿"
-      description="打开面板后点「合并回包」：replaceAsyncData(key, (prev) => next) 把局部回包合并进现有数据，面板立即改画；复查在途时作废它并重读一次（传 { refetch: false } 不重读）。同 key 的多个面板共用一份请求。"
+      title="局部写穿更新"
+      description="打开面板后点「合并回包」，列表立即更新。"
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">

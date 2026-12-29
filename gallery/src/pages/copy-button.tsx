@@ -8,7 +8,7 @@ import { Demo, StateGrid, Variant } from "../demo";
 export default function CopyButtonPage() {
   return (
     <div data-gallery-page="copy-button" className="flex flex-col gap-8">
-      <Demo title="复制" description="优先剪贴板 API,钉钉 WebView 等环境退回兼容路径;都失败时弹出已选中的文本框供手动复制。">
+      <Demo title="复制" description="点击复制文本，剪贴板不可用时弹出手动复制。">
         <div className="flex items-center gap-2 text-body">
           <span className="tabular-nums">HT-2026-118</span>
           <CopyButton text="HT-2026-118" testId="copy-contract" />
@@ -19,7 +19,7 @@ export default function CopyButtonPage() {
           <Variant label="仅图标">
             <CopyButton text="https://example.com/share/1" iconOnly size="xs" />
           </Variant>
-          <Variant label="outline md">
+          <Variant label="线框中号">
             <CopyButton text="张三" variant="outline" size="md" />
           </Variant>
           <Variant label="English">
@@ -27,7 +27,7 @@ export default function CopyButtonPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="剪贴板不可用" description='默认兜底:文本已选中,按 Ctrl+C / ⌘+C 复制。传 fallback="toast" 改为错误提示。'>
+      <Demo title="剪贴板不可用" description="自动选中文本，按 Ctrl/⌘+C 手动复制。">
         <ManualCopyPreview />
       </Demo>
     </div>

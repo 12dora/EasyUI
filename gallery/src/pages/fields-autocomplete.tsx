@@ -41,19 +41,19 @@ export function AutoCompleteDemo() {
   const [email, setEmail] = useState("");
   const [model, setModel] = useState("");
   return (
-    <Demo title="自动补全" description="FieldAutoComplete:可自由输入;静态建议按拼音 / 首字母过滤(试试「sz」「hangz」),远程建议防抖 + 中止旧请求。">
+    <Demo title="自动补全" description="允许自由输入，支持拼音过滤与远程联想。">
       <StateGrid columns={2}>
-        <Variant label="静态建议(拼音过滤 + 高亮)">
+        <Variant label="静态拼音过滤">
           <Field label="城市">
             <FieldAutoComplete testId="demo-autocomplete-city" value={city} onChange={setCity} options={CITIES} placeholder="输入城市" />
           </Field>
         </Variant>
-        <Variant label="带说明(description 次行,试试「prod-200」)">
+        <Variant label="带副标题说明">
           <Field label="客户型号">
             <FieldAutoComplete testId="demo-autocomplete-model" value={model} onChange={setModel} options={MODELS} placeholder="输入或选择客户型号" />
           </Field>
         </Variant>
-        <Variant label="远程建议">
+        <Variant label="远程联想">
           <Field label="邮箱">
             <FieldAutoComplete testId="demo-autocomplete-email" value={email} onChange={setEmail} suggest={suggestEmail} placeholder="name@example.com" />
           </Field>

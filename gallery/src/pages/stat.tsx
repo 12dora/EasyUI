@@ -10,7 +10,7 @@ const money = (n: number) => formatMoney(n, { currency: "CNY", decimals: 0 });
 
 function GridDemo() {
   return (
-    <Demo title="指标行" description="同一行卡片等高,数值基线对齐。" testId="stat-row">
+    <Demo title="指标行" description="同行卡片等高，数值基线自动对齐。" testId="stat-row">
       <StatGrid columns={4} testId="stat-grid">
         <StatCard label="本月回款" value={1286000} format={money} delta={<Delta value={0.052} caption="较上月" />} trend={TREND} testId="stat-row-1" />
         <StatCard label="新签合同" value={18} unit="份" delta={<Delta value={-0.08} caption="较上月" />} testId="stat-row-2" />
@@ -24,7 +24,7 @@ function GridDemo() {
 /** 数据范围说明在标题行右侧;页脚带只装涨跌 / 对比文字 / 趋势。同一组里有一张卡带页脚,其余卡留同高空带;整组都没有就不留。 */
 function FooterDemo() {
   return (
-    <Demo title="数据范围与页脚带" description="数据范围 / 期间说明在标题行右侧(放不下先省略说明);对比文字写 footnote,跟在涨跌后面。同一组卡等高。" testId="stat-footer">
+    <Demo title="数据范围与页脚" testId="stat-footer">
       <div className="ui-stack-lg">
         <StatGrid columns={4} stagger={false} testId="stat-footer-mixed">
           <StatCard label="合同超发" value={3} unit="条" tone="attention" hint="近 30 天" testId="stat-footer-1" />
@@ -54,7 +54,7 @@ const SEGMENT_FACTS: readonly FactGridItem[] = [
 /** 事实网格:小卡里的「名上值下」事实,行缝 / 列缝取描述列表那组密度变量(比卡片列缝紧)。 */
 function FactGridDemo() {
   return (
-    <Demo title="事实网格" description="卡片里的小事实用 FactGrid(固定多列,行缝随「行距」);不要用 StatGrid 排卡片里的事实。" testId="fact-grid-demo">
+    <Demo title="事实网格" description="卡片内展示多列键值事实，行距更紧凑。" testId="fact-grid-demo">
       <CardGrid columns={3}>
         <Card size="sm">
           <CardHeader title="产品线 A" />
@@ -103,7 +103,7 @@ function StateDemo() {
 /** 加载骨架与数值同高(32px):同一行一张在加载、一张已到数,数值线仍对齐。 */
 function LoadingParityDemo() {
   return (
-    <Demo title="加载前后同高" description="骨架高度 = 数值行高 32px;标签超长单行省略,悬停看全文。" testId="stat-loading-parity">
+    <Demo title="加载前后同高" testId="stat-loading-parity">
       <StatGrid columns={2} stagger={false}>
         <StatCard label="本月回款" value={0} loading testId="stat-loading" />
         <StatCard label="华东区域重点客户季度累计回款金额(含预收)" value={1286000} format={money} testId="stat-loaded" />
@@ -115,7 +115,7 @@ function LoadingParityDemo() {
 /** 进度行:数值与页脚之间的整宽 4px 轨道;同一行没有进度的卡,数值与页脚仍对齐。 */
 function ProgressDemo() {
   return (
-    <Demo title="进度" description="对象写法渲染 4px 轨道，百分比写在 footnote 里；不给进度的卡不占位。" testId="stat-progress">
+    <Demo title="进度条" description="在数值与页脚之间展示完成进度。" testId="stat-progress">
       <StatGrid columns={3} stagger={false}>
         <StatCard label="已修学分" value={36} unit="分" footnote="完成 60%" progress={{ value: 60, "aria-label": "学分完成率" }} testId="stat-progress-1" />
         <StatCard label="学习时长" value={42} unit="小时" footnote="目标 70 小时" testId="stat-progress-2" />
@@ -132,7 +132,7 @@ function PartsDemo() {
   return (
     <Demo title="组成件">
       <StateGrid columns={3}>
-        <Variant label="Delta">
+        <Variant label="涨跌指标">
           <div className="flex flex-col gap-2">
             <Delta value={0.052} labels={{ up: "上升" }} caption="较上月" />
             <Delta value={-0.031} labels={{ down: "下降" }} caption="较上月" />
@@ -140,14 +140,14 @@ function PartsDemo() {
             <Delta value={0.12} invert caption="较上月" />
           </div>
         </Variant>
-        <Variant label="Sparkline">
+        <Variant label="趋势折线">
           <div className="flex flex-col gap-2">
             {TONES.map((tone) => (
               <Sparkline key={tone} values={TREND} tone={tone} area={tone === "accent"} aria-label={`近 7 日趋势 ${tone}`} />
             ))}
           </div>
         </Variant>
-        <Variant label="Sparkline 缺口 / 孤点 / 空 / 范围">
+        <Variant label="缺口与范围">
           <div className="flex flex-col gap-2 text-caption text-ink-faint">
             {/* null 是缺口:横坐标保留,前后都缺的孤立点画成圆点。 */}
             <Sparkline values={[5, 8, null, 9, 12, null, 7, null]} aria-label="含缺失数据" testId="spark-gaps" />
@@ -157,7 +157,7 @@ function PartsDemo() {
             <Sparkline values={[40, 48, 52, 60]} domain={[0, 100]} tone="accent" aria-label="完成率" testId="spark-domain" />
           </div>
         </Variant>
-        <Variant label="AnimatedNumber">
+        <Variant label="滚动数字">
           <div className="flex flex-col gap-2">
             {/* 默认只在首次出现时滚,刷新直接显示新值;animateUpdates 每次变化都滚。 */}
             <AnimatedNumber value={value} format={money} className="text-stat text-ink" />
@@ -177,7 +177,7 @@ function PartsDemo() {
 /** 大额指标卡:value 放 primary="readable" readable="title",标题行右侧 hint 放精确值,不撑高 StatCard。 */
 function ReadableValueDemo() {
   return (
-    <Demo title="主单位换算数值" description="value 放 Money / Quantity(primary=readable, readable=title 保留悬停),精确值放标题行右侧 hint,等宽数字不撑高卡片。" testId="stat-readable">
+    <Demo title="主单位换算" description="大额数值自动换算，标题右侧显示精确值。" testId="stat-readable">
       <StatGrid columns={4} stagger={false}>
         <StatCard label="累计营收" hint="123,456,789.50" value={<Money value={123456789.5} currency="CNY" primary="readable" readable="title" />} delta={<Delta value={0.082} caption="较去年同期" />} testId="stat-readable-1" />
         <StatCard label="净现金流" hint={<Money value={-12500000} />} value={<Money value={-12500000} currency="CNY" primary="readable" readable="title" />} delta={<Delta value={-0.052} caption="较上月" />} testId="stat-readable-2" />

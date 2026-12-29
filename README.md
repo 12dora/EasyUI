@@ -36,9 +36,13 @@
 | --- | --- |
 | ![React 图表：折线、柱状、条形与环形图](docs/images/charts.png) | ![公司日历：全年放假与调休安排](docs/images/calendar.png) |
 
-| 智能识别 | 手机 |
-| --- | --- |
-| ![智能识别：从邮件提取内容并逐项核对](docs/images/ai-assistant.png) | <img src="docs/images/overview-phone.png" alt="EasyUI 手机端界面" width="280"> |
+<table>
+  <tr><th width="72%">智能识别</th><th width="28%">手机</th></tr>
+  <tr>
+    <td><img src="docs/images/ai-assistant.png" alt="智能识别：从邮件提取内容并逐项核对"></td>
+    <td><img src="docs/images/overview-phone.png" alt="EasyUI 手机端界面"></td>
+  </tr>
+</table>
 
 全部组件见[在线演示](https://12dora.github.io/EasyUI/)。
 
@@ -49,7 +53,7 @@
 **1. 安装**
 
 ```bash
-pnpm add "github:12dora/EasyUI#v0.118.2" react react-dom motion@12 antd@6.5.2
+pnpm add "github:12dora/EasyUI#v0.118.3" react react-dom motion@12 antd@6.5.2
 pnpm add -D tailwindcss @tailwindcss/vite @types/node
 ```
 

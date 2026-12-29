@@ -4,7 +4,7 @@ import type { GalleryRoute } from "./types";
 
 /* ---------- hash 路由:`#/card?break=footer` ---------- */
 
-/** 解析 hash;空 hash 返回空 id(由 App 落到第一页)。 */
+/** 解析 hash;空 hash 返回空 id(由 App 落到默认页 showcase)。 */
 export function parseGalleryHash(hash: string): GalleryRoute {
   const raw = hash.replace(/^#\/?/, "");
   const queryAt = raw.indexOf("?");
@@ -32,6 +32,48 @@ export function useGalleryParam(name: string): string | null {
   return useGalleryRoute().params.get(name);
 }
 
+/* ---------- 维护者视图开关:`?dev=1`,本次访问内记在 sessionStorage ---------- */
+
+export const GALLERY_DEV_STORAGE_KEY = "gallery.dev-mode";
+
+function safeGetStorage(storage: Storage | null | undefined, key: string): string | null {
+  try {
+    return storage?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSetStorage(storage: Storage | null | undefined, key: string, value: string | null): void {
+  try {
+    if (value === null) storage?.removeItem(key);
+    else storage?.setItem(key, value);
+  } catch {
+    // 隐私模式或无存储环境静默回退
+  }
+}
+
+/** 解析维护者视图开关:地址栏或 hash 含 `?dev=1` 时开启并记入 sessionStorage;`?dev=0` 时关闭。 */
+export function resolveDevMode(search: string, hashParams: URLSearchParams, storage?: Storage | null): boolean {
+  const searchParams = new URLSearchParams(search);
+  const raw = hashParams.get("dev") ?? searchParams.get("dev");
+  if (raw === "1") {
+    safeSetStorage(storage, GALLERY_DEV_STORAGE_KEY, "1");
+    return true;
+  }
+  if (raw === "0") {
+    safeSetStorage(storage, GALLERY_DEV_STORAGE_KEY, null);
+    return false;
+  }
+  return safeGetStorage(storage, GALLERY_DEV_STORAGE_KEY) === "1";
+}
+
+export function useGalleryDevMode(hashParams: URLSearchParams): boolean {
+  const search = typeof window === "undefined" ? "" : window.location.search;
+  const storage = typeof window === "undefined" ? null : window.sessionStorage;
+  return useMemo(() => resolveDevMode(search, hashParams, storage), [search, hashParams, storage]);
+}
+
 /* ---------- 页面排版件 ---------- */
 
 export interface DemoProps {
@@ -46,10 +88,10 @@ export interface DemoProps {
 export function Demo({ title, description, testId, children }: DemoProps) {
   return (
     // data-align-scope="page":每个演示区块在页面级巡检(page-save-buttons)里自成一页 —— 陈列页是多个独立示例的拼盘。
-    <section className="flex min-w-0 flex-col gap-3" data-part="gallery-demo" data-align-scope="page" data-test-id={testId}>
-      <header className="flex min-w-0 flex-col gap-1">
+    <section className="flex min-w-0 flex-col gap-2" data-part="gallery-demo" data-align-scope="page" data-test-id={testId}>
+      <header className="flex min-w-0 flex-col gap-0.5">
         <h2 className="text-section-title font-semibold text-ink">{title}</h2>
-        {description ? <p className="text-caption text-ink-faint">{description}</p> : null}
+        {description ? <p className="max-w-[40em] text-body text-ink-soft">{description}</p> : null}
       </header>
       <div className="min-w-0">{children}</div>
     </section>
@@ -57,7 +99,7 @@ export function Demo({ title, description, testId, children }: DemoProps) {
 }
 
 export interface VariantProps {
-  /** 变体名,如「默认」「加载中」「长文本」「sm」。 */
+  /** 变体名,如「默认」「加载中」「长文本」「小号」。 */
   label: string;
   className?: string;
   children: ReactNode;

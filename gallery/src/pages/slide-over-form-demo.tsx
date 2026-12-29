@@ -12,7 +12,7 @@ export function SlideOverFormDemo({ size }: { size: "sm" | "md" }) {
   const close = () => setOpen(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{`短表单 size=${size}`}</Button>
+      <Button onClick={() => setOpen(true)}>{size === "sm" ? "小号短表单" : "中号短表单"}</Button>
       <SlideOver
         open={open}
         onClose={close}

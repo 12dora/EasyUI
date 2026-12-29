@@ -303,26 +303,26 @@ export default function AlignmentAuditsPage() {
   const renderBreak = broken ? BREAKS[broken] : undefined;
   return (
     <>
-      <Demo title="列线网格" description="字段宽度取档位(xs / sm / md / lg / full),左缘落在同一套列线上;单位放 hint / 后缀,不写进标签。">
+      <Demo title="列线网格">
         <CompliantForm />
       </Demo>
-      <Demo title="明细行" description="RepeatableRows 列标签在首行、必填星号在标签前;行内控件顶边齐,提示只撑高本列。">
+      <Demo title="明细行">
         <CompliantLines />
       </Demo>
-      <Demo title="即时开关" description="即时生效的开关用 ToggleGrid:固定列宽、按宽度自动 2–4 栏,窄屏单栏。">
+      <Demo title="即时开关">
         <CompliantToggles />
       </Demo>
-      <Demo title="单字段就地编辑" description="字段正下方的「取消 / 确定」用 DialogFormActions:分组间距(比字段行距大一档)由动作行自己留,表单不必加 ui-stack。">
+      <Demo title="单字段就地编辑">
         <CompliantInlineEdit />
       </Demo>
-      <Demo title="分区标题带" description="标题离自己的分隔线比离上一块更近:标题带的线上距随行距(--ui-card-header-pb),块间距由 Section 自己留。">
+      <Demo title="分区标题带">
         <CompliantSections />
       </Demo>
-      <Demo title="页宽" description="页面占满工作区:页头、卡片与吸底提交栏同一左右边;可读宽度归表单栅格(巡检 page-width,桌面 ≥ 1024)。">
+      <Demo title="页宽">
         <CompliantPageWidth />
       </Demo>
       {renderBreak ? (
-        <Demo title={`反例:${broken}`} description="绕过机制的手写版式,几何巡检必须报出该规则。" testId="alignment-audits-break">
+        <Demo title="布局反例" testId="alignment-audits-break">
           {renderBreak()}
         </Demo>
       ) : null}

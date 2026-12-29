@@ -249,7 +249,7 @@ export interface UsageAdapterOptions {
 export function createUsageAdapter(options: UsageAdapterOptions = {}): EnterpriseUsageAdapter {
   return {
     overview(q, signal) {
-      if (options.failLoad) return delay(null, signal).then(() => Promise.reject(new Error("演示:加载失败")));
+      if (options.failLoad) return delay(null, signal).then(() => Promise.reject(new Error("加载失败，请稍后重试")));
       return delay(options.empty ? emptyOverview(q) : overview(q), signal);
     },
     person(accountId, q, signal) {

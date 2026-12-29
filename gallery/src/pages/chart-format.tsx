@@ -17,10 +17,10 @@ import { Demo, StateGrid, Variant } from "../demo";
 const SAMPLES = [0, 8600, 15000, 1286000, 99996000, 120000000, -25000] as const;
 
 const COLUMNS = [
-  { key: "compact-zh", label: "compact · zh", format: (v: number) => formatAxisMoney(v) },
-  { key: "compact-en", label: "compact · en", format: (v: number) => formatAxisMoney(v, { locale: "en" }) },
-  { key: "wan-zh", label: "wan · zh", format: (v: number) => formatAxisMoney(v, { mode: "wan" }) },
-  { key: "wan-en", label: "wan · en", format: (v: number) => formatAxisMoney(v, { mode: "wan", locale: "en" }) },
+  { key: "compact-zh", label: "自动简写（中文）", format: (v: number) => formatAxisMoney(v) },
+  { key: "compact-en", label: "自动简写（英文）", format: (v: number) => formatAxisMoney(v, { locale: "en" }) },
+  { key: "wan-zh", label: "固定万元（中文）", format: (v: number) => formatAxisMoney(v, { mode: "wan" }) },
+  { key: "wan-en", label: "固定万元（英文）", format: (v: number) => formatAxisMoney(v, { mode: "wan", locale: "en" }) },
 ] as const;
 
 const CELL = "whitespace-nowrap px-3 py-2 text-right tabular-nums";
@@ -89,9 +89,9 @@ const SERIES: readonly MonthPoint[] = [
 ];
 
 const MODES: ReadonlyArray<{ mode: PartialMonthMode; label: string }> = [
-  { mode: "dash", label: "dash(默认):当月画虚线" },
-  { mode: "drop", label: "drop:去掉当月" },
-  { mode: "keep", label: "keep:不特殊处理" },
+  { mode: "dash", label: "当月虚线" },
+  { mode: "drop", label: "剔除当月" },
+  { mode: "keep", label: "保持实线" },
 ];
 
 function cellText(value: number | null): string {
@@ -99,7 +99,7 @@ function cellText(value: number | null): string {
 }
 
 function SplitList({ mode }: { mode: PartialMonthMode }) {
-  const { points, hasPartial } = splitPartialSeries(SERIES, {
+  const { points } = splitPartialSeries(SERIES, {
     value: (row) => row.amount,
     isPartial: (row) => isPartialMonth(row.month, AS_OF),
     mode,
@@ -118,7 +118,6 @@ function SplitList({ mode }: { mode: PartialMonthMode }) {
           <span className="text-right">{cellText(point.partial)}</span>
         </div>
       ))}
-      <span className="text-ink-faint">hasPartial = {String(hasPartial)}</span>
     </div>
   );
 }
@@ -126,16 +125,16 @@ function SplitList({ mode }: { mode: PartialMonthMode }) {
 export default function ChartFormatPage() {
   return (
     <div data-gallery-page="chart-format" className="flex flex-col gap-8">
-      <Demo title="坐标轴金额" description="formatAxisMoney:刻度文字尽量短;compact 按量级选单位,wan 固定以万(英文 k)为单位。">
+      <Demo title="坐标轴金额">
         <AxisMoneyTable />
       </Demo>
-      <Demo title="整轴统一单位" description="axisMoneyTicks 按轴上最大值选一次单位,小数位按相邻刻度间距一次定好。">
+      <Demo title="整轴统一单位" description="同一坐标轴使用统一单位。">
         <StateGrid columns={2}>
-          <TickRow label="0–25万,间距 6.25万" values={DOMAIN} />
-          <TickRow label="0–1亿(en)" values={LARGE_DOMAIN} locale="en" />
+          <TickRow label="0–25万" values={DOMAIN} />
+          <TickRow label="0–1亿 英文" values={LARGE_DOMAIN} locale="en" />
         </StateGrid>
       </Demo>
-      <Demo title="不完整月份" description={`splitPartialSeries:数据截至 ${AS_OF},当月不是整月,避免折线出现断崖。`}>
+      <Demo title="不完整月份">
         <StateGrid columns={3}>
           {MODES.map((item) => (
             <Variant key={item.mode} label={item.label}>

@@ -91,7 +91,7 @@ function ToggleChips() {
 /** 反例:显式把其中一个输入框设成 md(32px),另一个跟随筛选栏的 sm(24px)。 */
 function MixedHeightDemo() {
   return (
-    <Demo title="反例:混用 24 / 32px" description="同一筛选栏的两个输入框高度不一致,对齐巡检必须报出。" testId="filter-bar-mixed">
+    <Demo title="反例：控件高度混用" testId="filter-bar-mixed">
       <FilterBar testId="filter-bar-mixed-bar">
         <Input placeholder="客户名称" aria-label="关键字 sm" width={160} />
         <Input size="md" placeholder="联系人" aria-label="关键字 md" width={160} />
@@ -161,55 +161,55 @@ export default function FilterBarPage() {
   return (
     <div data-gallery-page="filter-bar" className="flex flex-col gap-8">
       {broken ? <MixedHeightDemo /> : null}
-      <Demo title="筛选栏" description="修改控件后条件实时出现在第二行;开关芯片与输入框、分段切换同一圆角,第二行的条件胶囊是全圆角。">
+      <Demo title="筛选栏" description="修改条件后在下方生成标签，支持逐个或全部清除。">
         <InteractiveBar />
       </Demo>
-      <Demo title="尾部操作与自定义胶囊" description="trailing 靠右、与控件同档；胶囊文字可为 ReactNode，读屏名取 textValue。">
+      <Demo title="尾部操作与标签">
         <TrailingBar />
       </Demo>
-      <Demo title="查询表单折叠" description="collapsible + form：按宽度 1–4 列，收起只留一行，「展开(N)」数收起区里生效的条件；回车或「查询」提交，「重置」回到初始值；窄屏只留关键字，其余收进「筛选」开关；已保存的搜索连同收起状态一起恢复。" testId="filter-bar-query-demo">
+      <Demo title="折叠查询表单" description="超出首行自动折叠并统计已选数，支持保存查询。" testId="filter-bar-query-demo">
         <QueryFilterDemo />
       </Demo>
       <Demo
-        title="卡片配方:一个「筛选」(FilterMergeScope)"
-        description="手机版式:Card flush + TabList inset + FilterBar + 表格,用 FilterMergeScope 包住 FilterBar 与表格;表格的部门筛选并进 FilterBar 的「筛选」,徽标两边相加,卡片上只留排序。"
+        title="合并表格筛选"
+        description="窄屏下将表格列筛选合并进筛选栏，避免重复入口。"
         testId="filter-merge-demo"
       >
         <MergeRecipeDemo />
       </Demo>
-      <Demo title="已保存的搜索" description="独立一行，按账号 + 视图存于本地：当前项高亮，名称超长省略、悬停看全名，× 删除可撤销（鼠标悬停才显示，触屏常显），超出 3 个收进 +N，保存 / 重命名是条上的直接动作。">
+      <Demo title="已保存搜索">
         <SavedFiltersRowDemo />
       </Demo>
-      <Demo title="已保存的搜索：并入动作行" description={`placement="inline"：分隔线随换行显隐，缺省显示 4 个；条目来自模拟服务端（加载、失败重试、乐观保存 / 删除失败回滚），不做重命名。`}>
+      <Demo title="行内保存搜索" description="嵌入操作栏展示，支持加载、重试与失败回滚。">
         <SavedFiltersInlineDemo />
       </Demo>
       <Demo title="变体">
         <StateGrid columns={3}>
-          <Variant label="无已生效条件">
+          <Variant label="无已选条件">
             <FilterBar>
               <Input placeholder="客户名称" aria-label="关键字" width={160} />
             </FilterBar>
           </Variant>
-          <Variant label="size=md(与表单同档)">
+          <Variant label="中号">
             <FilterBar size="md">
               <Input placeholder="客户名称" aria-label="关键字 md" width={160} />
             </FilterBar>
           </Variant>
-          <Variant label={`locale="en"(英文文案)`}>
+          <Variant label="English">
             <FilterBar locale="en" chips={[{ key: "region", label: "Region: East", onClear: () => undefined }]} onClearAll={() => undefined} testId="filter-bar-en">
               <Input placeholder="Customer" aria-label="Keyword" width={160} />
             </FilterBar>
           </Variant>
-          <Variant label="开关芯片(FilterToggleChip,控件圆角)">
+          <Variant label="开关标签">
             <ToggleChips />
           </Variant>
-          <Variant label="RemovablePill(悬停显示 ×)">
+          <Variant label="可移除标签">
             <RemovablePill label="本月待办" onSelect={() => undefined} onRemove={() => undefined} />
           </Variant>
-          <Variant label="RemovablePill 删除退场(usePresenceList)">
+          <Variant label="标签退场动效">
             <PillExitDemo />
           </Variant>
-          <Variant label="RemovablePill 选中">
+          <Variant label="选中态标签">
             <RemovablePill label="我的客户" selected onSelect={() => undefined} onRemove={() => undefined} />
           </Variant>
           <Variant label="单个条件">
@@ -222,7 +222,7 @@ export default function FilterBarPage() {
               onClear={() => undefined}
             />
           </Variant>
-          <Variant label="FilterBar 内的超长条件胶囊(单行省略,不撑出筛选行)">
+          <Variant label="超长标签省略">
             <div className="w-full max-w-[22rem]" data-test-id="filter-bar-long-chip">
               <FilterBar
                 chips={[{ key: "customer", label: "客户:华东区域重点客户季度经营分析专项组与跨区域协同项目联合小组", onClear: () => undefined }]}
@@ -231,19 +231,19 @@ export default function FilterBarPage() {
               />
             </div>
           </Variant>
-          <Variant label="仅 trailing:并进视图页签行右端(ListPageTemplate,宿主包装也可)">
+          <Variant label="并入页签栏右端">
             <ListPageTemplate
               header={<span className="text-body font-medium">合同</span>}
               views={<TabList idBase="fb-trailing-views" aria-label="视图" tabs={MERGE_VIEWS} activeKey="all" onSelect={() => undefined} inset />}
               filters={<CurrencyFilterBar />}
               framed="always"
             >
-              <div className="px-3 py-6 text-caption text-ink-soft">列表本体</div>
+              <div className="px-3 py-6 text-caption text-ink-soft">暂无合同记录</div>
             </ListPageTemplate>
           </Variant>
-          <Variant label="仅 trailing、没有视图页签行:回退为靠右的单独一行">
+          <Variant label="独立靠右操作">
             <ListPageTemplate header={<span className="text-body font-medium">合同</span>} filters={<CurrencyFilterBar />} framed="always">
-              <div className="px-3 py-6 text-caption text-ink-soft">列表本体</div>
+              <div className="px-3 py-6 text-caption text-ink-soft">暂无合同记录</div>
             </ListPageTemplate>
           </Variant>
         </StateGrid>

@@ -21,13 +21,13 @@ function RoleDemo() {
   return (
     <Demo
       title="演示身份"
-      description="身份存在本机(gallery.demo-role)。宿主默认切换后清缓存并回首页、其他标签页切换后重载;陈列页关掉了重置与跨标签页重载,只同步显示。"
+      description="切换本地演示角色，同步更新当前身份。"
     >
       <StateGrid columns={3}>
-        <Variant label="DemoRoleSwitch">
+        <Variant label="默认">
           <DemoRoleSwitch {...GALLERY_SWITCH} testId="gallery-demo-role" />
         </Variant>
-        <Variant label="compact(手机顶栏)">
+        <Variant label="紧凑">
           <DemoRoleSwitch {...GALLERY_SWITCH} compact testId="gallery-demo-role-compact" />
         </Variant>
         <Variant label="当前身份">
@@ -69,7 +69,7 @@ function ServerDemo() {
   return (
     <Demo
       title="演示接口"
-      description="createDemoServer:GET /customers 分页、GET /customers/:id 详情;销售只能查看本人名下客户,切换身份后结果不同。"
+      description="内置模拟接口按当前演示角色返回不同数据。"
     >
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap gap-2">

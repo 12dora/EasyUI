@@ -43,22 +43,22 @@ const tooltip = (cell: HeatmapCell): { title: string; value: string } => ({
 export default function HeatmapPage() {
   return (
     <div data-gallery-page="heatmap" className="flex flex-col gap-8">
-      <Demo title="使用时段" description="周几 × 小时的在线时长;0 值是中性底色,正值取 7 档顺序色阶。悬停 / 点按 / 方向键查看,Esc 收起。">
+      <Demo title="使用时段" description="展示周几与各小时活跃分布，支持悬停与键盘查看。">
         <ChartCard title="使用时段" testId="heatmap-card">
           <HeatmapChart cells={CELLS} rowLabels={WEEKDAYS} colLabels={HOURS} height={240} formatTooltip={tooltip} summary="周一至周日各小时的在线时长" testId="heatmap-default" />
         </ChartCard>
       </Demo>
-      <Demo title="紧凑与图例" description="compact 用于抽屉:格子更小、缺省不画图例;legend 可自定两端文案或关闭。">
+      <Demo title="紧凑与图例">
         <StateGrid columns={2}>
-          <Variant label="compact">
+          <Variant label="紧凑">
             <HeatmapChart cells={CELLS} rowLabels={WEEKDAYS} colLabels={HOURS} compact formatTooltip={tooltip} testId="heatmap-compact" />
           </Variant>
-          <Variant label="compact + legend">
+          <Variant label="紧凑 · 自定义图例">
             <HeatmapChart cells={CELLS} rowLabels={WEEKDAYS} colLabels={HOURS} compact legend={{ less: "低", more: "高" }} formatTooltip={tooltip} testId="heatmap-compact-legend" />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="列数与列标签" description="cols / colLabels / colTickStep:班次 × 日期等任意行列;缺省提示框为「行标签 列标签」+ 数值。">
+      <Demo title="自定义行列">
         <StateGrid columns={2}>
           <Variant label="5 行 × 7 列">
             <HeatmapChart
@@ -76,7 +76,7 @@ export default function HeatmapPage() {
               testId="heatmap-shifts"
             />
           </Variant>
-          <Variant label="全 0">
+          <Variant label="无数据">
             <HeatmapChart cells={EMPTY_CELLS} rowLabels={WEEKDAYS} colLabels={HOURS} testId="heatmap-empty" />
           </Variant>
         </StateGrid>

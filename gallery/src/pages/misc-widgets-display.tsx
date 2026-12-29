@@ -26,13 +26,13 @@ function QrDemo() {
   const [status, setStatus] = useState<QrCodeStatus>("expired");
   return (
     <StateGrid columns={3}>
-      <Variant label="默认(svg)">
+      <Variant label="默认">
         <div className="flex flex-col items-start gap-2">
           <QrCode ref={qr} value="https://example.com/invite/123" aria-label="扫码加入团队" testId="misc-qr" />
           <Button size="sm" variant="ghost" onClick={() => void qr.current?.download("invite")}>下载 PNG</Button>
         </div>
       </Variant>
-      <Variant label="过期 → 刷新">
+      <Variant label="过期可刷新">
         <QrCode value="https://example.com/login/abc" status={status} onRefresh={() => setStatus("active")} aria-label="扫码登录" testId="misc-qr-expired" />
       </Variant>
       <Variant label="已扫描">
@@ -45,13 +45,13 @@ function QrDemo() {
 export function MiscDisplaySection() {
   return (
     <>
-      <Demo title="二维码" description="默认 svg;始终深色码点 + 浅色衬底,暗色模式下同样可扫。aria-label 写用途,不要写编码内容。">
+      <Demo title="二维码">
         <QrDemo />
       </Demo>
-      <Demo title="面包屑" description="只在 ≥3 层、需要跳回任意上级时用;普通详情页用 PageHeader 的返回链接。手机端中间层级收进「⋯」。">
+      <Demo title="面包屑">
         <Breadcrumb items={CRUMBS} testId="misc-breadcrumb" />
       </Demo>
-      <Demo title="轮播" description="自动播放在减少动态下强制关闭,悬停或聚焦时暂停。">
+      <Demo title="轮播" description="支持自动播放，悬停、聚焦或减弱动效时暂停。">
         <Carousel slides={SLIDES} autoplay testId="misc-carousel" />
       </Demo>
     </>

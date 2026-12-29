@@ -28,19 +28,16 @@ const ORG: TreeDataNode[] = [
 function CheckableDemo() {
   const [checked, setChecked] = useState<Key[]>(["hr"]);
   return (
-    <Demo title="勾选" description="checkable + 受控 checkedKeys;勾父即整组(父子传导),禁用节点不可点。">
-      <div className="flex flex-col gap-2">
-        <Tree
-          aria-label="部门(勾选)"
-          treeData={ORG}
-          checkable
-          defaultExpandAll
-          checkedKeys={checked}
-          onCheck={(next) => setChecked(Array.isArray(next) ? next : next.checked)}
-          testId="demo-tree-checkable"
-        />
-        <p className="text-caption text-ink-faint">{`已勾选:${checked.join("、") || "无"}`}</p>
-      </div>
+    <Demo title="勾选节点">
+      <Tree
+        aria-label="部门(勾选)"
+        treeData={ORG}
+        checkable
+        defaultExpandAll
+        checkedKeys={checked}
+        onCheck={(next) => setChecked(Array.isArray(next) ? next : next.checked)}
+        testId="demo-tree-checkable"
+      />
     </Demo>
   );
 }
@@ -49,11 +46,8 @@ function SelectableDemo() {
   const [selected, setSelected] = useState<Key[]>(["fin"]);
   const [expanded, setExpanded] = useState<Key[]>(["hq"]);
   return (
-    <Demo title="选中与受控展开" description="selectedKeys / expandedKeys 受控;选中底色取操作色浅底,与列表选中行一致。">
-      <div className="flex flex-col gap-2">
-        <Tree aria-label="部门(选中)" treeData={ORG} selectedKeys={selected} onSelect={setSelected} expandedKeys={expanded} onExpand={setExpanded} testId="demo-tree-selectable" />
-        <p className="text-caption text-ink-faint">{`选中:${selected.join("、") || "无"};展开:${expanded.join("、") || "无"}`}</p>
-      </div>
+    <Demo title="选中与展开">
+      <Tree aria-label="部门(选中)" treeData={ORG} selectedKeys={selected} onSelect={setSelected} expandedKeys={expanded} onExpand={setExpanded} testId="demo-tree-selectable" />
     </Demo>
   );
 }
@@ -61,17 +55,14 @@ function SelectableDemo() {
 function FilterDemo() {
   const [query, setQuery] = useState("应付");
   return (
-    <Demo
-      title="检索"
-      description="filterValue:命中节点的祖先自动展开、命中文字标出;手动展开 / 折叠后不再跟随检索。filterMode 缺省 highlight 保留其余节点,hide 隐藏未命中的节点(保留命中节点的祖先与子树)。"
-    >
+    <Demo title="节点检索" description="自动展开匹配祖先，支持高亮或隐藏未命中项。">
       <div className="flex flex-col gap-2">
         <Input aria-label="检索部门" value={query} onChange={(event) => setQuery(event.target.value)} className="max-w-xs" testId="demo-tree-filter-input" />
         <StateGrid columns={2}>
-          <Variant label="highlight(缺省)">
+          <Variant label="高亮匹配">
             <Tree aria-label="部门(检索标出)" treeData={ORG} filterValue={query} testId="demo-tree-filter" />
           </Variant>
-          <Variant label="hide">
+          <Variant label="隐藏未命中">
             <Tree aria-label="部门(检索隐藏)" treeData={ORG} filterValue={query} filterMode="hide" testId="demo-tree-filter-hide" />
           </Variant>
         </StateGrid>
@@ -105,7 +96,7 @@ function childCountTitle(node: TreeDataNode, title: ReactNode): ReactNode {
 function IconDemo() {
   const [query, setQuery] = useState("");
   return (
-    <Demo title="图标与自定义标题" description="showIcon + 节点 icon 字段、switcherIcon 换开关图标;titleRender(node, title) 的 title 已带检索高亮,可内联;onRightClick 右键节点。">
+    <Demo title="图标与自定义标题" description="右键点击节点可将其名称填入检索框。">
       <div className="flex max-w-xs flex-col gap-2">
         <Input aria-label="检索文件" value={query} onChange={(event) => setQuery(event.target.value)} testId="demo-tree-icons-input" />
         <Tree
@@ -119,7 +110,6 @@ function IconDemo() {
           onRightClick={({ node }) => setQuery(String(node.title ?? ""))}
           testId="demo-tree-icons"
         />
-        <p className="text-caption text-ink-faint">右键节点,把其名称填入检索框。</p>
       </div>
     </Demo>
   );
@@ -139,7 +129,7 @@ function LazyDemo() {
     { key: "b", title: "分类 B" },
   ]);
   return (
-    <Demo title="异步取子级" description="loadData:展开时才取子级(这里延迟 400 ms),叶子标 isLeaf。">
+    <Demo title="异步加载子级" description="展开节点时按需请求下级数据。">
       <Tree
         aria-label="分类(异步)"
         treeData={data}
@@ -164,9 +154,9 @@ function bigTree(): TreeDataNode[] {
 function BigDemo() {
   const data = useMemo(bigTree, []);
   return (
-    <Demo title="大树与连接线" description="virtual 缺省 auto:节点数超过 200 且给了 height 才虚拟滚动(此处 630 个节点,高度 240)。">
+    <Demo title="大树与连接线">
       <StateGrid columns={2}>
-        <Variant label="虚拟滚动(630 节点)">
+        <Variant label="虚拟滚动">
           <Tree aria-label="大树" treeData={data} height={240} defaultExpandAll testId="demo-tree-big" />
         </Variant>
         <Variant label="连接线">

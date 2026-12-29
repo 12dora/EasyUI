@@ -4,7 +4,12 @@ import { UserAvatar } from "@easy-enterprise/ui";
 
 import { Demo, StateGrid, Variant } from "../demo";
 
-const SIZES = ["xs", "sm", "md", "lg"] as const;
+const SIZES = [
+  { value: "xs", label: "超小" },
+  { value: "sm", label: "小号" },
+  { value: "md", label: "中号" },
+  { value: "lg", label: "大号" },
+] as const;
 
 // 内联 SVG 作为头像图片,陈列站不依赖外部网络。
 const SAMPLE_AVATAR =
@@ -18,16 +23,16 @@ export default function AvatarPage() {
     <div data-gallery-page="avatar" className="flex flex-col gap-8">
       <Demo title="尺寸">
         <div className="flex flex-wrap items-end gap-4">
-          {SIZES.map((size) => (
-            <Variant key={size} label={size}>
-              <UserAvatar name="王小明" size={size} />
+          {SIZES.map(({ value, label }) => (
+            <Variant key={value} label={label}>
+              <UserAvatar name="王小明" size={value} />
             </Variant>
           ))}
         </div>
       </Demo>
       <Demo title="内容">
         <StateGrid columns={4}>
-          <Variant label="中文姓名(取首字)">
+          <Variant label="中文姓名">
             <UserAvatar name="张三" />
           </Variant>
           <Variant label="英文姓名">

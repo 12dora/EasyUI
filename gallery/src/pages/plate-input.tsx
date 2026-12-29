@@ -21,10 +21,7 @@ const PAIR_SPACED = "京A00002京A0002挂";
 
 function FormDemo() {
   return (
-    <Demo
-      title="表单栅格 · 1 列"
-      description="省份在框内左侧,其余同框输入,粘贴整串也行。聚焦后右端出现尾字格(选 挂 / 超,不用输入法);车牌填完出现「+挂车」,点开填挂车车牌(省份同牵引车,尾字 挂 / 超 可切换,× 删除)。"
-    >
+    <Demo title="表单栅格" description="支持粘贴整串、尾字选择及追加挂车。">
       <Form initialValues={{ driver: "张三", plate: "京A12345", pair: "京A10001/京A1001挂", suffixed: "京A1234挂", empty: "" }}>
         <FormGrid testId="plate-form-grid">
           <FormField name="driver" label="司机">
@@ -50,10 +47,7 @@ function FormDemo() {
 
 function NarrowGridDemo() {
   return (
-    <Demo
-      title="窄列栅格 · 7.5rem"
-      description="发货单表头的密度(一行 5–6 个控件):车牌占 1 列,与司机、运费同宽。牵引车 + 挂车放不下时挂车收成「+挂」(悬停看完整车牌);聚焦后控件浮起加宽,牵引车与挂车各一段可改、尾字格与「+挂车」在右端,失焦收回;只读 / 禁用同样收起、没有尾字格与「+挂车」。"
-    >
+    <Demo title="窄列表单" description="窄列自动收起挂车，聚焦后浮起展开编辑。">
       <Form initialValues={{ driver: "张三", carrier: "示例物流有限公司", plate: "京AD12345", pair: PAIR, freight: 1200, escort: "李四", pairReadOnly: PAIR, pairDisabled: PAIR }}>
         <FormGrid style={NARROW_GRID} testId="plate-narrow-grid">
           <FormField name="carrier" label="承运单位" span={2}>
@@ -134,7 +128,7 @@ const TABLE_BOX: CSSProperties = { maxWidth: "26.875rem" };
 
 function TableDemo() {
   return (
-    <Demo title="表格单元格 · sm 与半高叠放" description="单元格里用 sm;两项叠放用 FieldStack,车牌自动取半高 2xs,与数字框同盒。第 3 行是牵引车 + 挂车。">
+    <Demo title="表格与叠放">
       <div style={TABLE_BOX}>
         <ClientTable<TruckRow> testId="plate-table" rowKey="id" columns={COLUMNS} rows={ROWS} labels={TABLE_LABELS} pagination={false} />
       </div>
@@ -144,7 +138,7 @@ function TableDemo() {
 
 function StatesDemo() {
   return (
-    <Demo title="状态" description="只读无边框;禁用;历史写法(没有省份)整串留在输入框。">
+    <Demo title="状态">
       <StateGrid columns={3}>
         <Variant label="只读">
           <Field label="车牌">

@@ -195,11 +195,11 @@ export default function DensityTablePage() {
     <div data-gallery-page="density-table" className="flex flex-col gap-8">
       <Demo
         title="密度表格"
-        description="DensityTable:行高跟随行高偏好;点击行设为当前行(下钻 / 正在查看),勾选是另一回事,两者同在一行时选中优先。横向滚动时固定列底色跟随行状态。"
+        description="点击行设为当前行，勾选与固定列同步高亮。"
         testId="density-table"
       >
         <>
-          <Variant label="当前行 + 勾选 + 固定列">
+          <Variant label="当前行与勾选">
             <Card flush>
               <CardHeader title="合同" count={ROWS.length} />
               <CardBody flush>
@@ -211,7 +211,7 @@ export default function DensityTablePage() {
       </Demo>
       <Demo
         title="窄容器"
-        description="缺省 scroll.x = max-content:放在半幅栏 / 卡片 / 滑窗里放不下时横向滚动(两侧渐隐),列不被挤成一两个字一行。StackedCell:客户名 + 次行,次行不参与列宽,单行省略、悬停看全文。"
+        description="空间不足时横向滚动，次行省略不撑宽列。"
         testId="density-table-narrow"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -225,7 +225,6 @@ export default function DensityTablePage() {
       </Demo>
       <Demo
         title="右固定操作列"
-        description="列宽(含实测的操作列)放得下就不滚动;放不下横向滚动,滚到最右时最后一列数据完全让开右固定的操作列(与 DataTable / ClientTable 同一套防遮挡)。"
         testId="density-table-pinned"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -239,7 +238,7 @@ export default function DensityTablePage() {
       </Demo>
       <Demo
         title="行动画"
-        description="rowMotion:新行淡入、移出的行原位淡出(展开的明细行一起)、其余行平移补位、flash 状态签名变了的行闪一次;首屏与整页替换不播,跟随动效档位。"
+        description="新增、移出和数值变化时有动效提示。"
         testId="density-table-row-motion"
       >
         <Card flush>
@@ -249,8 +248,8 @@ export default function DensityTablePage() {
         </Card>
       </Demo>
       <Demo
-        title="服务端检索"
-        description="controlledSearchColumn:表头同一个检索漏斗,值由宿主持有、提交经 onSearch 交回宿主去服务端取数(不要 TableQuery);density 固定 compact 档,弹层 / 嵌套表用。"
+        title="表头搜索"
+        description="在表头直接输入关键词搜索。"
         testId="density-table-server-search"
       >
         <Card flush>
@@ -261,7 +260,7 @@ export default function DensityTablePage() {
       </Demo>
       <Demo
         title="行定位"
-        description="highlightRowKey:从详情页逐条浏览回到列表时,把刚看过的那一行滚进视野并闪一下底色(表格自己的滚动区、树形子行、手机卡片同样适用);减少动态时直接跳到该行并保持底色。清除定位后再点可重新定位。"
+        description="将目标行滚入视野并闪烁提示，便于返回定位。"
         testId="density-table-locate"
       >
         <Card flush>
@@ -273,7 +272,6 @@ export default function DensityTablePage() {
       </Demo>
       <Demo
         title="虚拟滚动"
-        description="virtual:与 ClientTable 同一套。{ height } 固定表体高度,true 填满父容器;不分页且超过 200 行时自动打开。"
         testId="density-table-virtual"
       >
         <Card flush>

@@ -61,8 +61,8 @@ function AntdFormMainDemo() {
 
   return (
     <Demo
-      title="antd Form + FormField"
-      description="必填由 rules 推出、文案按语言(「规则名称为必填项」);邮件方式才出现邮箱(联动);最大数量依赖最小数量重新校验;「模拟服务端报错」用 useServerErrors 回填并聚焦第一个出错字段。"
+      title="表单联动与校验"
+      description="支持条件显隐、跨字段校验与服务端报错回填。"
       testId="antd-form-demo"
     >
       <div className="ui-stack max-w-md">
@@ -145,8 +145,7 @@ function QtyRangeFields() {
 function TrailingRowDemo() {
   return (
     <Demo
-      title="字段 + 手写按钮行"
-      description="表单里字段后面紧跟一行手写的按钮(链接按钮 + 主按钮):按钮行与字段之间固定留一档分组间距,空闲和校验失败都一样,不必给表单加 ui-stack、也不必手写 mt。"
+      title="字段与底部按钮"
       testId="antd-form-trailing-row-demo"
     >
       <div className="grid max-w-xl grid-cols-1 gap-6 sm:grid-cols-2">

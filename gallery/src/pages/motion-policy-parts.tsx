@@ -59,7 +59,7 @@ export function PresenceListDemo() {
   const next = TASK_POOL.find((task) => !tasks.some((t) => t.key === task.key));
   const remove = (key: string) => setTasks((prev) => prev.filter((task) => task.key !== key));
   return (
-    <Demo title="列表增删" description="新增行单独入场;移除的行先收起再离开。">
+    <Demo title="列表增删">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
           <Button size="xs" disabled={!next} testId="motion-list-add" onClick={() => next && setTasks((prev) => [...prev, next])}>
@@ -127,7 +127,7 @@ export function CardGridPresenceDemo() {
   const visible = useMemo(() => ACCOUNTS.filter((account) => region === "all" || account.region === region), [region]);
   const entries = usePresenceList(visible, accountKey);
   return (
-    <Demo title="卡片筛选" description="筛掉的卡片淡出后移除;切回时重新入场。">
+    <Demo title="卡片筛选">
       <div className="flex flex-col gap-3">
         <div>
           <SegmentedToggle
@@ -175,7 +175,7 @@ const TAB_ORDER = TABS.map((tab) => tab.key);
 export function TabSwitchDemo() {
   const [active, setActive] = useState<string>("overview");
   return (
-    <Demo title="页签切换" description="面板首次出现滑入;切回已访问的面板只淡入,节点不重建。">
+    <Demo title="页签切换" description="首次切换滑入，回访时直接淡入。">
       <Card flush>
         <TabList idBase="motion-tabs" aria-label="审批单" tabs={TABS} activeKey={active} onSelect={setActive} testId="motion-tabs" />
         <TabSwitch idBase="motion-tabs" activeKey={active} order={TAB_ORDER}>
@@ -215,7 +215,7 @@ export function TemplateRefetchDemo() {
     });
   };
   return (
-    <Demo title="页面模板刷新" description="模板只在首次挂载时入场;刷新期间保留上一屏变淡。">
+    <Demo title="页面模板刷新" description="刷新期间保留上一屏内容并变淡。">
       <ListPageTemplate
         testId="motion-template"
         stale={stale}

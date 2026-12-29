@@ -76,7 +76,7 @@ export function SlideOverColumnsDemo() {
   const close = () => setOpen(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>2xl 单据表单</Button>
+      <Button onClick={() => setOpen(true)}>打开单据表单</Button>
       <SlideOver
         open={open}
         onClose={close}

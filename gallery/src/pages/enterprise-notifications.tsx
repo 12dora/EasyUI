@@ -43,7 +43,7 @@ function NotificationCenterDemo() {
     setLoading(false);
   }
   return (
-    <Demo title="通知中心" description="可逐条忽略;「刷新」重新拉取。">
+    <Demo title="通知中心">
       <div className="flex flex-col gap-8">
         <EnterpriseNotificationCenter
           {...labels}
@@ -58,10 +58,10 @@ function NotificationCenterDemo() {
           <Variant label="加载中">
             <EnterpriseNotificationCenter {...labels} items={[]} loading error={false} onReload={NOOP} onDismiss={NOOP} />
           </Variant>
-          <Variant label="出错">
+          <Variant label="加载失败">
             <EnterpriseNotificationCenter {...labels} items={[]} loading={false} error onReload={NOOP} onDismiss={NOOP} />
           </Variant>
-          <Variant label="空">
+          <Variant label="暂无数据">
             <EnterpriseNotificationCenter {...labels} items={[]} loading={false} error={false} onReload={NOOP} onDismiss={NOOP} />
           </Variant>
         </StateGrid>
@@ -83,7 +83,7 @@ function NotificationListDemo() {
     setLoading(false);
   }
   return (
-    <Demo title="通知列表" description="点击条目或「标为已读」更新已读状态;全部已读后按钮消失。">
+    <Demo title="通知列表" description="支持单条标为已读、全部已读与底部加载更多。">
       <div className="flex flex-col gap-8">
         <EnterpriseNotificationList
           labels={LIST_LABELS}
@@ -100,17 +100,17 @@ function NotificationListDemo() {
           <Variant label="加载中">
             <EnterpriseNotificationList labels={LIST_LABELS} items={[]} loading error={false} onRefresh={NOOP} onRead={NOOP} testId="notification-list-loading" />
           </Variant>
-          <Variant label="出错">
+          <Variant label="加载失败">
             <EnterpriseNotificationList labels={LIST_LABELS} items={[]} loading={false} error onRefresh={NOOP} onRead={NOOP} testId="notification-list-error" />
           </Variant>
-          <Variant label="空">
+          <Variant label="暂无数据">
             <EnterpriseNotificationList labels={LIST_LABELS} items={[]} loading={false} error={false} onRefresh={NOOP} onRead={NOOP} testId="notification-list-empty" />
           </Variant>
         </StateGrid>
-        <Variant label="分页(loadMore,加载失败)">
+        <Variant label="分页加载失败">
           <EnterpriseNotificationList labels={LIST_LABELS} items={NOTIFICATIONS} loading={false} error={false} locale="zh-CN" renderLink={renderLink} onRefresh={NOOP} onRead={NOOP} loadMore={{ hasMore: true, failed: true, onLoadMore: NOOP }} testId="notification-list-paged" />
         </Variant>
-        <Variant label="骨架(单独使用,5 行)">
+        <Variant label="加载占位">
           <EnterpriseNotificationListSkeleton rows={5} />
         </Variant>
       </div>
@@ -120,7 +120,7 @@ function NotificationListDemo() {
 
 function DeliveryDemo() {
   return (
-    <Demo title="发送状态" description="徽标标出六种状态;详情解释状态含义,「已送达」不代表已读。">
+    <Demo title="发送状态">
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap gap-2">
           {DELIVERY_VALUES.map((value) => (
@@ -133,7 +133,7 @@ function DeliveryDemo() {
               <EnterpriseDeliveryStatusDetail value={value} labels={CATALOG.delivery} locale="zh-CN" timeZone="Asia/Shanghai" testId={`delivery-detail-${value.status}`} />
             </Variant>
           ))}
-          <Variant label="已发送 · 超过 24 小时无回执">
+          <Variant label="超 24 小时无回执">
             <EnterpriseDeliveryStatusDetail value={DELIVERY_UNCONFIRMED} labels={CATALOG.delivery} locale="zh-CN" timeZone="Asia/Shanghai" testId="delivery-detail-unconfirmed" />
           </Variant>
         </StateGrid>
@@ -156,13 +156,13 @@ const timeSamples = (): readonly TimeSample[] => [
   { label: "小时", value: minutesFromNow(-180), absolute: "今天 07:30" },
   { label: "天", value: minutesFromNow(-60 * 24 * 3), absolute: "10 月 14 日 10:30" },
   { label: "英文", value: minutesFromNow(-45), absolute: "Today 09:45", locale: "en" },
-  { label: "无时间,只有绝对值", value: null, absolute: "10 月 1 日" },
+  { label: "仅绝对时间", value: null, absolute: "10 月 1 日" },
 ];
 
 function RelativeTimestampDemo() {
   const [samples] = useState(timeSamples);
   return (
-    <Demo title="相对时间" description="屏幕上显示相对时间,悬停显示绝对时间;两者都没有时不渲染。">
+    <Demo title="相对时间" description="展示相对时间，悬停查看完整绝对时间。">
       <StateGrid columns={3}>
         {samples.map((time) => (
           <Variant key={time.label} label={time.label}>

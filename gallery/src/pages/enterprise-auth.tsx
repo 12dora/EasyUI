@@ -82,7 +82,7 @@ function LoginDemo() {
   }
 
   return (
-    <Demo title="登录卡" description="账号密码、工作账号入口与二次验证共用一张卡;后端关闭本地登录时只留工作账号入口。切换查看各状态。">
+    <Demo title="登录卡" description="支持账号密码、工作账号与二次验证，切换看各态。">
       <div className="flex flex-col gap-4">
         <SegmentedToggle value={scenario} options={SCENARIOS} onChange={setScenario} aria-label="登录状态" />
         <EnterpriseCredentialLoginSurface
@@ -118,7 +118,7 @@ function PublicShellDemo() {
     </div>
   );
   return (
-    <Demo title="公开页外壳 · 已退出" description="登录、已退出与回调页的统一骨架:顶栏 + 可滚动内容 + 页脚(可由「外观」开关关闭)。">
+    <Demo title="公开页外壳">
       <div className="flex flex-col gap-3">
         <div>
           <Button variant="outline" size="sm" onClick={() => setShowFooter((value) => !value)}>
@@ -153,12 +153,12 @@ function passwordChanged() {
 
 function ChangePasswordDemo() {
   return (
-    <Demo title="修改密码" description="当前密码填 0000 可模拟失败;新密码少于 8 位或不一致触发校验。">
+    <Demo title="修改密码" description="当前密码填 0000 模拟失败，支持校验与反馈。">
       <StateGrid columns={2}>
-        <Variant label="内联反馈(默认)">
+        <Variant label="内联反馈">
           <EnterpriseChangePasswordForm labels={CATALOG.security.password} onSubmit={changePassword} onSuccess={passwordChanged} />
         </Variant>
-        <Variant label="toast 反馈">
+        <Variant label="浮层提示">
           <EnterpriseChangePasswordForm labels={CATALOG.security.password} onSubmit={changePassword} onSuccess={passwordChanged} feedbackMode="toast" />
         </Variant>
       </StateGrid>
@@ -169,19 +169,19 @@ function ChangePasswordDemo() {
 function RecoveryDemo() {
   const form = <EnterpriseChangePasswordForm labels={CATALOG.security.password} onSubmit={changePassword} onSuccess={passwordChanged} />;
   return (
-    <Demo title="改密页" description="首次登录强制改密为居中整页;设置里的改密为普通设置页。">
+    <Demo title="改密页">
       <StateGrid columns={3}>
-        <Variant label="强制改密 · 内联提示">
+        <Variant label="强制改密">
           <EnterprisePasswordRecoverySurface title={CATALOG.security.page.passwordTitle} forced forcedNotice="首次登录须修改初始密码。">
             {form}
           </EnterprisePasswordRecoverySurface>
         </Variant>
-        <Variant label="强制改密 · toast">
+        <Variant label="强制改密浮层">
           <EnterprisePasswordRecoverySurface title={CATALOG.security.page.passwordTitle} forced forcedNotice="首次登录须修改初始密码。" feedbackMode="toast">
             {form}
           </EnterprisePasswordRecoverySurface>
         </Variant>
-        <Variant label="设置页">
+        <Variant label="普通设置页">
           <EnterprisePasswordRecoverySurface
             title={CATALOG.security.page.passwordTitle}
             forced={false}
@@ -200,7 +200,7 @@ export default function EnterpriseAuthPage() {
   return (
     <div data-gallery-page="enterprise-auth" className="flex flex-col gap-8">
       <LoginDemo />
-      <Demo title="登录卡骨架" description="首帧等待工作账号状态时占位,高度与登录卡一致。">
+      <Demo title="登录卡加载占位">
         <EnterpriseLoginSurfaceSkeleton />
       </Demo>
       <PublicShellDemo />

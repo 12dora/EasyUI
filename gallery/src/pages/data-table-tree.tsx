@@ -46,7 +46,7 @@ const TREE: Account[] = [
       { id: "g1-s2", name: "华东精工(无锡)销售服务有限公司", owner: "赵磊", region: "华东" },
     ],
   },
-  { id: "c1", name: "星河物流股份有限公司(独立客户,无下属单位;名称较长用来观察叶子行折行)", owner: "陈静", region: "华南" },
+  { id: "c1", name: "星河物流股份有限公司（华南区冷链仓储与跨省干线运输综合服务商）", owner: "陈静", region: "华南" },
   { id: "g2", name: "远航贸易集团", owner: "王小明", region: "华北", children: [] },
   { id: "c2", name: "青松医疗", owner: "张三", region: "西南" },
 ];
@@ -81,11 +81,11 @@ function TreeTable({ testId, rows }: { testId: string; rows: Account[] }) {
 
 /** 混合数据:分组行先给 `children: []`,展开时再取子行;独立行没有 children。 */
 const MIXED: Account[] = [
-  { id: "m-g1", name: "华东精工集团(分组)", owner: "王小明", region: "华东", children: [] },
+  { id: "m-g1", name: "华东精工集团", owner: "王小明", region: "华东", children: [] },
   { id: "m-c1", name: "星河物流股份有限公司", owner: "陈静", region: "华南" },
   { id: "m-c2", name: "青松医疗器械有限公司", owner: "张三", region: "西南" },
-  { id: "m-g2", name: "远航贸易集团(分组)", owner: "赵磊", region: "华北", children: [] },
-  { id: "m-c3", name: "北辰软件科技有限公司(独立客户,名称较长用来观察折行后是否仍与其他行齐左)", owner: "李娜", region: "华北" },
+  { id: "m-g2", name: "远航贸易集团", owner: "赵磊", region: "华北", children: [] },
+  { id: "m-c3", name: "北辰软件科技有限公司（企业级协同办公与供应链数字化平台服务商）", owner: "李娜", region: "华北" },
   { id: "m-c4", name: "南湖食品有限公司", owner: "王小明", region: "华中" },
 ];
 
@@ -170,29 +170,29 @@ export function TreeTableDemo() {
   return (
     <Demo
       title="树形行"
-      description="首列名称折行后各行共用一条左边线;叶子行留等宽占位与父行对齐;整张表没有可展开的行时名称齐左。分组行与独立行混排时用展开列:箭头单独一列,名称齐左,子行按层级缩进。展开 / 收起由表格内置平滑过渡,无需额外钩子。"
+      description="多级缩进、展开列与明细行，自带展开动效。"
       testId="data-table-tree"
     >
       <StateGrid columns={2}>
-        <Variant label="三级树形 · 长名称">
+        <Variant label="三级树形">
           <TreeTable testId="accounts-tree" rows={TREE} />
         </Variant>
-        <Variant label="没有可展开的行">
+        <Variant label="无可展开行">
           <TreeTable testId="accounts-flat" rows={FLAT} />
         </Variant>
-        <Variant label="窄屏表格形态(手机 table 模式)" className="max-w-sm">
+        <Variant label="窄屏表格" className="max-w-sm">
           <TreeTable testId="accounts-tree-narrow" rows={TREE} />
         </Variant>
-        <Variant label="非受控树形(内置展开动效 + 整行点击)">
+        <Variant label="点击整行展开">
           <UncontrolledTreeTable />
         </Variant>
-        <Variant label="明细行(expandedRowRender,内置展开动效)">
+        <Variant label="展开明细行">
           <DetailExpandTable />
         </Variant>
-        <Variant label="展开列(分组懒加载 + 独立行)">
+        <Variant label="独立展开列">
           <ExpandColumnTable placement="column" />
         </Variant>
-        <Variant label="同一份数据 · 默认 inline(对照)">
+        <Variant label="行内展开箭头">
           <ExpandColumnTable placement="inline" />
         </Variant>
       </StateGrid>

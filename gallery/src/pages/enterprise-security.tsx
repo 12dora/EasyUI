@@ -44,22 +44,22 @@ function AccountSecurityDemo() {
   const [toastMode] = useState(() => createSecurityAdapter());
   const [failing] = useState(() => createSecurityAdapter({ failLoad: true }));
   return (
-    <Demo title="账号安全" description="密码卡 + 二次验证卡(验证器在上、通行密钥在下);卡片按权限出现。">
+    <Demo title="账号安全">
       <div className="flex flex-col gap-8">
         <Variant label="完整权限">
           <EnterpriseAccountSecuritySurface adapter={full} labels={CATALOG.security} permissions={FULL} />
         </Variant>
         <StateGrid columns={2}>
-          <Variant label="toast 反馈 · 无页头">
+          <Variant label="浮层提示无页头">
             <EnterpriseAccountSecuritySurface adapter={toastMode} labels={CATALOG.security} permissions={FULL} feedbackMode="toast" showHeader={false} />
           </Variant>
-          <Variant label="二次验证加载失败">
+          <Variant label="验证加载失败">
             <EnterpriseAccountSecuritySurface adapter={failing} labels={CATALOG.security} permissions={FULL} />
           </Variant>
-          <Variant label="仅密码">
+          <Variant label="仅修改密码">
             <EnterpriseAccountSecuritySurface adapter={full} labels={CATALOG.security} permissions={PASSWORD_ONLY} />
           </Variant>
-          <Variant label="无权限 · toast 模式">
+          <Variant label="无权限">
             <EnterpriseAccountSecuritySurface
               adapter={full}
               labels={CATALOG.security}
@@ -76,7 +76,7 @@ function AccountSecurityDemo() {
 
 function SecurityMethodRowDemo() {
   return (
-    <Demo title="安全方式行" description="标题 + 说明 + 状态 + 操作的一行;可在下方展开内容。">
+    <Demo title="安全方式行">
       <StateGrid columns={2}>
         <Variant label="已启用">
           <EnterpriseSecurityMethodRow
@@ -86,7 +86,7 @@ function SecurityMethodRowDemo() {
             action={<Button variant="ghost" size="sm">{CATALOG.security.disable}</Button>}
           />
         </Variant>
-        <Variant label="未启用 · 带展开内容">
+        <Variant label="未启用可展开">
           <EnterpriseSecurityMethodRow
             title={CATALOG.security.passkeysTitle}
             description={CATALOG.security.passkeysDescription}

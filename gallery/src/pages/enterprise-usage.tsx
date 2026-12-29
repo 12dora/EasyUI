@@ -17,12 +17,12 @@ export default function EnterpriseUsagePage() {
   const [failing] = useState(() => createUsageAdapter({ failLoad: true }));
   return (
     <div data-gallery-page="enterprise-usage" className="flex flex-col gap-8">
-      <Demo title="运营数据" description="宿主给页面名（pageLabel），没登记的路由模板直接显示路径；适配器带 page 时页面排行可点开。">
+      <Demo title="运营数据">
         <EnterpriseUsageSurface adapter={adapter} canView pageLabel={demoPageLabel} locale="zh-CN" />
       </Demo>
-      <Demo title="状态" description="空区间、加载失败与无权限。">
+      <Demo title="加载与空态">
         <StateGrid columns={2}>
-          <Variant label="空区间">
+          <Variant label="暂无数据">
             <EnterpriseUsageSurface adapter={empty} canView pageLabel={demoPageLabel} locale="zh-CN" testId="enterprise-usage-empty-demo" />
           </Variant>
           <Variant label="加载失败">

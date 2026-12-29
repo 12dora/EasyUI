@@ -51,13 +51,13 @@ function PreferenceDemo() {
   const [identity, setIdentity] = useState<{ accountId: string } & EnterpriseAccountPreferences>({ accountId: "demo", tableDensity: "compact", rowSpacing: "compact" });
   const [failing, setFailing] = useState(false);
   return (
-    <Demo title="账户偏好" description="点下去立刻换档;写回失败回滚到身份里的值并提示。">
+    <Demo title="账户偏好" description="切换立即生效，保存失败时自动回滚并提示。">
       <div className="flex flex-col gap-4">
         <SegmentedToggle
           value={failing ? "fail" : "ok"}
-          options={[{ value: "ok", label: "写回成功" }, { value: "fail", label: "写回失败" }]}
+          options={[{ value: "ok", label: "正常" }, { value: "fail", label: "模拟失败" }]}
           onChange={(next) => setFailing(next === "fail")}
-          aria-label="写回结果"
+          aria-label="保存结果"
         />
         <AccountPreferenceProvider
           identity={identity}
@@ -80,10 +80,10 @@ export default function EnterpriseSessionPage() {
     <EasyRouterProvider router={ROUTER}>
       <div data-gallery-page="enterprise-session" className="flex flex-col gap-8">
         <PreferenceDemo />
-        <Demo title="工作账号回调页" description="回调地址缺令牌时的落点;返回按钮经宿主路由。">
+        <Demo title="工作账号登录结果">
           <EnterpriseOidcCompletePage locale="zh-CN" persistToken={() => undefined} />
         </Demo>
-        <Demo title="冷启动连不上服务器" description="还没有身份、认证服务又连不上:凭据保留、不跳登录页;主动作重试(在途转圈),次要动作「返回登录」给永久性失败一条出路。">
+        <Demo title="服务不可达">
           <StateGrid columns={2}>
             <Variant label="中文">
               <EnterpriseShellUnavailable locale="zh-CN" onRetry={() => delay(undefined)} onSignOut={() => toast.info("返回登录")} />
@@ -94,7 +94,7 @@ export default function EnterpriseSessionPage() {
           </StateGrid>
         </Demo>
         <ShellGateDemo />
-        <Demo title="改密页" description="当前密码填 0000 可模拟失败;成功后结束会话并回登录页。">
+        <Demo title="改密页" description="当前密码填 0000 模拟失败，成功后返回登录页。">
           <StateGrid columns={2}>
             <Variant label="设置页">
               <EnterprisePasswordPage locale="zh-CN" forced={false} onSubmit={changePassword} clearLocalSession={() => undefined} />

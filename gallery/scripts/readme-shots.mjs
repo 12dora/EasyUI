@@ -247,7 +247,7 @@ const SHOTS = [
     selectors: ['[data-test-id="data-table-server"] [data-part="card"]'],
     prepare: async (page) => {
       await page.addStyleTag({
-        content: '.p-6 { padding: 16px !important; } [data-part="gallery-demo"] > header { display: none !important; } [data-test-id="data-table-url"] { visibility: hidden; }',
+        content: '.p-6 { padding: 16px !important; } [data-part="gallery-demo"] > header { display: none !important; }',
       });
       await page.locator('[data-test-id="contracts"] .ant-table-tbody tr.ant-table-row').first().waitFor();
       await settle(page);

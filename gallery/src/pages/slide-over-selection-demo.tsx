@@ -10,7 +10,7 @@ const CUSTOMERS = ["甲公司", "乙公司", "丙公司"] as const;
 export function SlideOverSelectionDemo() {
   const selection = useSlideOverSelection<string>();
   return (
-    <Variant label="外部 selection(useSlideOverSelection + SlideOverHost)">
+    <Variant label="外部状态驱动">
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
           {CUSTOMERS.map((name) => (
@@ -35,10 +35,10 @@ export function SlideOverSelectionDemo() {
 export function SlideOverSkeletonDemo() {
   return (
     <>
-      <Variant label="骨架块(minHeight)">
+      <Variant label="加载占位块">
         <SlideOverBodySkeleton minHeight="6rem" testId="gallery-slide-over-skeleton-block" />
       </Variant>
-      <Variant label="文字条(lines)">
+      <Variant label="文字条">
         <SlideOverBodySkeleton lines={3} testId="gallery-slide-over-skeleton-lines" />
       </Variant>
     </>

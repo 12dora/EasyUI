@@ -60,7 +60,7 @@ function SingleDemo() {
   const [value, setValue] = useState<string | null>(null);
   const [key, setKey] = useState(0);
   return (
-    <Demo title="单选 · 远程" description="400ms 加载;试试「qdz」「huadong」。打开「模拟加载失败」后重新挂载看错误与重试。">
+    <Demo title="远程单选" description="支持拼音与首字母检索，加载失败可重试。">
       <div className="ui-stack max-w-md">
         <Switch
           label="模拟加载失败"
@@ -73,7 +73,6 @@ function SingleDemo() {
         <Field label="所属部门">
           <TreePicker<Dept> key={key} load={load} getLabel={getLabel} getSubject={getSubject} value={value} onChange={(next) => setValue(next)} testId="dept-single" />
         </Field>
-        <p className="text-caption text-ink-faint">已选:{value ?? "未选择"}</p>
       </div>
     </Demo>
   );
@@ -82,12 +81,11 @@ function SingleDemo() {
 function SingleRootDemo() {
   const [value, setValue] = useState<string | null>(null);
   return (
-    <Demo title="单选 · 全部" description="root 放「全公司」:选中它回调 null = 全部,value 为 null 时显示「全公司」;清除也回到全部。根 id 不会回传。">
+    <Demo title="含全部项单选">
       <div className="ui-stack max-w-md">
         <Field label="统计范围">
           <TreePicker<Dept> root={ROOT} data={DEPTS} getLabel={getLabel} getSubject={getSubject} value={value} onChange={(next) => setValue(next)} testId="dept-single-root" />
         </Field>
-        <p className="text-caption text-ink-faint">回调值:{value ?? "null(全部)"}</p>
       </div>
     </Demo>
   );
@@ -96,12 +94,11 @@ function SingleRootDemo() {
 function CheckableDemo() {
   const [value, setValue] = useState<string[]>([]);
   return (
-    <Demo title="勾选多选 · 全部" description="勾父节点即整组,值里只留父节点 id;[] = 全部(只有「全公司」打勾,部门都不勾),勾「全公司」回调 [],不会展开成全部子节点 id;全部时勾某个部门即只选它,取消最后一个回到全部。标签放不下时收成「+N」。">
+    <Demo title="多选与整组勾选" description="勾选父节点即选中整组，超出标签自动收起。">
       <div className="ui-stack max-w-md">
         <Field label="适用范围">
           <TreePicker<Dept> multiple checkable root={ROOT} data={DEPTS} getLabel={getLabel} getSubject={getSubject} value={value} onChange={(next) => setValue(next)} testId="dept-checkable" />
         </Field>
-        <p className="text-caption text-ink-faint">回调值:{value.length ? value.join("、") : "[](全部)"}</p>
       </div>
     </Demo>
   );
@@ -117,7 +114,7 @@ function HostDataDemo() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <Demo title="宿主数据 · 受控展开" description="data 由宿主取回,期间传 loading;open / onOpenChange 受控(e2e 可直接打开),面板展开时 Esc 先收面板。">
+    <Demo title="外部数据">
       <div className="ui-stack max-w-md">
         <Field label="地区">
           <TreePicker<Dept>
@@ -134,7 +131,6 @@ function HostDataDemo() {
             testId="dept-host-data"
           />
         </Field>
-        <p className="text-caption text-ink-faint">面板:{open ? "展开" : "收起"}</p>
       </div>
     </Demo>
   );

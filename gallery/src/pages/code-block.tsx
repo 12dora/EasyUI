@@ -17,15 +17,15 @@ const LOG = Array.from({ length: 40 }, (_, index) => `2026-11-24 09:${String(ind
 export default function CodeBlockPage() {
   return (
     <div data-gallery-page="code-block" className="flex flex-col gap-8">
-      <Demo title="CodeBlock" description="只读等宽文本:细描边、控件圆角、浅底;不做语法高亮。">
+      <Demo title="代码块">
         <StateGrid columns={2}>
-          <Variant label='curl 示例 · overflow="scroll" + 复制'>
+          <Variant label="横向滚动与复制">
             <CodeBlock code={CURL} overflow="scroll" copy label="请求示例" language="bash" testId="gallery-code-block-curl" />
           </Variant>
-          <Variant label="一次性密钥 · 缺省换行 + 复制">
+          <Variant label="自动换行与复制">
             <CodeBlock code={SECRET} copy={{ variant: "outline" }} label="客户端密钥" testId="gallery-code-block-secret" />
           </Variant>
-          <Variant label="maxHeight=160 · 块内滚动">
+          <Variant label="限高滚动">
             <CodeBlock code={LOG} overflow="scroll" maxHeight={160} label="同步日志" testId="gallery-code-block-log" />
           </Variant>
           <Variant label="无复制">

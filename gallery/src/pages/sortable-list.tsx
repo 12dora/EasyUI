@@ -116,28 +116,28 @@ export default function SortableListPage() {
     <div className="flex flex-col gap-8">
       <Demo
         title="纵向排序列表"
-        description="SortableList：拖动拖柄，或聚焦拖柄后空格拿起、↑↓ 移动、空格放下、Esc 取消；紧凑版式换成上移 / 下移。动效全开时其余项让位，减弱动效只画插入线。"
+        description="支持拖拽与键盘排序，紧凑版式提供上移下移。"
       >
         <StateGrid columns={3}>
-          <Variant label="默认（可停用）">
+          <Variant label="默认">
             <ListDemo testId="sortable-list" />
           </Variant>
-          <Variant label="减弱动效（不位移）">
+          <Variant label="减弱动效">
             <MotionPolicy level="subtle" mirrorToDocument={false}>
               <ListDemo testId="sortable-list-subtle" />
             </MotionPolicy>
           </Variant>
-          <Variant label="紧凑版式">
+          <Variant label="紧凑">
             <ListDemo testId="sortable-list-compact" compact />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="自绘行" description="useSortableRow：行元素铺 rowProps、拖柄元素铺 handleProps，放在 SortableScope 内；SortHandle / SortMoveButtons 可直接复用。">
+      <Demo title="自定义排序行">
         <StateGrid columns={2}>
-          <Variant label="自绘行 + 上移下移">
+          <Variant label="自定义行">
             <CustomDemo />
           </Variant>
-          <Variant label="SortHandle">
+          <Variant label="仅拖柄">
             <HandleDemo />
           </Variant>
         </StateGrid>

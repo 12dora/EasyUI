@@ -12,7 +12,7 @@ import {
   type MobileColumn,
   type TableQuery,
 } from "@easy-enterprise/ui/table";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 
 import { Demo, StateGrid, Variant } from "../demo";
 import { CONTRACTS, CONTRACT_QUERY, TABLE_LABELS, listContracts, useContractColumns, useFakeServer, type Contract } from "./data-table-parts";
@@ -71,7 +71,7 @@ function HostControlled() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-caption text-ink-faint">宿主工具条</span>
+        <span className="text-caption text-ink-faint">合同列表</span>
         <ColumnSettings columns={CLIENT_COLUMNS} value={state} onChange={setState} testId="client-columns-settings" />
       </div>
       <ClientTable<Contract>
@@ -85,33 +85,19 @@ function HostControlled() {
         columnState={state}
         onColumnStateChange={setState}
       />
-      <code className="break-all text-caption text-ink-faint" data-test-id="client-columns-state">
-        {JSON.stringify(saved)}
-      </code>
     </div>
   );
 }
 
-/** 内存存储(代替账号偏好):读同步、写即更新缓存并通知;空状态 = 删除。 */
-function createMemoryStore(): ColumnStateStore & { subscribe: (listener: () => void) => () => void; snapshot: () => string } {
+/** 内存存储(代替账号偏好):读同步、写即更新缓存;空状态 = 删除。 */
+function createMemoryStore(): ColumnStateStore {
   const data = new Map<string, ColumnState>();
-  const listeners = new Set<() => void>();
-  let text = "{}";
   return {
     read: (key) => data.get(key),
     write: (key, state) => {
       if (state.order.length + state.hidden.length + Object.keys(state.widths).length === 0) data.delete(key);
       else data.set(key, state);
-      text = JSON.stringify(Object.fromEntries(data));
-      listeners.forEach((listener) => listener());
     },
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    snapshot: () => text,
   };
 }
 
@@ -165,16 +151,12 @@ const OVERVIEW_COLUMNS: MobileColumn<Member>[] = [
 /** 全应用缺省:外壳挂一次 Provider,表格不再逐列写 `resizable`;列状态按 `${scope}|${testId}` 存进宿主存储。 */
 function AppDefaults() {
   const [store] = useState(createMemoryStore);
-  const saved = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
   return (
     <TableColumnDefaultsProvider resizable store={store} scope="gallery">
       <div className="flex flex-col gap-2">
         <ClientTable<Contract> testId="app-columns" rowKey="id" columns={PLAIN_COLUMNS} rows={ROWS} labels={TABLE_LABELS} pagination={false} mobile="table" columnSettings />
         <ClientTable<Contract> testId="app-columns-fixed" rowKey="id" columns={PLAIN_COLUMNS} rows={ROWS.slice(0, 2)} labels={TABLE_LABELS} pagination={false} mobile="table" resizableColumns={false} />
         <ClientTable<Member> testId="app-columns-overview" rowKey="id" columns={OVERVIEW_COLUMNS} rows={MEMBERS} labels={TABLE_LABELS} pagination={false} mobile="table" virtual={false} />
-        <code className="break-all text-caption text-ink-faint" data-test-id="app-columns-store">
-          {saved}
-        </code>
       </div>
     </TableColumnDefaultsProvider>
   );
@@ -200,25 +182,25 @@ export default function DataTableColumnsPage() {
   return (
     <div data-gallery-page="data-table-columns" className="flex flex-col gap-8">
       <Demo
-        title="列设置 + 拖动列宽"
-        description="右上角「列设置」:勾选显隐、拖动或上移下移调顺序、重置;钉住的列与操作列不能隐藏。表头右沿拖动(或聚焦后 ←/→)调列宽,刷新后保留。"
+        title="列设置与调宽"
+        description="显隐、排序、拖拽或方向键调宽，刷新后保留。"
         testId="data-table-columns-server"
       >
         <ServerColumns />
       </Demo>
       <Demo
-        title="全应用缺省 · 存账号"
-        description="外壳挂 TableColumnDefaultsProvider(resizable + store + scope):每列都能拖宽,双击拖柄恢复该列;列状态按 scope|testId 存进宿主存储(这里用内存代替账号偏好,下方为存下的内容)。第二张表 resizableColumns={false} 不可拖;第三张(首列钉左、各列无宽度)窄屏下横向滚动,表头不截断。"
+        title="全局列偏好"
+        description="保存每个人的列宽，双击恢复默认。"
         testId="data-table-columns-defaults"
       >
         <AppDefaults />
       </Demo>
-      <Demo title="宿主放按钮 · 受控状态" description="useColumnState + ColumnSettings 放在宿主自己的工具条上,columnState / onColumnStateChange 交给表格;适合存服务端。">
+      <Demo title="自定义设置入口" description="列设置按钮可放在任意工具栏。">
         <StateGrid columns={2}>
-          <Variant label="受控(下方为存下的状态)">
+          <Variant label="外部管理">
             <HostControlled />
           </Variant>
-          <Variant label="手机卡片(隐藏的列卡片里也不出现)">
+          <Variant label="手机卡片">
             <PhoneColumns />
           </Variant>
         </StateGrid>

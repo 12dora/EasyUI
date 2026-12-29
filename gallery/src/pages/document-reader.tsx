@@ -42,8 +42,8 @@ function TranslationDemo() {
   const paragraphActions = useParagraphActions();
   return (
     <Demo
-      title="原文 / 译文 / 对照 · US20250123456A1"
-      description="英文原文 + 译文按段落 id 对齐；对照两列逐段对齐，缺译文的段落右列标「暂无译文」。关键词同时在两种文字里标出，先原文后译文计数。译文段落带标注（「待复核」/「机译」），悬停或聚焦段落出现「⋯」段落操作（触屏常显）。"
+      title="双语对照阅读"
+      description="按段对齐原文与译文，支持标注与段落操作。"
     >
       <DocumentReader
         sections={US_PATENT}
@@ -64,20 +64,20 @@ export default function DocumentReaderPage() {
   return (
     <div data-gallery-page="document-reader" className="flex flex-col gap-8">
       <Demo
-        title="DocumentReader · CN118765432A"
-        description="左侧分节目录；权利要求显示号码，从属权利要求按引用层级缩进；命中「3/27」与上一个 / 下一个，点按正文后 F3 / Shift+F3 同效。说明书第 6 段为 HTML（上下标）。"
+        title="分节全文阅读"
+        description="含目录导航、层级缩进与关键词高亮跳转。"
       >
         <DocumentReader sections={CN_PATENT} highlight={CN_TERMS} idBase="reader-cn" testId="reader-demo" />
       </Demo>
       <TranslationDemo />
-      <Demo title="单节卡片标题带 · 宿主给出命中区间" description="单节阅读不显示目录，分节标题自动并入卡片标题带（左侧标题、右侧工具栏控件，发丝线通栏出血），正文内不再重复画 h3。">
+      <Demo title="单节卡片阅读" description="适合只有一节的短内容。">
         <Card>
           <CardBody>
             <DocumentReader sections={CN_PATENT.slice(1, 2)} highlight={CN_HIT_RANGES} idBase="reader-ranges" testId="reader-demo-ranges" />
           </CardBody>
         </Card>
       </Demo>
-      <Demo title="长说明书 · 360 段" description="超过 300 段时视口外的段落跳过渲染（content-visibility），DOM 完整：可整段复制、浏览器查找、读屏顺读。放在定高滚动区里。">
+      <Demo title="长文性能" description="360 段长文流畅滚动，保留完整复制与查找。">
         <div className="h-[480px] overflow-y-auto rounded-lg border border-hairline px-4" data-scroll-root="" data-test-id="reader-demo-long-scroll">
           <DocumentReader sections={LONG_PATENT} highlight={LONG_TERMS} nav={false} idBase="reader-long" testId="reader-demo-long" />
         </div>

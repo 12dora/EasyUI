@@ -36,10 +36,10 @@ function InteractiveToolbar() {
 export default function ToolbarPage() {
   return (
     <div className="flex flex-col gap-8">
-      <Demo title="工具栏" description="标签在控件左侧,控件档缺省跟随上下文(ControlSizeProvider,没有时 md 32px);筛选行要 24 显式 size=sm。空间不足时整项换行;按钮文字最长 12em 再省略。" testId="toolbar-demo">
+      <Demo title="工具栏" description="标签与控件横向排列，空间不足自动换行。" testId="toolbar-demo">
         <InteractiveToolbar />
       </Demo>
-      <Demo title="sm 24px" description="与 FilterBar 同档的紧凑筛选行传 size=sm。" testId="toolbar-md">
+      <Demo title="紧凑尺寸" testId="toolbar-md">
         <Toolbar size="sm">
           <ToolbarField label="关键字" htmlFor="toolbar-md-keyword">
             <Input id="toolbar-md-keyword" placeholder="名称 / 编码" width={180} />
@@ -47,8 +47,8 @@ export default function ToolbarPage() {
           <Button variant="outline">导出</Button>
         </Toolbar>
       </Demo>
-      <Demo title="窄工作区" description="同一工具栏放进 320px 容器。" testId="toolbar-narrow">
-        <Variant label="换行" className="max-w-[320px]">
+      <Demo title="窄容器换行" testId="toolbar-narrow">
+        <Variant label="窄屏换行" className="max-w-[320px]">
           <Toolbar>
             <ToolbarField label="部门" htmlFor="toolbar-narrow-dept">
               <Input id="toolbar-narrow-dept" placeholder="全部" width={160} />

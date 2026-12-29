@@ -89,11 +89,11 @@ function FrameDemo() {
   const [withFooter, setWithFooter] = useState(true);
   return (
     <Demo
-      title="CompactAppFrame + BottomTabBar"
-      description="窄工作区(max-w-xl)、main 自己滚动、底栏在文档流里(含底部安全区);吸底操作条自然贴在底栏上方,不用偏移。"
+      title="移动端框架与底栏"
+      description="内容独立滚动，操作条固定在底部。"
     >
       <div className="flex flex-col gap-3">
-        <Switch checked={withFooter} onChange={setWithFooter} label="吸底操作条(FormFooter)" data-test-id="compact-footer-toggle" />
+        <Switch checked={withFooter} onChange={setWithFooter} label="吸底操作条" data-test-id="compact-footer-toggle" />
         <PhoneStage testId="compact-stage">
           <NavIntentProvider onIntent={setHref}>
             <CompactAppFrame
@@ -124,23 +124,19 @@ function FrameDemo() {
 
 function TabBarVariants() {
   const [href, setHref] = useState("/m/todo");
-  const [prefetched, setPrefetched] = useState<string | null>(null);
   return (
     <Demo
-      title="BottomTabBar 变体"
-      description="等宽格、每格 56px;当前项主色链接档 + 顶边指示条;角标只给计数;不可用项不是链接。意图 / 预取走外层 NavIntentProvider:普通点击才记意图,移入 / 聚焦链接预取(一次接触一次)。"
+      title="底部导航栏"
+      description="支持计数角标与禁用项。"
     >
-      <NavIntentProvider onIntent={setHref} onPrefetch={setPrefetched}>
-        <p className="mb-3 text-caption text-ink-faint" data-test-id="compact-tabs-prefetched">
-          最近预取:{prefetched ?? "无"}
-        </p>
+      <NavIntentProvider onIntent={setHref}>
         <StateGrid columns={2}>
           <Variant label="纯文字">
             <div className="max-w-[390px] border border-hairline">
               <BottomTabBar items={TAB_ITEMS} activeKey={activeKeyOf(TAB_ITEMS, href)} renderLink={renderMemoryLink} testId="compact-tabs-text" />
             </div>
           </Variant>
-          <Variant label="图标 + 文字 / 不可用(缺省 NavIntentLink)">
+          <Variant label="图标与禁用项">
             {/* 不传 renderLink:缺省 NavIntentLink = RouterLink + 意图通道;这里的路由只拦下跳转、不改地址栏。 */}
             <EasyRouterProvider router={STAY_ROUTER}>
               <div className="max-w-[390px] border border-hairline">
@@ -156,7 +152,7 @@ function TabBarVariants() {
 
 function LandingDemo() {
   return (
-    <Demo title="无底栏(登录落地)" description="不传 tabBar:同一外框,底部 chrome 变量为 0。">
+    <Demo title="无底栏落地页">
       <PhoneStage testId="compact-landing-stage">
         <CompactAppFrame testId="compact-landing">
           <div className="flex flex-1 flex-col items-center justify-center gap-2">

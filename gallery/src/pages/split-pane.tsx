@@ -43,6 +43,14 @@ function MasterDetail({ sidePosition = "left" }: { sidePosition?: "left" | "righ
 
 const SECTIONS = ["概况", "合同条款", "付款计划", "交付验收", "附件"] as const;
 
+const SECTION_BODY: Record<(typeof SECTIONS)[number], string> = {
+  概况: "华东设备采购年度框架合同，有效期 2026-01-01 至 2026-12-31。",
+  合同条款: "双方按季度确认采购清单，单批订单满 50 万元享阶梯折扣。",
+  付款计划: "到货验收合格后 30 日内结算 90%，质保期满支付 10% 尾款。",
+  交付验收: "收货仓库为上海三号仓，到货后 5 个工作日内完成质检签收。",
+  附件: "含技术规格书、保密协议及供应商资质证明文件共 3 份。",
+};
+
 function DocumentMode() {
   return (
     <SplitPane
@@ -64,7 +72,7 @@ function DocumentMode() {
             <Card key={title}>
               <CardHeader title={title} />
               <CardBody>
-                <p className="text-body text-ink-soft h-64">正文随页面滚动,左侧目录吸顶。</p>
+                <p className="text-body text-ink-soft h-64">{SECTION_BODY[title]}</p>
               </CardBody>
             </Card>
           ))}
@@ -99,7 +107,7 @@ function PaddedScrollRoot() {
               <Card key={title}>
                 <CardHeader title={title} />
                 <CardBody>
-                  <p className="text-body text-ink-soft h-48">滚动根有 40px 内边距:目录吸顶后上下都留出内边距,超出部分在目录内滚动。</p>
+                  <p className="text-body text-ink-soft h-48">{SECTION_BODY[title]}</p>
                 </CardBody>
               </Card>
             ))}
@@ -113,15 +121,15 @@ function PaddedScrollRoot() {
 export default function SplitPanePage() {
   return (
     <div data-gallery-page="split-pane" className="flex flex-col gap-8">
-      <Demo title="主从布局" description="点击左侧切换详情;工作区变窄时上下堆叠。" testId="split-pane-default">
+      <Demo title="主从布局" description="点击左侧切换详情，窄屏自动上下堆叠。" testId="split-pane-default">
         <MasterDetail />
       </Demo>
-      <Demo title="侧栏位置">
+      <Demo title="侧栏位置与高度">
         <StateGrid columns={2}>
-          <Variant label="右侧">
+          <Variant label="右侧栏">
             <MasterDetail sidePosition="right" />
           </Variant>
-          <Variant label="固定高度(viewport)">
+          <Variant label="固定高度">
             <SplitPane
               chromeOffset="20rem"
               minHeight="16rem"
@@ -135,20 +143,17 @@ export default function SplitPanePage() {
               }
               main={
                 <Card>
-                  <CardHeader title="内容" meta="两栏各自滚动" />
+                  <CardHeader title="内容" meta="共 5 节" />
                 </Card>
               }
             />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="文档模式" description="整页一个滚动根:正文随页面滚动,目录吸顶。" testId="split-pane-document">
+      <Demo title="文档模式" description="正文随页面滚动，左侧目录自动吸顶。" testId="split-pane-document">
         <DocumentMode />
       </Demo>
-      <Demo
-        title="有内边距的滚动根"
-        description="自建滚动容器标 data-scroll-root;吸顶从内容盒起算,封顶带取内容盒,侧栏不被下内边距裁掉。"
-      >
+      <Demo title="带边距滚动">
         <PaddedScrollRoot />
       </Demo>
     </div>

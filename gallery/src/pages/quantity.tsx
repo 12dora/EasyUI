@@ -7,12 +7,12 @@ import { Demo, StateGrid, Variant } from "../demo";
 export default function QuantityPage() {
   return (
     <div data-gallery-page="quantity" className="flex flex-col gap-8">
-      <Demo title="基础" description="只写有效小数;单位是数字后的小字;0 是真实数量。">
+      <Demo title="基础">
         <StateGrid columns={4}>
           <Variant label="吨">
             <Quantity value="12.5" unit="吨" />
           </Variant>
-          <Variant label="件(整数)">
+          <Variant label="整数">
             <Quantity value={1200} unit="件" decimals={0} />
           </Variant>
           <Variant label="0">
@@ -23,18 +23,18 @@ export default function QuantityPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="重量换算(weight + readable)" description="千克 1 吨起提示吨,100 吨起取整,1 万吨起用万吨;已是吨的只在 1 万吨起提示。">
+      <Demo title="重量换算" description="千克与吨按需自动显示可读换算提示。">
         <StateGrid columns={4}>
-          <Variant label="kg · below">
+          <Variant label="千克 · 下方">
             <Quantity value={25000} unit="kg" weight="kg" readable="below" decimals={2} />
           </Variant>
-          <Variant label="kg · title(悬停)">
+          <Variant label="千克 · 悬停">
             <Quantity value={5000000} unit="kg" weight="kg" readable="title" decimals={2} />
           </Variant>
-          <Variant label="t · below">
+          <Variant label="吨 · 下方">
             <Quantity value={12345} unit="吨" weight="t" readable="below" />
           </Variant>
-          <Variant label="不足 1 吨 / 非重量:无提示">
+          <Variant label="无换算提示">
             <span className="flex flex-wrap gap-4">
               <Quantity value={820} unit="kg" weight="kg" readable="below" decimals={2} />
               <Quantity value={1200000} unit="件" decimals={0} readable="below" />
@@ -42,15 +42,15 @@ export default function QuantityPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="主单位换算(primary=readable)" description="主文为吨 / 万吨(无≈),次要为精确千克;读屏只念精确值一次。">
+      <Demo title="主单位换算" description="以换算后的吨或万吨为主显示。">
         <StateGrid columns={3}>
-          <Variant label="readable · below">
+          <Variant label="下方显示精确值">
             <Quantity value={1250000.5} unit="kg" weight="kg" decimals={2} primary="readable" readable="below" />
           </Variant>
-          <Variant label="readable · inline">
+          <Variant label="行内显示精确值">
             <Quantity value={1250000.5} unit="kg" weight="kg" decimals={2} primary="readable" readable="inline" />
           </Variant>
-          <Variant label="readable · title(悬停看精确值)">
+          <Variant label="悬停看精确值">
             <Quantity value={-25000} unit="kg" weight="kg" primary="readable" readable="title" />
           </Variant>
         </StateGrid>

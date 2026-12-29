@@ -50,9 +50,9 @@ const COLUMNS: EditableColumn<PolicyRow>[] = [
 
 function CatalogForm({ testId, mode = "cell" }: { testId: string; mode?: EditableTableMode }) {
   const [form] = Form.useForm<{ rows: PolicyRow[] }>();
-  const [saved, setSaved] = useState<string | null>(null);
+  const [saved, setSaved] = useState<number | null>(null);
   return (
-    <Form form={form} name={testId} initialValues={{ rows: INITIAL }} onFinish={(values) => setSaved(values.rows.map((row) => `${row.title}:${row.plan}`).join(" · "))}>
+    <Form form={form} name={testId} initialValues={{ rows: INITIAL }} onFinish={(values) => setSaved(values.rows.length)}>
       <FormGrid gap="md">
         <EditableTable<PolicyRow> name="rows" columns={COLUMNS} mode={mode} catalog testId={testId} />
         <div className="flex gap-2">
@@ -62,7 +62,7 @@ function CatalogForm({ testId, mode = "cell" }: { testId: string; mode?: Editabl
         </div>
         {saved !== null ? (
           <p className="text-caption text-ink-faint" data-test-id={`${testId}-saved`}>
-            已保存:{saved}
+            已保存 {saved} 项策略
           </p>
         ) : null}
       </FormGrid>
@@ -73,18 +73,18 @@ function CatalogForm({ testId, mode = "cell" }: { testId: string; mode?: Editabl
 export function EditableCatalogDemo() {
   return (
     <Demo
-      title="目录模式 · 固定行"
-      description="行集合固定:没有「添加一行」、行上没有「删除」、没有拖柄;4 行的方案各自可选,下拉里每个方案带说明与指标,保存后行数不变。行模式有「编辑 / 保存 / 取消」;手机卡片的「编辑」打开逐行面板。"
+      title="固定行目录"
+      description="行数固定不可增删，每行下拉附带说明与指标。"
       testId="editable-table-catalog"
     >
       <div className="flex flex-col gap-6">
-        <Variant label="逐格编辑(无动作列)">
+        <Variant label="逐格编辑">
           <CatalogForm testId="catalog-cell" />
         </Variant>
         <Variant label="行模式">
           <CatalogForm testId="catalog-row" mode="row" />
         </Variant>
-        <Variant label="手机卡片(逐行编辑面板)">
+        <Variant label="手机卡片">
           <CompactLayoutProvider compact>
             <CatalogForm testId="catalog-phone" />
           </CompactLayoutProvider>

@@ -60,78 +60,78 @@ function PhoneStage({ children, testId }: { children: ReactNode; testId?: string
 export default function DescriptionListPage() {
   return (
     <div data-gallery-page="description-list" className="flex flex-col gap-8">
-      <Demo title="横排详情(缺省)" description="Ant Descriptions 式:名左值右,名列 8rem;清单窄于 18rem 时名上值下。宽了两列;地址跨整行;空值「—」。">
+      <Demo title="横排详情">
         <DescriptionList items={BASIC} testId="description-list-horizontal" />
       </Demo>
-      <Demo title="两列网格" description="layout=grid:名上值下,留给卡片 KPI / 营销块。">
+      <Demo title="两列网格">
         <DescriptionList items={BASIC} layout="grid" testId="description-list-grid" />
       </Demo>
-      <Demo title="单列" description="侧栏、抽屉里的窄详情。">
+      <Demo title="单列堆叠">
         <DescriptionList items={BASIC} layout="stack" />
       </Demo>
-      <Demo title="横向紧凑" description="页头 facts:名值同一基线,放不下换行;签订日期、负责人手机上隐藏(hideOnPhone)。">
+      <Demo title="横向紧凑" description="名值同行排列，次要项可在手机端隐藏。">
         <DescriptionList items={FACTS} layout="inline" size="sm" testId="description-list-inline" />
       </Demo>
-      <Demo title="合计" description="关键数加大加粗、等宽数字。">
+      <Demo title="关键合计">
         <DescriptionList items={TOTALS} layout="inline" />
       </Demo>
-      <Demo title="次要链接" description="卡片里的「查看审批」用 CaptionLink(caption),不超过旁边的值。">
+      <Demo title="次要链接">
         <DescriptionList items={[{ key: "approval", label: "审批", value: <CaptionLink href="#/description-list">查看审批</CaptionLink> }]} testId="description-list-caption-link" />
       </Demo>
-      <Demo title="行间分隔线" description="divided:plain 清单行与行之间画发丝线(多列时每一行、跨列项同理),首行之上、末行之下不画;bordered / inline / pairs 忽略。">
+      <Demo title="行间分隔线">
         <StateGrid columns={2}>
-          <Variant label="horizontal + divided">
+          <Variant label="横排">
             <DescriptionList items={BASIC} divided testId="description-list-divided" />
           </Variant>
-          <Variant label="stack + divided + size=sm">
+          <Variant label="单列小号">
             <DescriptionList items={BASIC} layout="stack" size="sm" divided testId="description-list-divided-sm" />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="名值对" description="layout=pairs:名列按最长标签自适应(上限 10rem,超出折行),值占满余宽;surface=inset 嵌进浅底面板。">
+      <Demo title="名值对" description="标签自适应宽度，支持浅底内嵌面板。">
         <StateGrid columns={2}>
-          <Variant label="pairs">
+          <Variant label="默认">
             <DescriptionList items={PAIRS} layout="pairs" testId="description-list-pairs" />
           </Variant>
-          <Variant label="pairs + inset">
+          <Variant label="浅底内嵌">
             <DescriptionList items={PAIRS} layout="pairs" surface="inset" size="sm" testId="description-list-inset" />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="规格表" description="variant=bordered:带边框网格、名格浅底;落单的最后一格补满一行;窄于 sm 名上值下。">
+      <Demo title="规格表">
         <DescriptionList items={SPEC} variant="bordered" title="规格参数" testId="description-list-bordered" />
       </Demo>
-      <Demo title="分节" description="sections:每节一个标题 + 一张清单。">
+      <Demo title="分节展示">
         <DescriptionList sections={SECTIONS} testId="description-list-sections" />
       </Demo>
-      <Demo title="标题层级" description="headingLevel 按页面大纲选(缺省 h3;放在 h3 卡片标题下用 4);title={false} 不出标题。">
+      <Demo title="标题层级">
         <StateGrid columns={2}>
-          <Variant label="headingLevel=4">
+          <Variant label="四级标题">
             <DescriptionList items={BASIC.slice(0, 2)} title="联系方式" headingLevel={4} testId="description-list-heading-level" />
           </Variant>
-          <Variant label="title={false}">
+          <Variant label="无标题">
             <DescriptionList items={BASIC.slice(0, 2)} title={false} />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="手机宽(390)" description="缺省横排在 390 仍是名左值右单列(清单窄于 18rem 才上下堆);pairs 仍左右排;规格表每格名在上、值在下。">
+      <Demo title="手机宽度">
         <StateGrid columns={3}>
-          <Variant label="horizontal">
+          <Variant label="横排">
             <PhoneStage testId="description-list-phone-horizontal">
               <DescriptionList items={BASIC} />
             </PhoneStage>
           </Variant>
-          <Variant label="grid">
+          <Variant label="网格">
             <PhoneStage testId="description-list-phone-grid">
               <DescriptionList items={BASIC} layout="grid" />
             </PhoneStage>
           </Variant>
-          <Variant label="pairs">
+          <Variant label="名值对">
             <PhoneStage testId="description-list-phone-pairs">
               <DescriptionList items={PAIRS} layout="pairs" />
             </PhoneStage>
           </Variant>
-          <Variant label="bordered">
+          <Variant label="规格表">
             <PhoneStage testId="description-list-phone-bordered">
               <DescriptionList items={SPEC} variant="bordered" />
             </PhoneStage>

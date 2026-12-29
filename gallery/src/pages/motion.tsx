@@ -31,7 +31,7 @@ const ITEMS = ["合同审批", "差旅报销", "采购申请", "付款申请"] a
 function RevealDemo() {
   const [round, setRound] = useState(0);
   return (
-    <Demo title="入场(Reveal)" description="index 依次错开入场。">
+    <Demo title="依次入场">
       <div className="flex flex-col gap-3">
         <div>
           <Button size="xs" variant="ghost" onClick={() => setRound((n) => n + 1)}>
@@ -58,7 +58,7 @@ function CollapseDemo() {
   return (
     <Demo title="展开收起">
       <StateGrid columns={2}>
-        <Variant label="CollapseReveal">
+        <Variant label="内容折叠">
           <div className="flex flex-col gap-2">
             <div>
               <Button size="xs" variant="ghost" onClick={() => setOpen((v) => !v)}>
@@ -74,7 +74,7 @@ function CollapseDemo() {
             </CollapseReveal>
           </div>
         </Variant>
-        <Variant label="CollapsibleRail">
+        <Variant label="侧栏折叠">
           <div className="flex flex-col gap-2">
             <div>
               <Button size="xs" variant="ghost" onClick={() => setRailOpen((v) => !v)}>
@@ -113,7 +113,7 @@ function AsyncDemo() {
   return (
     <Demo title="状态切换">
       <StateGrid columns={2}>
-        <Variant label="AsyncStateTransition">
+        <Variant label="异步状态">
           <div className="flex flex-col gap-2">
             <SegmentedToggle value={state} options={STATES} onChange={setState} aria-label="状态" />
             <AsyncStateTransition
@@ -132,7 +132,7 @@ function AsyncDemo() {
             />
           </div>
         </Variant>
-        <Variant label="KeepPreviousFrame">
+        <Variant label="保留上一帧">
           <div className="flex flex-col gap-2">
             <div>
               <Button size="xs" variant="ghost" onClick={() => setStale((v) => !v)}>
@@ -141,12 +141,12 @@ function AsyncDemo() {
             </div>
             <KeepPreviousFrame stale={stale}>
               <Card>
-                <CardHeader title="本周合同" count={12} meta="刷新时保留上一帧" />
+                <CardHeader title="本周合同" count={12} meta="更新于 10:30" />
               </Card>
             </KeepPreviousFrame>
             <KeepPreviousFrame stale={stale} dim="strong" delayMs={200}>
               <Card>
-                <CardHeader title="合同明细" count={86} meta="dim=strong · 200ms 后才变淡" />
+                <CardHeader title="合同明细" count={86} meta="华东区域 · 本月" />
               </Card>
             </KeepPreviousFrame>
           </div>
@@ -220,9 +220,9 @@ function SwapDemo() {
   const [panel, setPanel] = useState<PanelKey>("contract");
   const kpi = KPI[index % KPI.length] ?? KPI[0];
   return (
-    <Demo title="换值与换面板" description="ValueSwap：旧值先淡出再淡入新值（不重叠，只锁高度）；KeyedCrossfade：新旧两层重叠交叉淡入淡出。">
+    <Demo title="数值与面板切换">
       <StateGrid columns={2}>
-        <Variant label="ValueSwap">
+        <Variant label="数值切换">
           <div className="flex flex-col gap-2">
             <div>
               <Button size="xs" variant="ghost" onClick={() => setIndex((n) => n + 1)}>
@@ -241,7 +241,7 @@ function SwapDemo() {
             </Card>
           </div>
         </Variant>
-        <Variant label="KeyedCrossfade">
+        <Variant label="面板切换">
           <div className="flex flex-col gap-2">
             <SegmentedToggle value={panel} options={PANELS} onChange={setPanel} aria-label="面板" />
             <KeyedCrossfade activeKey={panel}>
@@ -255,7 +255,7 @@ function SwapDemo() {
             </KeyedCrossfade>
           </div>
         </Variant>
-        <Variant label="KeyedCrossfade + AsyncStateTransition（按页签加载）">
+        <Variant label="按页签加载">
           <TabbedAsyncDemo />
         </Variant>
       </StateGrid>
@@ -275,29 +275,29 @@ function DisclosureAndTailDemo() {
   const [pageCount, setPageCount] = useState(2);
   const [needReason, setNeedReason] = useState(true);
   return (
-    <Demo title="披露、条件表单段与尾段展开" description="Disclosure 负责单段展开/收起；ConditionalReveal 关闭时立即卸载字段仅收起空间；ExpandableList 负责前 N 项常显 + 尾段动画展开；AppendedList 扁平渲染并对追加行播一次入场。">
+    <Demo title="分段与列表展开">
       <StateGrid columns={2}>
-        <Variant label="Disclosure / ConditionalReveal">
+        <Variant label="披露与条件段">
           <div className="flex flex-col gap-3">
             <Disclosure title="发运批次明细" summary="已发 3 / 4 车" extra="1 车在途" defaultOpen>
               <p className="text-body text-ink-soft">第 1 车已签收，第 2 车已签收，第 3 车运输中。</p>
             </Disclosure>
             <Disclosure title="补充说明" size="sm" extra="选填">
-              <p className="text-caption text-ink-soft">默认 closing=&quot;content&quot; 在退场期间保留原内容；需要保留状态传 keepMounted。</p>
+              <p className="text-caption text-ink-soft">如遇节假日顺延发货，请在备注中注明。</p>
             </Disclosure>
             <div className="flex flex-col gap-2 border-t border-hairline-soft pt-3">
               <div>
                 <Button size="xs" variant="ghost" onClick={() => setNeedReason((v) => !v)}>
-                  {needReason ? "隐藏条件字段" : "显示条件字段"}
+                  {needReason ? "隐藏异常说明" : "显示异常说明"}
                 </Button>
               </div>
               <ConditionalReveal open={needReason}>
-                <p className="text-caption text-ink-soft">条件表单段：关闭时立即卸载字段，仅将高度平滑收起到 0。</p>
+                <p className="text-caption text-ink-soft">超时未签收需补充物流异常说明。</p>
               </ConditionalReveal>
             </div>
           </div>
         </Variant>
-        <Variant label="ExpandableList / AppendedList">
+        <Variant label="尾段展开与追加">
           <div className="flex flex-col gap-4">
             <ExpandableList
               items={EXPAND_ITEMS}

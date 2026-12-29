@@ -47,7 +47,7 @@ export default function VersionHistoryPage() {
   };
   return (
     <div data-gallery-page="version-history" className="flex flex-col gap-8">
-      <Demo title="版本历史" description="新版本在前;「当前生效」、操作人 · 时间;每版只列与上一版不同的字段,首个版本列全部。">
+      <Demo title="版本历史" description="按时间倒序展示变更记录，默认仅列差异字段。">
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" onClick={() => open("ready")} testId="gallery-version-history-open">
             查看版本历史
@@ -55,14 +55,14 @@ export default function VersionHistoryPage() {
           <Button onClick={() => open("ready", true)}>含未变化字段</Button>
           <Button onClick={() => open("loading")}>加载中</Button>
           <Button onClick={() => open("error")}>加载失败</Button>
-          <Button onClick={() => open("empty")}>无版本</Button>
+          <Button onClick={() => open("empty")}>暂无数据</Button>
         </div>
       </Demo>
       <VersionHistoryDrawer<QuotaRule>
         open={mode !== null}
         onClose={() => setMode(null)}
         title="检索配额 · 版本历史"
-        description="规则表 quota_rules · 研发部"
+        description="检索配额规则 · 研发部"
         versions={mode === "ready" ? VERSIONS : mode === "empty" ? [] : null}
         fields={FIELDS}
         loading={mode === "loading"}

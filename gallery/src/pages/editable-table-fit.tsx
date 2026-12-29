@@ -126,15 +126,15 @@ function PlanTable({ testId, columns }: { testId: string; columns: EditableColum
 export function EditableFitDemo() {
   return (
     <Demo
-      title="按内容定宽 · 权重"
-      description="「对外型号」按已选值与选项里最宽的一项定宽,首帧即到位;「备注」按权重 2 分得多数余量。对照组只按值类型定宽:型号被截断,产品列偏宽。"
+      title="列宽自动分配"
+      description="内容列完整显示，备注列占用剩余宽度。"
       testId="editable-table-fit"
     >
       <div className="flex w-[860px] max-w-full flex-col gap-4">
-        <Variant label="fit + grow">
+        <Variant label="按内容定宽">
           <PlanTable testId="plan-lines-fit" columns={FIT_COLUMNS} />
         </Variant>
-        <Variant label="只按值类型">
+        <Variant label="按值类型定宽">
           <PlanTable testId="plan-lines-kind" columns={KIND_COLUMNS} />
         </Variant>
       </div>

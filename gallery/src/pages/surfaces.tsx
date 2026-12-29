@@ -5,15 +5,20 @@ import { Demo, StateGrid, Variant } from "../demo";
 
 /* 面板与分区:PanelSurface 内边距、Section 标题区、GatedBody 开关控制整块启停。 */
 
-const PADDINGS = ["none", "sm", "md", "lg"] as const;
+const PADDINGS = [
+  { key: "none", label: "无内边距" },
+  { key: "sm", label: "小" },
+  { key: "md", label: "中" },
+  { key: "lg", label: "大" },
+] as const;
 
 function PanelDemo() {
   return (
     <Demo title="面板内边距">
       <StateGrid columns={4}>
-        {PADDINGS.map((padding) => (
-          <Variant key={padding} label={padding}>
-            <PanelSurface padding={padding}>
+        {PADDINGS.map(({ key, label }) => (
+          <Variant key={key} label={label}>
+            <PanelSurface padding={key}>
               <p className="text-body text-ink-soft">本月已回款 68%。</p>
             </PanelSurface>
           </Variant>
@@ -40,7 +45,7 @@ function SectionDemo() {
           ]}
           testId="section-long-title"
         >
-          <p className="text-body text-ink-soft">标题动作同一规格;超过 2 个收进「⋯」。</p>
+          <p className="text-body text-ink-soft">第三季度签约 6 笔，回款进度符合预期。</p>
         </Section>
         <Section title="最近拜访" empty="暂无拜访记录" testId="section-empty" />
         <Section title="联系人" testId="section-empty-actions">
@@ -48,7 +53,7 @@ function SectionDemo() {
         </Section>
         <Section index="03" title="联系人" badge="2" flush>
           <p className="break-words text-body text-ink-soft">
-            王小明 · 采购经理;张三 · 财务主管。超长内容自然换行,不撑破面板宽度。
+            王小明 · 采购经理（负责框架协议）；张三 · 财务主管（负责开票核对）。
           </p>
         </Section>
       </PanelSurface>
@@ -59,7 +64,7 @@ function SectionDemo() {
 function GatedDemo() {
   const [on, setOn] = useState(true);
   return (
-    <Demo title="开关控制正文" description="关闭后正文变灰且不可操作,开关本身仍可用。">
+    <Demo title="开关控制正文" description="关闭后正文置灰禁用，开关本身仍可切换。">
       <StateGrid columns={2}>
         <Variant label={on ? "开启" : "关闭"}>
           <Card>

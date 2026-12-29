@@ -61,7 +61,6 @@ function AppShellDemo() {
   const router = useMemoryRouter("/workbench", slow ? 1200 : 0);
   const nav = useNavIntent(router.pathname);
   const [openPanelId, setOpenPanelId] = useState<string | null>(null);
-  const [prefetched, setPrefetched] = useState<string | null>(null);
   const model = useMemo(() => buildNavModel(nav.path), [nav.path]);
   // 意图 / 预取处理每次渲染都是新函数也没关系:NavIntentProvider 存进 ref,导航不因此重绘。
   const navigate = (href: string) => {
@@ -73,21 +72,15 @@ function AppShellDemo() {
     navigate(panel.firstHref);
   };
   return (
-    <Demo
-      title="AppShell"
-      description="桌面:可收起的侧栏(展开 200px ⇄ 窄轨 64px,Ctrl+\ / ⌘\)+ 内容区;下钻箭头用 Icon。手机:48px 顶栏 + 抽屉。点击导航后 150ms 起出现顶边进度条。「合同」分区按小节分组(NavPanel.groups)。"
-    >
+    <Demo title="应用外壳" description="可收起侧栏、分组导航、顶栏与加载进度条。">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-4">
-          <Switch checked={slow} onChange={setSlow} label="模拟慢网络(1.2 秒)" data-test-id="shell-slow-toggle" />
-          <Switch checked={busy} onChange={setBusy} label="宿主忙碌(busy)" data-test-id="shell-busy-toggle" />
-          <Switch checked={twoRows} onChange={setTwoRows} label="侧栏页脚两行(sidebarFooterRows)" data-test-id="shell-footer-rows-toggle" />
-          <span className="text-caption text-ink-faint" data-test-id="shell-prefetched">
-            最近预取(onPrefetch):{prefetched ?? "无"}
-          </span>
+          <Switch checked={slow} onChange={setSlow} label="模拟慢网络" data-test-id="shell-slow-toggle" />
+          <Switch checked={busy} onChange={setBusy} label="页面忙碌" data-test-id="shell-busy-toggle" />
+          <Switch checked={twoRows} onChange={setTwoRows} label="侧栏两行页脚" data-test-id="shell-footer-rows-toggle" />
         </div>
         <div className="h-[32rem] min-w-0 overflow-hidden border border-hairline [&>div]:h-full" data-test-id="shell-frame">
-          <NavIntentProvider onIntent={navigate} onPrefetch={setPrefetched}>
+          <NavIntentProvider onIntent={navigate}>
             <AppShell
               testId="shell"
               brand={<BrandMark />}
@@ -95,7 +88,7 @@ function AppShellDemo() {
                 twoRows && placement === "sidebar" ? (
                   <div className="flex flex-col">
                     <ShellActions />
-                    <p className="flex h-10 items-center px-2 text-caption text-ink-soft">演示身份:销售经理</p>
+                    <p className="flex h-10 items-center px-2 text-caption text-ink-soft">王小明 · 销售经理</p>
                   </div>
                 ) : (
                   <ShellActions />
@@ -128,9 +121,9 @@ function AppShellDemo() {
 function ProgressDemo() {
   const [pending, setPending] = useState(false);
   return (
-    <Demo title="NavigationProgress" description="内容列顶边 2px 细轨:pending 150ms 后才显形,落地时补满淡出;减少动态效果时只显示 / 隐藏。">
+    <Demo title="顶部进度条" description="页面切换延迟后显示，完成时补满淡出。">
       <div className="flex flex-col gap-3">
-        <Switch checked={pending} onChange={setPending} label="pending" data-test-id="progress-toggle" />
+        <Switch checked={pending} onChange={setPending} label="加载中" data-test-id="progress-toggle" />
         <div className="relative h-24 overflow-hidden border border-hairline bg-paper-deep">
           <NavigationProgress pending={pending} label="页面加载中" testId="parts-progress" />
         </div>
@@ -142,14 +135,14 @@ function ProgressDemo() {
 function PartsDemo() {
   const model = useMemo(() => buildNavModel("/contracts"), []);
   return (
-    <Demo title="组成部件" description="AppShell 内部即由这些部件拼成;宿主自建框架时可以单独使用。">
+    <Demo title="组成部件">
       <StateGrid columns={2}>
-        <Variant label="Topbar(品牌 + 动作)">
+        <Variant label="顶部导航栏">
           <div className="border border-hairline">
             <Topbar brand={<BrandMark />} actions={<ShellActions />} testId="parts-topbar" />
           </div>
         </Variant>
-        <Variant label="MobileNav(bar,仅视口 < 768px 显示)">
+        <Variant label="移动端顶栏">
           <div className="border border-hairline">
             <MobileNav model={model} renderLink={renderMemoryLink} labels={SHELL_LABELS} title="合同列表" testId="parts-mobile-nav" />
           </div>

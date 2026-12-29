@@ -112,7 +112,7 @@ function DataRegionDemo() {
   };
   const resource = RESOURCES[state.resource] ?? RESOURCES[0];
   return (
-    <Demo title="数据区四态" description="首屏骨架后淡入一次;刷新与切换资源保留上一屏变淡,不出骨架、不重放入场。">
+    <Demo title="数据区四态" description="首屏加载占位后淡入，刷新时保留上一屏。">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
           {REGION_ACTIONS.map((action) => (
@@ -146,7 +146,7 @@ function DataRegionDemo() {
 function LevelSwitch({ level, onChange }: { level: MotionLevel; onChange: (level: MotionLevel) => void }) {
   const reduced = usePrefersReducedMotion();
   return (
-    <Demo title="动效档位" description="标准用于桌面;轻量用于 H5 / 钉钉低端机;关闭用于打印、考试、大屏。">
+    <Demo title="动效档位" description="切换动效强度，影响下方全部示例。">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <SegmentedToggle
           value={level}
@@ -157,7 +157,7 @@ function LevelSwitch({ level, onChange }: { level: MotionLevel; onChange: (level
           dataOptionAttribute="data-level"
         />
         <span className="text-caption text-ink-faint" data-test-id="motion-reduced" data-reduced={reduced ? "true" : "false"}>
-          {reduced ? "减少动态:已开启(系统设置,优先于档位)" : "减少动态:未开启(由系统设置决定)"}
+          {reduced ? "系统减少动态：已开启" : "系统减少动态：未开启"}
         </span>
       </div>
     </Demo>

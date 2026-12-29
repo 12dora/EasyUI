@@ -72,10 +72,7 @@ const PATENT_SOURCE = { url: "https://example.com/files/CN000000001A.pdf" };
 
 function FindDemo() {
   return (
-    <Demo
-      title="文本层 · 查找 · 缩略图"
-      description="initialQuery 带入检索词「热管散热器」，打开即定位第 1 处；Enter / Shift+Enter 或 F3 / Shift+F3 上一个 / 下一个，Ctrl+F 回到查找框，Esc 关闭。文本层可选中复制；左侧缩略图点击翻页。"
-    >
+    <Demo title="查找与缩略图" description="支持全文检索定位、文本复制与缩略图。">
       <PdfPreview source={PATENT_SOURCE} loadPdfjs={() => Promise.resolve(PATENT)} initialQuery="热管散热器" thumbnails className="h-[640px]" aria-label="专利全文 PDF" testId="pdf-demo-find" />
     </Demo>
   );
@@ -84,7 +81,7 @@ function FindDemo() {
 function ContinuousDemo() {
   const [page, setPage] = useState(1);
   return (
-    <Demo title="连续滚动" description="scrollMode=continuous：全部页上下排开，只画视口附近的页；滚动时页码跟着变，翻页按钮把该页滚到顶。查找跨页计数。">
+    <Demo title="连续滚动" description="全部页面纵向排开，滚动同步页码。">
       <p className="mb-2 text-body text-ink-soft" data-test-id="pdf-continuous-page">
         当前第 {page} 页
       </p>
@@ -96,7 +93,7 @@ function ContinuousDemo() {
 function FillDemo() {
   const [finished, setFinished] = useState(false);
   return (
-    <Demo title="占满剩余高度 · 读完通知" description="fill:在定高纵向 flex 容器里占满标题行之下的剩余高度;翻到最后一页触发 onReachedEnd。触屏左右横滑翻页。">
+    <Demo title="读完识别" description="可识别是否已读到最后一页。">
       <div className="flex h-[480px] flex-col gap-2 rounded-lg border border-hairline p-3" data-test-id="pdf-fill-stage">
         <p className="text-body text-ink-soft" data-test-id="pdf-fill-status">
           {finished ? "已读完" : "未读完"}
@@ -109,7 +106,7 @@ function FillDemo() {
 
 function StateDemo() {
   return (
-    <Demo title="加载中 · 手机宽度" description="加载中是骨架(role=status),翻页缩放不可用。390 宽:工具栏换行,适合宽度跟随窄容器。">
+    <Demo title="加载中与窄屏">
       <div className="flex flex-wrap items-start gap-4">
         <div className="w-full max-w-[390px]">
           <PdfPreview source={SOURCE} loadPdfjs={() => PENDING} className="h-[420px]" testId="pdf-demo-loading" />
@@ -135,7 +132,7 @@ function StateDemo() {
 export default function PdfPreviewPage() {
   return (
     <div data-gallery-page="pdf-preview" className="flex flex-col gap-8">
-      <Demo title="PdfPreview" description="翻页 / 缩放 / 适合宽度;PageUp/PageDown 翻页,+/- 缩放。右侧是宿主注入的下载动作和「全屏」(焦点在预览内按 f 同样切换;Esc 退出,适合宽度随屏幕重算;浏览器不支持元素全屏时按钮不显示)。">
+      <Demo title="基础预览">
         <PdfPreview
           source={SOURCE}
           loadPdfjs={() => Promise.resolve(READY)}
@@ -153,10 +150,10 @@ export default function PdfPreviewPage() {
       <FillDemo />
       <ShellFillDemo pdfjs={PATENT} />
       <StateDemo />
-      <Demo title="关闭全屏" description="fullscreen={false}:不显示全屏按钮,f 也不响应(宿主已有自己的全屏方案时使用)。">
+      <Demo title="禁用全屏">
         <PdfPreview source={SOURCE} loadPdfjs={() => Promise.resolve(SHORT)} fullscreen={false} className="h-[420px]" testId="pdf-demo-no-fullscreen" />
       </Demo>
-      <Demo title="打开失败" description="首次打开失败显示错误与重试;重试后正常打开。">
+      <Demo title="加载失败">
         <PdfPreview source={SOURCE} loadPdfjs={() => Promise.resolve(FAILING)} className="h-[420px]" testId="pdf-demo-error" />
       </Demo>
     </div>

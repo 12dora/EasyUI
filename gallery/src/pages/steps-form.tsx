@@ -126,8 +126,8 @@ export default function StepsFormPage() {
   return (
     <div data-gallery-page="steps-form" className="flex flex-col gap-8">
       <Demo
-        title="分步表单 StepsForm"
-        description="下一步先校验本步;最后提交时服务端说第一步的编码 PRJ-001 已存在 —— 自动跳回第一步并在字段与错误汇总里显示,改编码后再提交即可。窄屏时步骤条换成一行步序。"
+        title="分步表单"
+        description="分步校验并合并提交，编码冲突时自动回跳。"
         testId="steps-form-demo"
       >
         <UnsavedChangesProvider>

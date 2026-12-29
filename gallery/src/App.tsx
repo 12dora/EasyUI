@@ -5,8 +5,8 @@ import { Toaster } from "@easy-enterprise/ui/primitives/toaster";
 import { Component, lazy, Suspense, useMemo, useState, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
 
 import { GalleryNav, GalleryPageHeader, GalleryToolbar } from "./app-chrome";
-import { useGalleryRoute } from "./demo";
-import { findGalleryPage, GALLERY_PAGES } from "./registry";
+import { useGalleryDevMode, useGalleryRoute } from "./demo";
+import { DEFAULT_PAGE_ID, findGalleryPage } from "./registry";
 import type { GalleryPage, GalleryWidth } from "./types";
 
 // 每页只创建一次 lazy 组件:切回来时不再重新挂载 Suspense 边界。
@@ -80,14 +80,22 @@ function PageStage({ page, width, bare }: { page: GalleryPage | undefined; width
   );
 }
 
-function GalleryShell({ activeId, page, width, onWidthChange }: { activeId: string; page: GalleryPage | undefined; width: GalleryWidth; onWidthChange: (next: GalleryWidth) => void }) {
+interface GalleryShellProps {
+  activeId: string;
+  page: GalleryPage | undefined;
+  width: GalleryWidth;
+  onWidthChange: (next: GalleryWidth) => void;
+  devMode: boolean;
+}
+
+function GalleryShell({ activeId, page, width, onWidthChange, devMode }: GalleryShellProps) {
   const full = Boolean(page?.fullViewport);
   const mainClass = full ? "h-[calc(100dvh-3rem)] min-w-0 overflow-hidden" : "min-w-0 p-4 md:p-6";
   return (
     <div className="min-h-screen bg-paper-deep md:flex">
-      <GalleryNav activeId={activeId} />
+      <GalleryNav activeId={activeId} devMode={devMode} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <GalleryToolbar activeId={activeId} width={width} onWidthChange={onWidthChange} />
+        <GalleryToolbar activeId={activeId} width={width} onWidthChange={onWidthChange} devMode={devMode} />
         <main className={mainClass}>
           <PageStage page={page} width={width} bare={false} />
         </main>
@@ -98,8 +106,9 @@ function GalleryShell({ activeId, page, width, onWidthChange }: { activeId: stri
 
 export function App() {
   const route = useGalleryRoute();
+  const devMode = useGalleryDevMode(route.params);
   const [width, setWidth] = useState<GalleryWidth>("fluid");
-  const activeId = route.id || (GALLERY_PAGES[0]?.id ?? "");
+  const activeId = route.id || DEFAULT_PAGE_ID;
   const page = findGalleryPage(activeId);
   const bare = route.params.get("bare") === "1";
   const scheme = schemeParamOf(route.params);
@@ -116,7 +125,7 @@ export function App() {
             <PageStage page={page} width="fluid" bare />
           </div>
         ) : (
-          <GalleryShell activeId={activeId} page={page} width={width} onWidthChange={setWidth} />
+          <GalleryShell activeId={activeId} page={page} width={width} onWidthChange={setWidth} devMode={devMode} />
         )}
         <Toaster labels={{ dismiss: "关闭" }} />
       </EasyAntdProviderZh>

@@ -137,10 +137,7 @@ function useNumericColumns(): MobileColumn<Order>[] {
 function NumericDemo() {
   const columns = useNumericColumns();
   return (
-    <Demo
-      title="数值列"
-      description="numericColumn:整数 / 小数 / 百分比(输入比值),右对齐、等宽数字,0 照常显示;金额仍用 moneyColumn,可带计价单位与按币种的小数位。"
-    >
+    <Demo title="数值列">
       <ClientTable<Order> testId="column-presets-numeric" rowKey="id" columns={columns} rows={ORDERS.slice(0, 6)} labels={TABLE_LABELS} pagination={false} />
     </Demo>
   );
@@ -162,8 +159,8 @@ function TableDefaultsDemo() {
   const columns = useDefaultsColumns();
   return (
     <Demo
-      title="表格缺省"
-      description="TableDefaultsProvider(或 EasyUIProvider tableDefaults)统一截断行数、空值占位与卡片空字段;单列 lines / fallback 与表格 hideEmptyFields 仍优先。此处:截两行、占位「-」。"
+      title="表格默认设置"
+      description="统一长文本行数与空值显示。"
     >
       <TableDefaultsProvider ellipsisLines={2} emptyPlaceholder="-">
         <ClientTable<Order> testId="table-defaults" rowKey="id" columns={columns} rows={ORDERS.slice(0, 4)} labels={TABLE_LABELS} pagination={false} />
@@ -215,8 +212,8 @@ function MeasuredActionsDemo() {
   const columns = useMeasuredActionsColumns();
   return (
     <Demo
-      title="实测操作列(actionsColumn)"
-      description="actionsColumn(col, { items }):库画 xs 文字链接,表头与按钮居中,超过 2 个进「⋯」;动作条永不折行,width 仅作下限(本例传 80),按本页最宽操作格自动扩宽,仍钉在右侧。"
+      title="操作列自适应"
+      description="操作过多时自动收进更多菜单。"
     >
       <Card flush>
         <ClientTable<WarehouseTask>
@@ -236,10 +233,7 @@ export default function ColumnPresetsPage() {
   const columns = useOrderColumns();
   return (
     <div data-gallery-page="column-presets" className="flex flex-col gap-8">
-      <Demo
-        title="列预设"
-        description="日期、金额(按行币种)、数量(带单位)、状态、负责人与操作列;宽度、对齐、不换行由预设统一。"
-      >
+      <Demo title="列预设">
         <Card>
           <CardHeader title="销售订单" count={ORDERS.length} />
           <CardBody>
@@ -251,7 +245,7 @@ export default function ColumnPresetsPage() {
       <Demo title="空值与零值">
         <InlineNotice
           tone="info"
-          message="桌面表格的空值统一显示「—」;金额 0 显示 0.00,null 才是「—」。数量 0 照常显示。切换到「手机 390」后,卡片隐藏空字段。"
+          message="空值统一显示「—」，零值正常显示。"
         />
       </Demo>
       <NumericDemo />

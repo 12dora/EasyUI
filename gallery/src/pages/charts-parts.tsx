@@ -153,11 +153,11 @@ function AxisVariants() {
 function EdgeVariants() {
   return (
     <CardGrid columns={2}>
-      <ChartCard title="空数据(图本身)" testId="charts-empty">
+      <ChartCard title="回款趋势（无数据）" testId="charts-empty">
         <ComboChart data={[]} seriesLabel="回款" line={{ data: [], label: "环比" }} testId="charts-empty-chart" />
       </ChartCard>
       <div className="max-w-[390px]" data-test-id="charts-phone">
-        <ChartCard title="手机宽度 · 目标偏差">
+        <ChartCard title="目标偏差">
           <ColumnChart data={VARIANCE} ramp="diverging" unitLabel="%" aria-label="目标偏差" />
         </ChartCard>
       </div>
@@ -168,19 +168,19 @@ function EdgeVariants() {
 export function ChartVariantDemos() {
   return (
     <>
-      <Demo title="面积、多序列与组合" description="area 画面积;同 label 不同 series 的点各成一条折线,图例列出序列,提示框同时报各序列;incompleteFrom 起为未完成期:虚线、空心点,图例与提示框标注。柱线组合图右侧是折线自己的副轴与单位,网格与主轴对齐。">
+      <Demo title="面积、多序列与组合" description="支持面积填充、未完成期虚线与双轴柱线组合。">
         <TrendVariants />
       </Demo>
-      <Demo title="正负值" description="负值从 0 线向下 / 向左真实绘制,0 线加深,读屏摘要报负值项数;ramp=diverging 正负分色。堆叠条正负各自成堆。">
+      <Demo title="正负值">
         <SignedVariants />
       </Demo>
-      <Demo title="堆叠与色阶" description="stacked:同分类按 series 叠成一根柱,图例列出序列,提示框带合计;ramp=sequential 按值由浅到深;ramp=ordinal 按分类先后由浅到深(账龄越久越深,与金额无关)。">
+      <Demo title="堆叠与色阶">
         <StackAndRampVariants />
       </Demo>
-      <Demo title="参考线与数值轴" description="references 画参考线(数值 / 分类,可多条,读屏摘要逐条报出);valueDomain 固定数值轴范围(比率 0–100,折线可不含 0),formatTick 定刻度文字(%、mm:ss)。">
+      <Demo title="参考线与数值轴">
         <AxisVariants />
       </Demo>
-      <Demo title="空态与手机宽度" description="没有数据只画一张空 SVG(卡片空态用 ChartCard empty);390 宽下刻度抽样、图例省略为「+N 项」。">
+      <Demo title="空态与手机宽度">
         <EdgeVariants />
       </Demo>
     </>

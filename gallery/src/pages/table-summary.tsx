@@ -31,7 +31,7 @@ export default function TableSummaryPage() {
   const amount = LINES.reduce((sum, line) => sum + line.amount, 0);
   return (
     <div data-gallery-page="table-summary" className="flex flex-col gap-8">
-      <Demo title="自定义汇总行" description="summary 渲染函数里用 TableSummary / TableSummaryRow / TableSummaryCell 排版;只在桌面表格显示。">
+      <Demo title="自定义汇总行" description="在桌面表格底部自定义合计行。">
         <ClientTable<Line>
           testId="demo-table-summary"
           rowKey="id"

@@ -10,25 +10,25 @@ import { Demo, StateGrid, Variant } from "../demo";
 export default function SkeletonPage() {
   return (
     <div data-gallery-page="skeleton" className="flex flex-col gap-8">
-      <Demo title="形状" description="默认延迟 200ms 才出现,快速加载不闪;定了宽 / 高的延迟期间先占住空间(不可见)。对读屏隐藏。">
+      <Demo title="形状">
         <StateGrid columns={3}>
           <Variant label="文字">
             <Skeleton delayMs={0} testId="skeleton-text" />
           </Variant>
-          <Variant label="块">
+          <Variant label="矩形">
             <Skeleton shape="rect" height={96} delayMs={0} />
           </Variant>
-          <Variant label="圆(缺省 36 = 头像)">
+          <Variant label="圆形">
             <Skeleton shape="circle" delayMs={0} />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="与正文逐行对齐" description="文字条高 = 正文字号、条距 = 行高 − 字号:三行骨架与三行 text-body 等高,加载完不跳。">
+      <Demo title="正文等高对齐" description="骨架行高与正文一致，加载完成不跳动。">
         <StateGrid columns={2}>
           <Variant label="骨架">
             <Skeleton lines={3} delayMs={0} testId="skeleton-text-rhythm" />
           </Variant>
-          <Variant label="终态 text-body">
+          <Variant label="加载后正文">
             <p className="text-body text-ink">
               合同 HT-2026-118 已提交审批。
               <br />
@@ -39,15 +39,15 @@ export default function SkeletonPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="圆角" description="radius:control(缺省)/ surface(与卡片圆角一致)/ full(胶囊)。">
+      <Demo title="圆角">
         <StateGrid columns={3}>
-          <Variant label="control">
+          <Variant label="控件圆角">
             <Skeleton shape="rect" height={64} delayMs={0} />
           </Variant>
-          <Variant label="surface(卡片占位)">
+          <Variant label="卡片圆角">
             <Skeleton shape="rect" height={64} radius="surface" delayMs={0} testId="skeleton-radius-surface" />
           </Variant>
-          <Variant label="full">
+          <Variant label="胶囊圆角">
             <Skeleton shape="rect" height={28} width={120} radius="full" delayMs={0} />
           </Variant>
         </StateGrid>
@@ -81,15 +81,15 @@ function PendingLabelDemo() {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <Demo title="PendingLabel" description="手里只有 id、名字异步取回时的行内占位。antd Select 用 usePendingLabelRender 接 labelRender(回纯文本「加载中」,读屏播报不露出 id)。">
+    <Demo title="文字占位" description="名称加载完成前显示占位。">
       <StateGrid columns={3}>
         <Variant label="加载中">
           <PendingLabel testId="pending-label-loading" />
         </Variant>
-        <Variant label="名字已到">
+        <Variant label="已加载">
           <PendingLabel label="华东仓" testId="pending-label-ready" />
         </Variant>
-        <Variant label="Select labelRender">
+        <Variant label="下拉选择占位">
           <Select
             className="w-full"
             data-test-id="pending-label-select"

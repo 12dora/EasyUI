@@ -33,14 +33,14 @@ function RetryError() {
 
 export function AppErrorDemo() {
   return (
-    <Demo title="AppErrorState" description="圆标是库图标(按类型:查找 / 警告三角 / 错误圆 / 钥匙),颜色走浅底上的 -ink 档,不再是字符「!」。">
+    <Demo title="异常状态">
       <StateGrid columns={3}>
         {ERROR_KINDS.map((item) => (
-          <Variant key={item.kind} label={item.kind}>
+          <Variant key={item.kind} label={item.title}>
             <AppErrorState kind={item.kind} title={item.title} description={item.description} />
           </Variant>
         ))}
-        <Variant label="重试 + 请求编号">
+        <Variant label="重试与请求号">
           <RetryError />
         </Variant>
       </StateGrid>
@@ -61,7 +61,7 @@ const MODES: ReadonlyArray<{ mode: PageMode; label: string }> = [
 export function PageStateDemo() {
   const [mode, setMode] = useState<PageMode>("loading");
   return (
-    <Demo title="PageState" description="页面级状态切换:加载中用 PageLoadingSkeleton(缺省 200ms 后才出现,快速返回不闪),出错 / 不存在 / 无权限(`kind`)用 AppErrorState;状态之间淡入淡出,减少动态时直接切换;testId 派生 `-loading` / `-error`。">
+    <Demo title="页面状态切换" description="统一切换加载占位、异常提示与正常内容。">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-2">
           {MODES.map((item) => (

@@ -20,35 +20,35 @@ export default function StarRatingPage() {
   const [value, setValue] = useState(3);
   return (
     <div data-gallery-page="star-rating" className="flex flex-col gap-8">
-      <Demo title="展示" description="按 0.5 取整;读屏念「4.5 / 5」。">
+      <Demo title="评分展示">
         <StateGrid columns={3}>
-          <Variant label="4.5 md">
+          <Variant label="中号半星">
             <StarRating value={4.5} />
           </Variant>
-          <Variant label="3 sm">
+          <Variant label="小号整星">
             <StarRating value={3} size="sm" />
           </Variant>
-          <Variant label="0">
+          <Variant label="零分">
             <StarRating value={0} />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="单星分值与评价数" description="compact:一颗实星 + 1 位小数分值,表格 / 卡片角落用;count 跟在后面并入读屏名。">
+      <Demo title="单星分值与评价数" description="紧凑展示单星分值，适合表格或卡片角落。">
         <StateGrid columns={3}>
-          <Variant label="compact">
+          <Variant label="紧凑分值">
             <StarRating value={4.66} compact testId="star-rating-compact" />
           </Variant>
-          <Variant label="compact + count sm">
+          <Variant label="紧凑含评价数">
             <StarRating value={4.2} compact count={128} size="sm" />
           </Variant>
-          <Variant label="count">
+          <Variant label="星级含评价数">
             <StarRating value={4.5} count={2360} testId="star-rating-count" />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="输入" description="点击或 ←→ / Home / End 改值;Tab 只停在选中星;鼠标悬停预览星数与分档文案。">
+      <Demo title="评分输入" description="点击或方向键评分，悬停预览分档文案。">
         <StateGrid columns={3}>
-          <Variant label={`可编辑(${value})`}>
+          <Variant label={`可编辑（${value}分）`}>
             <StarRating value={value} onChange={setValue} aria-label="满意度" testId="star-rating-input" />
           </Variant>
           <Variant label="禁用">
@@ -59,7 +59,7 @@ export default function StarRatingPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="手机宽(390)" description="触屏命中区 44px,不做悬停预览;分档文案跟在星后。">
+      <Demo title="手机宽度">
         <PhoneStage testId="star-rating-phone">
           <StarRating value={value} onChange={setValue} aria-label="满意度" />
           <StarRating value={4.66} compact count={128} size="sm" />

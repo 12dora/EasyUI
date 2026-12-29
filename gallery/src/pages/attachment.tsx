@@ -94,7 +94,7 @@ function LiveAttachment({ initial, maxCount, accept, upload = fakeUpload, locale
 }
 
 const IMAGE_CACHE = createDisplayUrlCache();
-const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="128"><rect width="240" height="128" fill="#e8ece9"/><text x="120" y="70" font-size="14" text-anchor="middle" fill="#4a5a52">attachment:demo</text></svg>';
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="128"><rect width="240" height="128" fill="#e8ece9"/><text x="120" y="70" font-size="14" text-anchor="middle" fill="#4a5a52">示意图</text></svg>';
 
 /** 模拟带鉴权的接口: 宿主在 load 里加 Authorization 头再取 Blob。 */
 function fakeImageLoad(ms: number, fail = false) {
@@ -108,9 +108,9 @@ const NEVER = () => new Promise<Blob>(() => undefined);
 
 function ProtectedImageDemo() {
   return (
-    <Demo title="受保护图片" description="ProtectedImage:只能带鉴权头取的图片由宿主 load 取 Blob,同一附件共享缓存,卸载时释放。">
+    <Demo title="受保护图片">
       <StateGrid columns={3}>
-        <Variant label="已加载(两处同一附件只取一次)">
+        <Variant label="已加载">
           <div className="flex flex-wrap gap-2">
             <ProtectedImage src="attachment:demo" alt="示意图" load={fakeImageLoad(600)} cache={IMAGE_CACHE} className="h-32 w-auto max-w-full rounded-md" />
             <ProtectedImage src="attachment:demo" alt="示意图" load={fakeImageLoad(600)} cache={IMAGE_CACHE} className="h-32 w-auto max-w-full rounded-md" />
@@ -155,7 +155,7 @@ function PreviewInDialog() {
       </Button>
       <Dialog open={dialog} onClose={() => setDialog(false)} title="验收记录">
         <div className="flex flex-col items-start gap-3">
-          <span className="text-body text-ink-soft">在对话框里打开预览,第一次 Esc 只关预览。</span>
+          <span className="text-body text-ink-soft">在对话框内打开预览，按 Esc 先关预览。</span>
           <Button onClick={() => setPreview(true)}>预览照片</Button>
         </div>
         <ImagePreview items={PHOTOS.slice(0, 3)} open={preview} onOpenChange={setPreview} load={photoLoad} cache={IMAGE_CACHE} />
@@ -166,12 +166,12 @@ function PreviewInDialog() {
 
 function ImagePreviewDemo() {
   return (
-    <Demo title="图片预览" description="ProtectedImageGallery:缩略图是 ProtectedImage,点击或 Enter 在该张打开 ImagePreview(放大 / 缩小 / 旋转 / 左右切换);从 @easy-enterprise/ui/upload/preview 引入(需 EasyAntdProvider);预览只持有当前张与相邻张的 blob URL,翻出即释放,关闭全部释放。取不到的图片在预览里显示提示。">
+    <Demo title="图片预览" description="点击缩略图预览，支持缩放、旋转与左右切换。">
       <StateGrid columns={2}>
         <Variant label="缩略图组">
           <ProtectedImageGallery items={PHOTOS} load={photoLoad} cache={IMAGE_CACHE} thumbClassName="h-20 w-28 object-cover" />
         </Variant>
-        <Variant label="盖在对话框上(Esc 先关预览)">
+        <Variant label="对话框内预览">
           <PreviewInDialog />
         </Variant>
       </StateGrid>
@@ -182,9 +182,9 @@ function ImagePreviewDemo() {
 export default function AttachmentPage() {
   return (
     <div data-gallery-page="attachment" className="flex flex-col gap-8">
-      <Demo title="附件" description="选择或拖入文件:行内显示百分比进度,上传中可取消,失败行显示服务端原因(uploadErrorMessage,缺省 readErrorInfo)并可重试;上传期间 onBusyChange 通知宿主禁用保存。">
+      <Demo title="上传附件" description="选择或拖入文件，支持进度、取消与失败重试。">
         <StateGrid columns={2}>
-          <Variant label="空(文件名含「失败」模拟出错)">
+          <Variant label="空列表">
             <LiveAttachment initial={[]} />
           </Variant>
           <Variant label="已有附件">
@@ -192,28 +192,28 @@ export default function AttachmentPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="处理中" description="字节传完、服务端尚未返回(转码 / 转存网盘)时显示「处理中」;已保存但仍在处理的附件传 processing,不给下载链接。">
+      <Demo title="处理中">
         <StateGrid columns={2}>
-          <Variant label="已保存 · 处理中(选视频看上传后的处理中)">
+          <Variant label="服务端处理中">
             <LiveAttachment initial={PROCESSING} accept="video/*,.pdf" />
           </Variant>
-          <Variant label="宿主不报进度(不确定进度条)">
+          <Variant label="无进度条">
             <LiveAttachment initial={[]} upload={fakeUploadNoProgress} />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="限制与状态" description="一次选的文件超过剩余名额时收下前 N 个、其余报错;空文件不上传。只读且无附件显示「无附件」。">
+      <Demo title="限制与状态">
         <StateGrid columns={3}>
-          <Variant label="最多 2 个 · 仅 PDF">
+          <Variant label="限 2 个 PDF">
             <LiveAttachment initial={[]} maxCount={2} accept=".pdf" />
           </Variant>
-          <Variant label="只读(disabled)">
+          <Variant label="只读">
             <AttachmentField items={SAMPLE} onChange={() => undefined} onUpload={fakeUpload} disabled />
           </Variant>
-          <Variant label="只读 · 无附件">
+          <Variant label="只读空状态">
             <AttachmentField items={[]} onChange={() => undefined} onUpload={fakeUpload} disabled testId="attachment-readonly-empty" />
           </Variant>
-          <Variant label="手机 · 大号整宽添加钮(size=lg)+ 标签 htmlFor(id)">
+          <Variant label="手机大号">
             <LiveAttachment initial={[]} size="lg" id="attachment-demo-receipts" />
           </Variant>
           <Variant label="超长文件名">
@@ -224,12 +224,12 @@ export default function AttachmentPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="粘贴添加" description="点一下字段里的「添加附件」使其获得焦点,再按 Ctrl / ⌘+V 粘贴剪贴板里的文件(如截图),与拖入同一条校验与上传路径;paste={false} 关闭,纯文本粘贴不受影响。">
+      <Demo title="粘贴添加" description="聚焦添加按钮后按 Ctrl/⌘+V 粘贴文件。">
         <StateGrid columns={2}>
-          <Variant label="默认(开启)">
+          <Variant label="默认开启">
             <LiveAttachment initial={[]} />
           </Variant>
-          <Variant label="paste={false}">
+          <Variant label="关闭粘贴">
             <LiveAttachment initial={[]} paste={false} />
           </Variant>
         </StateGrid>

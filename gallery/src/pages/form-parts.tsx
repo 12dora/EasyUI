@@ -105,7 +105,7 @@ export function PageFooterForm() {
   }
   return (
     <Form onSubmit={submit} busy={busy} testId="gallery-form-page-footer">
-      <FormSection title="收款信息" description="页脚 placement=page。">
+      <FormSection title="收款信息" description="结算款项将汇入以下账户。">
         <Field label="收款方式">
           <Select defaultValue="bank">
             <option value="bank">银行转账</option>

@@ -37,8 +37,8 @@ const COLUMNS: MobileColumn<Line>[] = [
 export function AggregateDemo() {
   return (
     <Demo
-      title="合计"
-      description="数量、金额列写 aggregate: 'sum',合计行按币种分开显示;单价列不求和。紧凑版式下合计变成列表后面的一张卡。"
+      title="合计行"
+      description="按币种分别合计。"
       testId="client-table-aggregate"
     >
       <StateGrid columns={2}>

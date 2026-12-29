@@ -135,7 +135,7 @@ export function NotificationSettingsDemo() {
   const [member] = useState(() => createNotificationSettingsAdapter({ canManage: false }));
   const [failing] = useState(() => createNotificationSettingsAdapter({ failLoad: true }));
   return (
-    <Demo title="通知设置" description="管理员可见「平台配置」与「通知渠道」页签;托管分组成员只读,破折号表示该渠道不支持。">
+    <Demo title="通知设置">
       <div className="flex flex-col gap-8">
         <Variant label="管理员">
           <EnterpriseNotificationSettingsSurface adapter={manager} labels={CATALOG.notificationSettings} locale="zh-CN" />
@@ -162,7 +162,7 @@ export function ChannelPanelDemo() {
   const [ready] = useState(() => createNotificationSettingsAdapter());
   const [failing] = useState(() => createNotificationSettingsAdapter({ failChannel: true }));
   return (
-    <Demo title="通知渠道" description="钉钉渠道配置:继承值作为占位、凭据只写不回显;可保存后测试连接。">
+    <Demo title="通知渠道">
       <StateGrid columns={2}>
         <Variant label="已配置">
           <ChannelPanel adapter={ready} />

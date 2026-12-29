@@ -59,9 +59,9 @@ function ButtonDemo() {
   const source = useOrderSource();
   const list = useCursorList({ load: source.load, getKey: (order: Order) => order.id });
   return (
-    <Demo title="按钮加载" description="每页 8 条,共 23 条;先点「下一次失败」再加载,看就地重试。" testId="load-more-demo-button">
+    <Demo title="按钮加载" description="点击加载下一页，支持模拟失败后就地重试。" testId="load-more-demo-button">
       <div className="flex gap-2">
-        <Button size="sm" onClick={() => { source.failNext.current = true; }}>下一次失败</Button>
+        <Button size="sm" onClick={() => { source.failNext.current = true; }}>模拟加载失败</Button>
         <Button size="sm" variant="ghost" busy={list.loading} onClick={() => void list.reset()}>重新开始</Button>
       </div>
       <Card flush>
@@ -86,13 +86,13 @@ function CachedList() {
       const start = cursor === null ? 0 : Number(cursor);
       const end = Math.min(TOTAL, start + PAGE);
       if (cursor === null) firstPageRevision += 1;
-      const items = ORDERS.slice(start, end).map((order, index) => (cursor === null && index === 0 ? { ...order, meta: `第一页修订 ${firstPageRevision}` } : order));
+      const items = ORDERS.slice(start, end).map((order, index) => (cursor === null && index === 0 ? { ...order, meta: `第 ${firstPageRevision} 次更新` } : order));
       return { items, nextCursor: end < TOTAL ? String(end) : null, total: TOTAL };
     },
   });
   return (
     <>
-      <p className="text-caption text-ink-soft" data-test-id="load-more-demo-cache-status">{list.loading ? (list.items.length ? "复查中(旧条目仍在)" : "首次加载") : `已加载 ${list.items.length} 条`}</p>
+      <p className="text-caption text-ink-soft" data-test-id="load-more-demo-cache-status">{list.loading ? (list.items.length ? "更新中…" : "加载中…") : `已加载 ${list.items.length} 条`}</p>
       <Card flush>
         <OrderRows items={list.items} />
         <LoadMore hasMore={list.hasMore} loading={list.loadingMore} failed={list.loadMoreFailed} loaded={list.items.length} pagesLoaded={list.pagesLoaded} total={list.total} onLoadMore={list.loadMore} testId="load-more-demo-cache-list" />
@@ -104,10 +104,10 @@ function CachedList() {
 function CacheDemo() {
   const [shown, setShown] = useState(true);
   return (
-    <Demo title="第一页缓存(cacheKey)" description="「离开 / 回来」卸载再挂载列表:有缓存先画第一页再后台复查;「使失效」= invalidateAsyncData 前缀,刷新时旧条目不闪空。" testId="load-more-demo-cache">
+    <Demo title="先显示上次内容" description="再次进入时先显示上次内容，再更新。" testId="load-more-demo-cache">
       <div className="flex gap-2">
         <Button size="sm" onClick={() => setShown((value) => !value)}>{shown ? "离开" : "回来"}</Button>
-        <Button size="sm" variant="ghost" onClick={() => invalidateAsyncData("/demo/orders")}>使失效</Button>
+        <Button size="sm" variant="ghost" onClick={() => invalidateAsyncData("/demo/orders")}>刷新数据</Button>
       </div>
       {shown ? <CachedList /> : null}
     </Demo>
@@ -118,7 +118,7 @@ function AutoDemo() {
   const source = useOrderSource();
   const list = useCursorList({ load: source.load, getKey: (order: Order) => order.id });
   return (
-    <Demo title="滚到底自动加载" description="auto:滚动区底部的哨兵进入视野时自动拉下一页;按钮保留给键盘与读屏。" testId="load-more-demo-auto">
+    <Demo title="自动加载" description="滚至底部自动加载下一页，同时保留按钮供键盘使用。" testId="load-more-demo-auto">
       <Card flush>
         <div className="max-h-72 overflow-y-auto" data-scroll-root>
           <OrderRows items={list.items} />
@@ -137,17 +137,16 @@ function EndStateDemo({ empty = false, testId }: { empty?: boolean; testId: stri
 }
 
 function StatesDemo() {
-  const [clicks, setClicks] = useState(0);
-  const onLoadMore = () => setClicks((count) => count + 1);
+  const onLoadMore = () => undefined;
   return (
-    <Demo title="状态" description={`静态展示各状态(点击次数:${clicks})。`}>
+    <Demo title="状态">
       <StateGrid columns={3}>
-        <Variant label="可加载 · 已知总数"><LoadMore hasMore loaded={20} total={56} onLoadMore={onLoadMore} testId="load-more-state-idle" /></Variant>
+        <Variant label="可加载"><LoadMore hasMore loaded={20} total={56} onLoadMore={onLoadMore} testId="load-more-state-idle" /></Variant>
         <Variant label="加载中"><LoadMore hasMore loading loaded={20} total={56} onLoadMore={onLoadMore} testId="load-more-state-busy" /></Variant>
-        <Variant label="失败"><LoadMore hasMore failed loaded={20} onLoadMore={onLoadMore} testId="load-more-state-failed" /></Variant>
-        <Variant label="末页(翻过页才出结尾文字)"><EndStateDemo testId="load-more-state-end" /></Variant>
-        <Variant label="末页 · 最后一页没有新条目"><EndStateDemo empty testId="load-more-state-end-empty" /></Variant>
-        <Variant label="单页列表(不渲染)"><LoadMore hasMore={false} loaded={12} pagesLoaded={0} onLoadMore={onLoadMore} testId="load-more-state-single" /></Variant>
+        <Variant label="加载失败"><LoadMore hasMore failed loaded={20} onLoadMore={onLoadMore} testId="load-more-state-failed" /></Variant>
+        <Variant label="已加载全部"><EndStateDemo testId="load-more-state-end" /></Variant>
+        <Variant label="末页无新增"><EndStateDemo empty testId="load-more-state-end-empty" /></Variant>
+        <Variant label="单页隐藏"><LoadMore hasMore={false} loaded={12} pagesLoaded={0} onLoadMore={onLoadMore} testId="load-more-state-single" /></Variant>
         <Variant label="English"><LoadMore hasMore loaded={20} total={56} locale="en" onLoadMore={onLoadMore} testId="load-more-state-en" /></Variant>
       </StateGrid>
     </Demo>

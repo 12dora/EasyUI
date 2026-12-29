@@ -27,55 +27,55 @@ export function AntdMoreFieldsDemo() {
   const [members, setMembers] = useState<string[]>(["u2"]);
   const [cycle, setCycle] = useState<string | null>("month");
   return (
-    <Demo title="标签、时间、滑块、颜色" description="FieldTagInput / FieldTimePicker / FieldSlider / FieldColorPicker / FieldChoiceList / FieldTransfer。">
+    <Demo title="更多表单控件">
       <StateGrid columns={2}>
-        <Variant label="标签输入(最多 5 个)">
+        <Variant label="标签输入">
           <Field label="客户标签">
             <FieldTagInput testId="demo-tags" value={tags} onChange={setTags} max={5} maxLength={10} />
           </Field>
         </Variant>
-        <Variant label="时间(15 分钟步长)">
+        <Variant label="时间选择">
           <Field label="开始时间">
             <FieldTimePicker testId="demo-time" value={time} onChange={setTime} minuteStep={15} />
           </Field>
         </Variant>
-        <Variant label="滑块 + 输入框">
+        <Variant label="滑块与输入框">
           <Field label="折扣">
             <FieldSlider testId="demo-slider" value={discount} onChange={setDiscount} unit="%" withInput />
           </Field>
         </Variant>
-        <Variant label="滑块 · 刻度文字">
+        <Variant label="滑块刻度">
           <Field label="水印密度">
             <FieldSlider testId="demo-slider-marks" value={density} onChange={setDensity} min={0} max={100} step={10} marks={{ 0: "稀", 100: "密" }} />
           </Field>
         </Variant>
-        <Variant label="滑块 · 裸 antd Form.Item(手柄名称取自 Form.Item 标签)">
+        <Variant label="滑块独立使用">
           <Form name="demo-bare-slider" layout="vertical" initialValues={{ volume: 40 }}>
             <Form.Item label="音量" name="volume">
               <FieldSlider testId="demo-slider-bare" unit="%" />
             </Form.Item>
           </Form>
         </Variant>
-        <Variant label="标签输入 · 折叠为 +N">
-          <Field label="客户标签(最多显示 2 个)">
+        <Variant label="标签折叠">
+          <Field label="重点标签">
             <FieldTagInput testId="demo-tags-collapsed" value={manyTags} onChange={setManyTags} maxTagCount={2} />
           </Field>
-          <Field label="客户标签(按宽度收起)">
+          <Field label="全部标签">
             <FieldTagInput testId="demo-tags-responsive" value={manyTags} onChange={setManyTags} maxTagCount="responsive" />
           </Field>
         </Variant>
-        <Variant label="颜色">
+        <Variant label="颜色选择">
           <Field label="标记色">
             <FieldColorPicker testId="demo-color" value={color} onChange={setColor} />
           </Field>
         </Variant>
-        <Variant label="单选行组(Field 接入)">
+        <Variant label="按钮式单选">
           <Field label="计费周期">
             <FieldChoiceList testId="demo-choice" value={cycle} onChange={setCycle} options={CYCLES} variant="button" />
           </Field>
         </Variant>
       </StateGrid>
-      <Variant label="穿梭框(桌面;拼音 / 首字母搜索,md 以下上下堆叠)">
+      <Variant label="穿梭框">
         <Field label="项目成员">
           <FieldTransfer testId="demo-transfer" options={PEOPLE} value={members} onChange={setMembers} />
         </Field>

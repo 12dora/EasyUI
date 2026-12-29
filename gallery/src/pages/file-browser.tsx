@@ -85,7 +85,7 @@ function Browser({ testId, initialView = "list", initialPath = "/home/ops", touc
       height={height}
       disabled={locked}
       loading={locked}
-      truncatedNotice={path === "/var/log" ? "演示：只显示前 40 项" : undefined}
+      truncatedNotice={path === "/var/log" ? "仅显示前 40 项" : undefined}
     />
   );
 }
@@ -95,11 +95,11 @@ export default function FileBrowserPage() {
     <div className="flex flex-col gap-8">
       <Demo
         title="文件浏览"
-        description="FileBrowser：列表 / 图标两种视图；单击选中、⌘/Ctrl 单击增减、Shift 单击连选、空白处拖框选择、⌘/Ctrl+A 全选、Esc 取消；回车 / 双击打开，Backspace 或 ⌘↑ 上级，Alt+← / → 前进后退；右键菜单与工具栏是同一组动作；把文件或整个文件夹拖进来即上传。"
+        description="支持列表与图标视图、多选、右键菜单与拖放上传。"
       >
         <Browser testId="file-browser-demo" />
       </Demo>
-      <Demo title="图标视图与触屏" description="触屏（粗指针）时每项带勾选标记与全选，点按切换选中，点文件夹名称进入。宿主也可用 touch 强制。">
+      <Demo title="图标视图与触屏">
         <StateGrid columns={2}>
           <Variant label="图标视图">
             <Browser testId="file-browser-icons" initialView="icons" height={320} />
@@ -111,7 +111,7 @@ export default function FileBrowserPage() {
       </Demo>
       <Demo
         title="大文件夹"
-        description="超过 100 项时只渲染可见区域附近的行（列表与图标视图均是）；方向键、Home / End、连选、框选与搜索照常可用。直接键入文件名开头可跳到对应项。"
+        description="支持虚拟滚动、键盘导航与首字母快速定位。"
       >
         <StateGrid columns={2}>
           <Variant label="列表视图（2000 项）">
@@ -122,7 +122,7 @@ export default function FileBrowserPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="列表加载中锁定" description="disabled：宿主请求目录期间锁定导航、打开、上传、拖放与搜索；选择与操作保持可用。">
+      <Demo title="加载中锁定" description="加载目录期间锁定导航和上传，保持选择可用。">
         <Browser testId="file-browser-locked" height={240} locked />
       </Demo>
     </div>

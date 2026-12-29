@@ -65,7 +65,7 @@ function sessionFor(scenario: GateScenario): EnterpriseShellIdentityState<GateDe
 export function ShellGateDemo() {
   const [scenario, setScenario] = useState<GateScenario>("ready");
   return (
-    <Demo title="身份门" description="按会话状态选整页：不可达、加载中、应用停用、强制改密、零授权，其余放行；每道判定可单独关闭。">
+    <Demo title="登录状态检查" description="切换查看不同登录状态下的页面。">
       <div className="flex flex-col gap-4">
         <SegmentedToggle value={scenario} options={SCENARIOS} onChange={setScenario} aria-label="会话状态" />
         <div className="min-h-[320px] border border-hairline" data-test-id="gallery-shell-gate">
@@ -76,9 +76,9 @@ export function ShellGateDemo() {
             recheckOnFocus={false}
             onSignOut={() => toast.info("返回登录")}
             onLogout={() => toast.info("退出登录")}
-            renderPasswordChange={(identity) => <p className="p-6 text-body text-ink">{`${identity.name}：强制改密页（宿主公开壳）`}</p>}
+            renderPasswordChange={(identity) => <p className="p-6 text-body text-ink">{`${identity.name}，请先修改初始密码`}</p>}
           >
-            {(identity) => <p className="p-6 text-body text-ink">{`${identity.name}：业务内容已挂载`}</p>}
+            {(identity) => <p className="p-6 text-body text-ink">{`${identity.name}，欢迎回到工作台`}</p>}
           </EnterpriseShellGate>
         </div>
       </div>

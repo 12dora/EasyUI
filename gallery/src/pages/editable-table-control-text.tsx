@@ -56,15 +56,15 @@ function MixedColumnTable() {
 export function ControlTextDemo() {
   return (
     <Demo
-      title="混合列 · 只读文字"
-      description="ControlText 与同行控件同高、垂直居中,文字起点与控件内文字对齐。编辑器按行返回它,同一列可以一行下拉、一行固定文字。"
+      title="混合只读文字"
+      description="同一列可混排下拉与只读文字，基线与高度对齐。"
       testId="control-text-demo"
     >
       <StateGrid columns={2}>
-        <Variant label="EditableTable 混合列">
+        <Variant label="混合列">
           <MixedColumnTable />
         </Variant>
-        <Variant label="表单行 · md / sm / 长文字">
+        <Variant label="表单行对齐">
           <div className="ui-stack">
             <Field label="名称">
               <Input defaultValue="示例" aria-label="名称" />
@@ -72,14 +72,14 @@ export function ControlTextDemo() {
             <Field label="按净重">
               <ControlText testId="control-text-md">按净重</ControlText>
             </Field>
-            <Field label="按净重(sm)" size="sm">
+            <Field label="结算方式" size="sm">
               <ControlText size="sm" testId="control-text-sm">
                 按净重
               </ControlText>
             </Field>
             <div className="w-40">
               <ControlText testId="control-text-truncate">
-                <TruncatedText>这是一段很长的只读文字，超出宽度时单行省略</TruncatedText>
+                <TruncatedText>华东中心仓标准防潮包装，按实际净重称重结算</TruncatedText>
               </ControlText>
             </div>
           </div>

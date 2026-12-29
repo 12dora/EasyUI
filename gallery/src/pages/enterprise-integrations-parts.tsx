@@ -44,7 +44,7 @@ function OidcFormDemo() {
   const [secret, setSecret] = useState<EnterpriseWriteOnlySecret>(EMPTY_SECRET);
   const { busy, result, run } = useFakeOperation();
   return (
-    <Demo title="工作账号登录配置" description="密钥只写不回显:留空保留、勾选清除;协议端点收在「高级」里。">
+    <Demo title="工作账号登录配置">
       <StateGrid columns={2}>
         <Variant label="可编辑">
           <EnterpriseOidcConfigurationForm
@@ -62,7 +62,7 @@ function OidcFormDemo() {
             onTest={() => run("test", "连接正常 · 63 ms")}
           />
         </Variant>
-        <Variant label="只读 · 隐藏高级项">
+        <Variant label="只读">
           <EnterpriseOidcConfigurationForm
             labels={LABELS}
             value={{ ...OIDC_VALUE, enabled: false, hasClientSecret: false }}
@@ -85,7 +85,7 @@ function EasyAuthFormDemo() {
   const [webhook, setWebhook] = useState<EnterpriseWriteOnlySecret>(EMPTY_SECRET);
   const { busy, run } = useFakeOperation();
   return (
-    <Demo title="权限服务配置" description="应用凭据与 Webhook 密钥同为只写;连接项可由宿主单独锁定。">
+    <Demo title="权限服务配置">
       <StateGrid columns={2}>
         <Variant label="可编辑">
           <EnterpriseEasyAuthConfigurationForm
@@ -127,7 +127,7 @@ function DirectoryFormDemo() {
     setValue((current) => ({ ...current, lastSync: { ...SYNC_COMPLETED, at: new Date().toISOString() } }));
   }
   return (
-    <Demo title="用户目录同步" description="先说明本次同步是否写入、是否停用了人员,再给计数。">
+    <Demo title="用户目录同步">
       <StateGrid columns={2}>
         <Variant label="已启用">
           <EnterpriseDirectorySettingsForm
@@ -147,7 +147,7 @@ function DirectoryFormDemo() {
             onSync={sync}
           />
         </Variant>
-        <Variant label="只读 · 未同步过">
+        <Variant label="只读未同步">
           <EnterpriseDirectorySettingsForm
             labels={DIRECTORY_LABELS}
             value={{ ...DIRECTORY_VALUE, enabled: false, hasCredential: false, authMode: "oauth_client_credentials", lastSync: null }}

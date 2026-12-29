@@ -26,8 +26,8 @@ export function AntdFormSummaryDemo() {
 
   return (
     <Demo
-      title="useFormErrorSummary · 隐藏字段 + 可见字段同时出错"
-      description="访问令牌是 FormField hidden(没有行内位置),标题是可见字段。提交:焦点落在标题,汇总两条;点「标题」条目回到字段。填好标题再提交:只剩隐藏字段,焦点落到汇总标题。「模拟服务端报错」用 useServerErrors 回填后调 show()。"
+      title="错误汇总"
+      description="提交失败时列出全部错误并定位首项。"
       testId="antd-form-summary-demo"
     >
       <div className="ui-stack max-w-md">

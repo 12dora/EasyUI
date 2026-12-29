@@ -90,19 +90,19 @@ const LOCKED_SITE: SiteAppearanceSettings = { theme: "corporate", accent: null, 
 
 export function AppearanceSettingsDemo() {
   return (
-    <Demo title="外观设置" description="个人外观与视觉效果每个人都有;有全局权限时多出「全站外观」(主题 / 主色 / 模式 / 锁定 / 页脚)与水印卡片(宿主经 watermark 插槽传入)。">
+    <Demo title="外观设置">
       <StateGrid columns={2}>
         <Variant label="普通成员">
           <DemoProviders site={DEFAULT_SITE_APPEARANCE}>
             <EnterpriseAppearanceSettingsSurface labels={CATALOG.appearanceSettings} />
           </DemoProviders>
         </Variant>
-        <Variant label="管理员已锁定全站外观">
+        <Variant label="全站已锁定">
           <DemoProviders site={LOCKED_SITE}>
             <EnterpriseAppearanceSettingsSurface labels={CATALOG.appearanceSettings} />
           </DemoProviders>
         </Variant>
-        <Variant label="管理员(含全站外观)">
+        <Variant label="管理员">
           <AdminVariant />
         </Variant>
       </StateGrid>

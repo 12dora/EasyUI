@@ -90,10 +90,10 @@ function RankingCard() {
 export default function ChartsPage() {
   return (
     <div data-gallery-page="charts" className="flex flex-col gap-8">
-      <Demo title="趋势" description="折线 / 柱状共用一套指标切换:旧图淡出、新图淡入,高度不变;悬停看完整标签与数值。">
+      <Demo title="趋势" description="右上角切换指标，悬停查看完整标签与数值。">
         <TrendCards />
       </Demo>
-      <Demo title="排名与占比" description="条形图按行数自适应高度(卡片 height 取 barChartHeight);环形图悬停扇区或图例看占比。">
+      <Demo title="排名与占比">
         <CardGrid columns={2}>
           <RankingCard />
           <ChartCard title="渠道占比" testId="charts-pie">
@@ -101,7 +101,7 @@ export default function ChartsPage() {
           </ChartCard>
         </CardGrid>
       </Demo>
-      <Demo title="缺失值与参考线" description="value 为 null 时折线断开;reference 画一条目标线。">
+      <Demo title="缺失值与参考线">
         <CardGrid columns={2}>
           <ChartCard title="单量(含缺失月)">
             <LineChart data={WITH_GAP} valueScale="integer" references={[{ value: 120, label: "目标 120" }]} aria-label="单量" />

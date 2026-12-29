@@ -92,9 +92,11 @@ function ScheduleDemo({ testId, defaultView }: { testId: string; defaultView?: D
         onEventClick={(event, date) => setPicked(`${date} · ${event.title}`)}
         testId={testId}
       />
-      <span className="text-caption text-ink-faint" data-test-id={`${testId}-picked`}>
-        {picked ? `已点:${picked}` : "点事项查看回调"}
-      </span>
+      {picked ? (
+        <span className="text-caption text-ink-faint" data-test-id={`${testId}-picked`}>
+          已选：{picked}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -102,9 +104,9 @@ function ScheduleDemo({ testId, defaultView }: { testId: string; defaultView?: D
 export default function CalendarPage() {
   return (
     <div data-gallery-page="calendar" className="flex flex-col gap-8">
-      <Demo title="视图" description="可在周 / 月之间切换;绿点表示已填写。">
+      <Demo title="周月视图">
         <StateGrid columns={2}>
-          <Variant label="月视图(最大日期 = 今天)">
+          <Variant label="月视图">
             <MonthDemo />
           </Variant>
           <Variant label="周视图">
@@ -112,16 +114,16 @@ export default function CalendarPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="切换放进筛选行" description="viewSwitch={false}:标题行只留翻页与今天,周 / 月切换(CalendarViewSwitch)放在 FilterBar trailing 的显示方式位。">
+      <Demo title="筛选行切换" description="将周月切换放到筛选栏右侧，标题行仅留翻页。">
         <FilterRowSwitchDemo />
       </Demo>
-      <Demo title="铺满(fill)" description="周视图每天一行,右侧显示摘要。">
+      <Demo title="铺满日程">
         <AgendaDemo />
       </Demo>
-      <Demo title="日程日历(ScheduleCalendar)" description="月视图每格最多 3 行,放不下时「还有 k 项」打开浮层;跨天事项每天一枚;周视图每天列出全部事项。">
+      <Demo title="日程日历" description="月视图每格最多展示三行，超出收起至浮层。">
         <ScheduleDemo testId="schedule-month" />
       </Demo>
-      <Demo title="日程日历 · 周视图与紧凑布局" description="紧凑布局(手机 / 窄内容区)缺省周议程;月视图改为圆点 + 选中日列表。">
+      <Demo title="周视图与紧凑">
         <StateGrid columns={2}>
           <Variant label="周视图">
             <ScheduleDemo testId="schedule-week" defaultView="week" />

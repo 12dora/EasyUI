@@ -85,7 +85,7 @@ export function SavedFiltersInlineDemo() {
   };
   return (
     <div className="flex flex-col gap-3">
-      <Switch checked={fail} onChange={setFail} label="模拟服务端失败" testId="saved-filters-inline-fail" />
+      <Switch checked={fail} onChange={setFail} label="模拟请求失败" testId="saved-filters-inline-fail" />
       <div className="flex flex-wrap items-center gap-2" data-test-id="saved-filters-inline-row">
         <Input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="客户名称" aria-label="行内演示关键字" width={160} />
         <Button>搜索</Button>
@@ -102,7 +102,7 @@ export function SavedFiltersInlineDemo() {
           onSave={save}
           defaultSaveName={keyword}
           nameMaxLength={20}
-          saveErrorMessage={(error) => (error instanceof SavedLimitError ? `最多保存 ${SAVED_LIMIT} 个搜索，请先删除不用的` : undefined)}
+          saveErrorMessage={(error) => (error instanceof SavedLimitError ? `最多保存 ${SAVED_LIMIT} 个搜索，请先删除已有项` : undefined)}
           onRemove={(item) => server.write((prev) => prev.filter((entry) => entry.id !== item.id))}
           onRestore={(item, index) => server.write((prev) => [...prev.slice(0, index), item, ...prev.slice(index)])}
           testId="saved-filters-inline"

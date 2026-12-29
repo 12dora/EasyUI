@@ -90,21 +90,21 @@ function DemoTopbarActions({ placement, state = "ready", pathKey }: ActionsProps
 export function TopbarActionsDemo() {
   const [state, setState] = useState<NotificationState>("ready");
   return (
-    <Demo title="顶栏操作区" description="手机顶栏、桌面侧栏底部与收起窄轨三种摆放;通知可逐条忽略或全部清除。">
+    <Demo title="顶栏操作区">
       <div className="flex flex-col gap-4">
         <SegmentedToggle value={state} options={NOTIFICATION_STATES} onChange={setState} aria-label="通知状态" />
         <StateGrid columns={3}>
-          <Variant label="topbar(手机顶栏)">
+          <Variant label="手机顶栏">
             <div className="flex justify-end border-b border-hairline pb-2">
               <DemoTopbarActions placement="topbar" state={state} />
             </div>
           </Variant>
-          <Variant label="sidebar(侧栏底部)">
+          <Variant label="侧栏底部">
             <div className="w-60 max-w-full border-t border-hairline pt-2">
               <DemoTopbarActions placement="sidebar" state={state} />
             </div>
           </Variant>
-          <Variant label="rail(收起窄轨)">
+          <Variant label="收起窄轨">
             <div className="w-14 border-t border-hairline pt-2">
               <DemoTopbarActions placement="rail" state={state} />
             </div>
@@ -193,7 +193,7 @@ export function AppFrameDemo() {
   );
   const footer = <EnterpriseConfiguredFooter fallback={CATALOG.public.footer} />;
   return (
-    <Demo title="应用外壳" description="AppShell + 必填页脚;可下钻的「设置」面板、侧栏收起与页脚开关。">
+    <Demo title="应用外壳">
       <div className="flex flex-col gap-3">
         <div>
           <Button variant="outline" size="sm" onClick={() => setShowFooter((value) => !value)}>
@@ -228,7 +228,7 @@ export function AppFrameDemo() {
 /** 手机顶栏让位:390 宽下 logo + 短品牌 + 紧凑演示切换 + 铃铛 + 头像必须完整(手机巡检 topbar fit 用例)。 */
 export function PhoneFitTopbarDemo() {
   return (
-    <Demo title="手机顶栏让位" description="390 宽下短品牌、紧凑演示身份、铃铛与头像同时放下,品牌不截断。">
+    <Demo title="手机顶栏让位" description="窄屏下同时展示品牌、身份切换、铃铛与头像。">
       <div className="-mx-4 md:mx-0">
         <Topbar
           testId="phone-fit-topbar"

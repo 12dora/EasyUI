@@ -123,7 +123,7 @@ export function EditableSheetDemo() {
   return (
     <Demo
       title="表格式编辑"
-      description="网格线、无边框控件、行高 = 控件高、表头吸顶。↑↓ 换行、回车下移;从 Excel 复制多格粘贴进任一格向右向下填(产品 / 包装按名字找选项,找不到标「无匹配选项」)。同一产品的连续行只显示一次,悬停显示;每个类别一条合计行;行上「在下方插入」。"
+      description="支持方向键换行、表格粘贴、分类小计与下方插行。"
       testId="editable-table-sheet"
     >
       <Form name="plan-sheet" initialValues={{ lines: INITIAL }}>

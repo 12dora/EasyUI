@@ -59,13 +59,13 @@ const TYPE_TO_CONFIRM: DemoConfig = {
 
 const ASYNC_OK: DemoConfig = {
   ...DANGER,
-  description: "提交后约 1 秒完成,期间不可关闭。",
+  description: "删除后无法恢复，提交期间请勿关闭窗口。",
   onConfirm: () => wait(800).then(() => toast.success("已删除客户")),
 };
 
 const ASYNC_FAIL: DemoConfig = {
   ...DANGER,
-  description: "服务端返回 409,对话框保持打开并提示原因。",
+  description: "删除前将校验客户最新状态。",
   onConfirm: () => conflictAfter(800),
   onError: (error) => toastError(error, ERROR_COPY),
 };
@@ -85,7 +85,7 @@ function impactAfter(ms: number, impact: ConfirmImpact): (signal: AbortSignal) =
 const IMPACT_OK: DemoConfig = {
   ...DANGER,
   consequences: undefined,
-  description: "打开时评估影响范围,评估期间不可确认。",
+  description: "删除前请核对以下关联数据。",
   testId: "confirm-impact-demo",
   load: impactAfter(900, {
     counts: [
@@ -182,52 +182,52 @@ const WRITE_ERP: DemoConfig = {
 export default function ConfirmActionPage() {
   return (
     <div data-gallery-page="confirm-action" className="flex flex-col gap-8">
-      <Demo title="危险操作" description="默认 tone=danger,焦点落在「取消」。">
+      <Demo title="危险操作">
         <StateGrid columns={3}>
           <Variant label="后果摘要">
             <ConfirmDemo trigger="删除客户" config={DANGER} />
           </Variant>
-          <Variant label="输入确认(confirmText)">
+          <Variant label="输入名称确认">
             <ConfirmDemo trigger="输入名称后删除" config={TYPE_TO_CONFIRM} />
           </Variant>
-          <Variant label="外部阻断(blockedReason)">
+          <Variant label="外部阻断">
             <ConfirmDemo trigger="删除(受阻)" config={BLOCKED} />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="异步确认" description="onConfirm 返回 promise:进行中保持 busy;成功后关闭,失败留在对话框内交给 onError。">
+      <Demo title="异步确认">
         <StateGrid columns={3}>
-          <Variant label="成功(800 ms)">
+          <Variant label="提交成功">
             <ConfirmDemo trigger="异步删除" config={ASYNC_OK} />
           </Variant>
-          <Variant label="失败 → toastError">
+          <Variant label="失败提示">
             <ConfirmDemo trigger="异步删除(失败)" config={ASYNC_FAIL} />
           </Variant>
-          <Variant label="tone=primary">
+          <Variant label="常规确认">
             <ConfirmDemo trigger="提交审批" config={PRIMARY} />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="写入外部系统" description="preview:ConfirmFacts(单据要素)+ ConfirmLines(明细,数值列右对齐,合计行)放在独立滚动区,说明、后果与按钮始终可见;有 preview 时缺省 lg;确认按钮写动作本身(「写入 ERP」)。">
+      <Demo title="写入外部系统" description="写入前逐项核对单据内容。">
         <StateGrid columns={3}>
-          <Variant label="摘要 + 明细 + 合计">
+          <Variant label="摘要与明细">
             <ConfirmDemo trigger="写入 ERP" config={WRITE_ERP} />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="异步影响面" description="load 打开才请求、每次打开重新评估;评估部件按需加载。评估中、失败与 impact.blocked 都阻断确认;每组最多 5 条,其余折成 +N;各部分 testId 为 `${testId}-impact-…`。">
+      <Demo title="影响范围评估" description="确认前显示受影响的数据。">
         <StateGrid columns={3}>
-          <Variant label="计数 + 关联记录">
+          <Variant label="计数与关联记录">
             <ConfirmDemo trigger="删除(评估影响)" config={IMPACT_OK} />
           </Variant>
-          <Variant label="impact.blocked">
+          <Variant label="影响面阻断">
             <ConfirmDemo trigger="删除(影响面阻断)" config={IMPACT_BLOCKED} />
           </Variant>
-          <Variant label="加载失败 → 重试">
+          <Variant label="加载失败重试">
             <ConfirmDemo trigger="删除(评估失败)" config={IMPACT_FAIL} />
           </Variant>
-          <Variant label="size=lg">
-            <ConfirmDemo trigger="删除(宽对话框)" config={IMPACT_WIDE} />
+          <Variant label="宽对话框">
+            <ConfirmDemo trigger="删除客户" config={IMPACT_WIDE} />
           </Variant>
         </StateGrid>
       </Demo>

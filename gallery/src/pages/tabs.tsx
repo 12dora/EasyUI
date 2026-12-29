@@ -37,7 +37,7 @@ function SinglePanelDemo() {
   const [active, setActive] = useState("overview");
   const [currency, setCurrency] = useState("cny");
   return (
-    <Demo title="TabList + TabPanel(含 trailing)" description="下划线变体;右侧 trailing 槽与页签同一行对齐(窄屏换行靠右);「附件」为空状态。">
+    <Demo title="基础页签" description="右侧可放置切换控件。">
       <Card>
         <TabList
           idBase="gallery-tabs-basic"
@@ -68,10 +68,9 @@ const VIEW_OPTIONS = [
 function TabIntentDemo() {
   const [active, setActive] = useState("overview");
   const [view, setView] = useState("day");
-  const [prefetched, setPrefetched] = useState<string[]>([]);
-  const record = (key: string) => setPrefetched((list) => [...list.slice(-4), key]);
+  const record = () => undefined;
   return (
-    <Demo title="页签预取 onTabIntent" description="指针移入或键盘聚焦未选中的页签时回调一次,宿主在这里预取该页签的数据;与导航链接预取同一套去重。SegmentedToggle 同名属性同一套规则。">
+    <Demo title="提前加载" description="鼠标移到页签上时提前加载内容。">
       <div className="flex flex-col gap-3">
         <TabList
           idBase="gallery-tabs-intent"
@@ -83,9 +82,6 @@ function TabIntentDemo() {
           testId="tabs-intent"
         />
         <SegmentedToggle aria-label="视图" value={view} options={VIEW_OPTIONS} onChange={setView} onTabIntent={record} testId="tabs-intent-segmented" />
-        <p className="text-caption text-ink-faint" data-test-id="tabs-intent-log">
-          预取记录:{prefetched.length ? prefetched.join(" → ") : "无"}
-        </p>
       </div>
     </Demo>
   );
@@ -95,7 +91,7 @@ function KeepMountedDemo() {
   const [active, setActive] = useState("overview");
   const [draft, setDraft] = useState("");
   return (
-    <Demo title="TabSwitch + TabSwitchPanel" description="默认只淡入(navigation 位移 0);这里传 motion={{ distance: 12 }} 按方向滑入;keepMounted 保留输入内容。">
+    <Demo title="切换动效" description="切换页签后保留已填写内容。">
       <div className="flex flex-col gap-3">
         <TabList idBase="gallery-tabs-switch" aria-label="客户详情" tabs={DETAIL_TABS} activeKey={active} onSelect={setActive} />
         <TabSwitch idBase="gallery-tabs-switch" activeKey={active} order={DETAIL_TABS.map((tab) => tab.key)} motion={{ distance: 12 }}>
@@ -142,7 +138,7 @@ function PendingSwitchDemo() {
   const [active, select] = useLaggingValue("overview", LAG_MS);
   const [currency, setCurrency] = useLaggingValue("cny", LAG_MS);
   return (
-    <Demo title="宿主延迟提交(乐观选中 + 待定面板)" description="activeKey / value 延迟 1.2 秒才变:页签与分段当帧选中、指示条立即滑过去;同 idBase 的面板 aria-busy,150 ms 后显出顶边进度条并调暗旧内容。">
+    <Demo title="延迟切换反馈" description="点击立即选中页签，内容区显示加载状态。">
       <Card>
         <TabList
           idBase="gallery-tabs-pending"
@@ -173,7 +169,7 @@ const SCOPE_TABS: readonly TabDefinition[] = [
 function RichTabsDemo() {
   const [active, setActive] = useState("mine");
   return (
-    <Demo title="计数 · 禁用 · 链接页签" description="count 跟在标签后;禁用页签方向键跳过;href 页签经 RouterLink 跳转(方向键只移焦点)。">
+    <Demo title="计数、禁用与链接">
       <TabList idBase="gallery-tabs-rich" aria-label="范围" tabs={SCOPE_TABS} activeKey={active} onSelect={setActive} testId="tabs-rich" />
     </Demo>
   );
@@ -182,7 +178,7 @@ function RichTabsDemo() {
 function OverflowDemo() {
   const [active, setActive] = useState("t0");
   return (
-    <Demo title="标签多 · 超长文字" description={`缺省 overflow="scroll":放不下时横向滚动,滚动条隐藏(触屏 / 触控板照常滑动)。`}>
+    <Demo title="超出横向滚动">
       <TabList idBase="gallery-tabs-long" aria-label="客户档案" tabs={LONG_TABS} activeKey={active} onSelect={setActive} />
     </Demo>
   );
@@ -196,15 +192,11 @@ const EN_TABS: readonly TabDefinition[] = ["Overview", "Contacts", "Contracts", 
 function OverflowMenuDemo() {
   const [active, setActive] = useState("t0");
   const [enActive, setEnActive] = useState("e0");
-  const [prefetched, setPrefetched] = useState<string[]>([]);
   return (
-    <Demo title="收进「+N」菜单" description={`overflow="menu":放不下的页签收进条尾菜单(菜单代码按需加载);当前页签总在条上,菜单项同样触发 onTabIntent。第二条 locale="en"。拖窄窗口查看。`}>
+    <Demo title="超出收进菜单" description="空间不足时多余页签自动收进尾部菜单。">
       <div className="flex max-w-md flex-col gap-4">
-        <TabList idBase="gallery-tabs-menu" aria-label="客户档案" tabs={LONG_TABS} activeKey={active} onSelect={setActive} overflow="menu" onTabIntent={(key) => setPrefetched((list) => [...list.slice(-4), key])} testId="tabs-menu" />
+        <TabList idBase="gallery-tabs-menu" aria-label="客户档案" tabs={LONG_TABS} activeKey={active} onSelect={setActive} overflow="menu" testId="tabs-menu" />
         <TabList idBase="gallery-tabs-menu-en" aria-label="Profile" tabs={EN_TABS} activeKey={enActive} onSelect={setEnActive} overflow="menu" locale="en" size="sm" testId="tabs-menu-en" />
-        <p className="text-caption text-ink-faint" data-test-id="tabs-menu-intent-log">
-          预取记录:{prefetched.length ? prefetched.join(" → ") : "无"}
-        </p>
       </div>
     </Demo>
   );
@@ -220,7 +212,7 @@ const SECTION_TABS: readonly TabDefinition[] = [
 function VerticalDemo() {
   const [active, setActive] = useState("profile");
   return (
-    <Demo title="竖向导航" description={`orientation="vertical" verticalAt="ws-lg":宽工作区竖排(↑/↓,起始边 3px 指示条),窄时回到横排。`}>
+    <Demo title="竖向导航">
       <div className="flex flex-col gap-4 ws-lg:flex-row">
         <TabList
           idBase="gallery-tabs-vertical"
@@ -244,7 +236,7 @@ function VerticalDemo() {
 function HeaderLineDemo() {
   const [active, setActive] = useState("overview");
   return (
-    <Demo title="页头页签 · 贴边" description={`anchor="header-line":指示条落在页头分隔线上(一条线);bleed="shell":手机上贴到外壳边缘。`}>
+    <Demo title="页头贴边页签">
       <PageHeader
         title="华东精密制造"
         tabs={<TabList idBase="gallery-tabs-header" aria-label="客户详情" tabs={DETAIL_TABS} activeKey={active} onSelect={setActive} anchor="header-line" bleed="shell" testId="tabs-header" />}
@@ -257,7 +249,7 @@ function PillDemo() {
   const [active, setActive] = useState("profile");
   const [side, setSide] = useState("profile");
   return (
-    <Demo title="胶囊变体" description={`variant="pill":当前页签的圆角浅底就是指示条,随选中滑动;横向用于卡片头 / 工具栏,竖向用于设置导航。`}>
+    <Demo title="胶囊样式">
       <div className="flex flex-col gap-4">
         <TabList idBase="gallery-tabs-pill" aria-label="设置分区" tabs={SECTION_TABS} activeKey={active} onSelect={setActive} variant="pill" size="sm" testId="tabs-pill" />
         <div className="w-44">
@@ -277,7 +269,7 @@ const INBOX_TABS: readonly TabDefinition[] = [
 function FillDemo() {
   const [active, setActive] = useState("todo");
   return (
-    <Demo title="等分整行" description={`layout="fill":页签等宽铺满,手机上至少 44px 高;适合窄屏收件箱等少量分区。`}>
+    <Demo title="等分整行">
       <div className="max-w-sm">
         <TabList idBase="gallery-tabs-fill" aria-label="审批" tabs={INBOX_TABS} activeKey={active} onSelect={setActive} layout="fill" testId="tabs-fill" />
       </div>

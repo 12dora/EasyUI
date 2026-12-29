@@ -14,7 +14,7 @@ function TopWarningDemo() {
   return (
     <div className="flex flex-col gap-2">
       <Checkbox
-        label="显示顶部警示悬浮条(身份模拟样例)"
+        label="显示顶部警示悬浮条"
         checked={shown}
         onChange={(event) => setShown(event.target.checked)}
         testId="floating-bar-warning-toggle"
@@ -67,14 +67,14 @@ export default function FloatingBarPage() {
     <div data-gallery-page="floating-bar" className="flex flex-col gap-8">
       <Demo
         title="顶部警示悬浮条"
-        description="贴在顶部安全区下方居中、不占布局高度;点右侧按钮或触屏向右滑动即可停靠到右边缘,停靠标签保留警示色调、图标与 dockLabel 提示。"
+        description="固定在顶部且可停靠右边缘，不占用页面高度。"
         testId="floating-bar-warning-demo"
       >
         <TopWarningDemo />
       </Demo>
       <Demo
         title="底部中性悬浮条"
-        description="edge=&quot;bottom&quot; 贴在视口底部居中,按几何自动让开吸底保存栏与版权页脚。"
+        description="固定在视口底部，自动避开吸底栏与页脚。"
         testId="floating-bar-bottom-demo"
       >
         <BottomNeutralDemo />

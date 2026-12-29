@@ -77,7 +77,7 @@ export function AntdGapFieldsDemo() {
     setLazy((tree) => tree.map((node) => (node.value === target.value ? { ...node, children: [{ value: "sh", label: "上海", isLeaf: true }], isLeaf: false } : node)));
   };
   return (
-    <Demo title="级联、提及、时间区间、控件组" description="FieldCascader / FieldMentions / FieldTimeRangePicker / FieldGroup,都在 FormField 里,Form 取自 @easy-enterprise/ui/antd。">
+    <Demo title="级联、提及与时间段">
       <Form
         form={form}
         name="demo-gap-fields"
@@ -88,19 +88,19 @@ export function AntdGapFieldsDemo() {
           <FormField name="area" label="区域">
             <FieldCascader testId="demo-cascader" options={AREAS} showSearch displayRender={(labels) => labels.map(String).join(" › ")} />
           </FormField>
-          <FormField name="areas" label="区域(多选,任一层级)">
+          <FormField name="areas" label="服务区域">
             <FieldCascader testId="demo-cascader-multi" options={AREAS} multiple maxTagCount="responsive" />
           </FormField>
-          <FormField name="areasParent" label="区域(子级全选折成父级)">
+          <FormField name="areasParent" label="配送区域">
             <FieldCascader testId="demo-cascader-parent" options={AREAS} multiple showCheckedStrategy="parent" showSearch />
           </FormField>
-          <FormField name="lazy" label="异步加载">
+          <FormField name="lazy" label="行政区划">
             <FieldCascader testId="demo-cascader-lazy" options={lazy} loadData={loadChildren} changeOnSelect />
           </FormField>
           <FormField name="hours" label="营业时间">
             <FieldTimeRangePicker testId="demo-time-range" minuteStep={15} />
           </FormField>
-          <FormField name="shift" label="班次(含秒、禁用夜间)">
+          <FormField name="shift" label="白班时段">
             <FieldTimeRangePicker
               testId="demo-time-range-seconds"
               format="HH:mm:ss"
@@ -109,7 +109,7 @@ export function AntdGapFieldsDemo() {
               disabledTime={() => ({ disabledHours: () => [0, 1, 2, 3, 4, 5] })}
             />
           </FormField>
-          <FormField name="night" label="夜班(跨日,保留选择顺序)">
+          <FormField name="night" label="夜班时段">
             <FieldTimeRangePicker testId="demo-time-range-night" order={false} />
           </FormField>
           <FormField name="cost" label="运费" span={2} minSpan={1}>
@@ -121,7 +121,7 @@ export function AntdGapFieldsDemo() {
         </FormGrid>
         <p className="text-caption text-ink-soft" data-test-id="demo-mentions-parsed">已提及:{getMentions(note ?? "").map((mention) => mention.value).join("、") || "无"}</p>
       </Form>
-      <Variant label="禁用(Form disabled)">
+      <Variant label="表单禁用">
         <Form name="demo-gap-fields-disabled" layout="vertical" disabled initialValues={{ area: ["east", "shanghai"], hours: ["09:00", "18:00"] }}>
           <FormGrid>
             <FormField name="area" label="区域">

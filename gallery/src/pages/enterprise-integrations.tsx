@@ -31,22 +31,22 @@ function AccessSettingsDemo() {
   const [viewer] = useState(() => createAccessAdapter());
   const [failing] = useState(() => createAccessAdapter({ failLoad: true }));
   return (
-    <Demo title="登录与权限" description="两个页签按权限出现;管理员可编辑并测试连接,只读成员只看状态。">
+    <Demo title="登录与权限">
       <div className="flex flex-col gap-8">
         <Variant label="管理员">
           <EnterpriseAccessSettingsSurface adapter={manager} labels={CATALOG.access} permissions={MANAGER} locale="zh-CN" timeZone="Asia/Shanghai" />
         </Variant>
         <StateGrid columns={2}>
-          <Variant label="只读成员 · 权限页签">
+          <Variant label="只读成员">
             <EnterpriseAccessSettingsSurface adapter={viewer} labels={CATALOG.access} permissions={VIEWER} locale="zh-CN" preferredTab="permissions" />
           </Variant>
-          <Variant label="加载失败 · toast 模式">
+          <Variant label="加载失败">
             <EnterpriseAccessSettingsSurface adapter={failing} labels={CATALOG.access} permissions={MANAGER} locale="zh-CN" feedbackMode="toast" />
           </Variant>
-          <Variant label="无权限 · 内联">
+          <Variant label="无权限内联">
             <EnterpriseAccessSettingsSurface adapter={viewer} labels={CATALOG.access} permissions={NONE} locale="zh-CN" />
           </Variant>
-          <Variant label="无权限 · toast 模式">
+          <Variant label="无权限浮层">
             <EnterpriseAccessSettingsSurface adapter={viewer} labels={CATALOG.access} permissions={NONE} locale="zh-CN" feedbackMode="toast" />
           </Variant>
         </StateGrid>
@@ -66,7 +66,7 @@ const SYNC_SAMPLES: ReadonlyArray<{ label: string; value: EnterpriseDirectorySyn
 
 function SyncStatusDemo() {
   return (
-    <Demo title="同步结果" description="先交代是否写入、是否停用人员,再列计数;失败时附错误详情。">
+    <Demo title="同步结果">
       <StateGrid columns={3}>
         {SYNC_SAMPLES.map((sample) => (
           <Variant key={sample.label} label={sample.label}>
@@ -83,7 +83,7 @@ function SecretFieldDemo() {
   const [clear, setClear] = useState(false);
   const labels = CATALOG.access.configuration;
   return (
-    <Demo title="只写密钥框" description="已保存的凭据不回显;留空保留,勾选清除后输入框禁用。">
+    <Demo title="密钥输入框" description="已保存的密钥不显示，留空则不修改。">
       <StateGrid columns={3}>
         <Variant label="已配置">
           <EnterpriseSecretField id="demo-secret" label={labels.clientSecret} keepHint={labels.authorityHint} clearLabel={labels.clearSecret} configuredHint={labels.configured} value={value} clear={clear} onChange={setValue} onClearChange={setClear} />
@@ -102,7 +102,7 @@ function SecretFieldDemo() {
 function BuildingBlocksDemo() {
   const labels = CATALOG.access.configuration;
   return (
-    <Demo title="积木" description="两列字段栅格(窄工作区自动单列)、事实表与依赖服务卡。">
+    <Demo title="集成通用区块">
       <div className="flex flex-col gap-6">
         <Variant label="字段栅格">
           <FormGrid>
@@ -123,7 +123,7 @@ function BuildingBlocksDemo() {
               { label: CATALOG.access.authorization.endpoint, value: "https://auth.example.com" },
               { label: CATALOG.access.authorization.appKey, value: "example-app" },
               { label: CATALOG.access.authorization.credential, value: CATALOG.access.authorization.configured },
-              { label: CATALOG.access.authorization.redirectUri, value: "https://app-a.example.com/auth/oidc/callback/very/long/path/that/should/wrap/inside/the/cell" },
+              { label: CATALOG.access.authorization.redirectUri, value: "https://app-a.example.com/api/v2/enterprise/auth/oidc/callback/east-china-tenant/production" },
             ]}
           />
         </Variant>
@@ -134,7 +134,7 @@ function BuildingBlocksDemo() {
           <Variant label="警告">
             <EnterpriseDependencyCard name={CATALOG.upstream.dependencyNames.authentik} statusLabel={CATALOG.upstream.status.warning} statusTone="warning" checkedLabel="检查于 5 分钟前" checkedTitle="2026-10-17 10:25" summary={CATALOG.upstream.summaries.warning} />
           </Variant>
-          <Variant label="异常 · 带错误">
+          <Variant label="异常带错误">
             <EnterpriseDependencyCard name={CATALOG.upstream.dependencyNames.dingtalk_notify} statusLabel={CATALOG.upstream.status.unhealthy} statusTone="danger" checkedLabel={CATALOG.upstream.checkedAtNever} error="POST https://notify.example.com/v1/send 返回 502 Bad Gateway" />
           </Variant>
         </StateGrid>

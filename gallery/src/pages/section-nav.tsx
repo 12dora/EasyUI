@@ -86,7 +86,7 @@ function RailDemo() {
   const items = useItems("rail");
   return (
     <div data-scroll-root className="flex h-[32rem] flex-col gap-4 overflow-y-auto rounded-md border border-hairline bg-paper-deep px-6 pb-6">
-      <PageHeader sticky title="盘点设置" subtitle="页眉吸顶;目录让开页眉,当前节随滚动高亮" />
+      <PageHeader sticky title="盘点设置" subtitle="华东区域 2026 年第四季度仓库盘点方案" />
       <SplitPane
         mode="document"
         stackBelow="ws-md"
@@ -115,14 +115,10 @@ function PillsDemo() {
 export default function SectionNavPage() {
   return (
     <div data-gallery-page="section-nav" className="flex flex-col gap-8">
-      <Demo
-        title="宽版:粘性目录"
-        description="放在 SplitPane 文档模式侧栏里,sideStickyTop 读 --easy-section-nav-top。点目录平滑跳转,滚动时高亮跨过页眉下沿的最下一节。"
-        testId="section-nav-default"
-      >
+      <Demo title="侧栏粘性目录" description="点击平滑跳转，滚动时自动高亮当前章节。" testId="section-nav-default">
         <RailDemo />
       </Demo>
-      <Demo title="窄版:胶囊条" description="紧凑版式(layout 缺省 auto)换成正文上方的横向胶囊条,当前项自动滚进条内视野。" testId="section-nav-pills-demo">
+      <Demo title="窄屏胶囊目录" testId="section-nav-pills-demo">
         <PillsDemo />
       </Demo>
     </div>

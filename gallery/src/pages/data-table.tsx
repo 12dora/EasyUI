@@ -57,13 +57,9 @@ function useMemoryHistory(pathname: string): TableHistory {
   };
 }
 
-function QueryToolbar({ table, history, onRefresh, loading }: { table: TableQuery; history: TableHistory; onRefresh: () => void; loading: boolean }) {
-  const href = history.search ? `${history.pathname}?${history.search}` : history.pathname;
+function QueryToolbar({ table, onRefresh, loading }: { table: TableQuery; onRefresh: () => void; loading: boolean }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <code className="min-w-0 break-all text-caption text-ink-faint" data-test-id="data-table-url">
-        {href}
-      </code>
+    <div className="flex flex-wrap items-center justify-end gap-2">
       <div className="flex shrink-0 items-center gap-2">
         <Button variant="ghost" size="sm" disabled={!table.filtered} onClick={table.reset}>
           清除筛选
@@ -85,13 +81,13 @@ function ServerDemo() {
   return (
     <Demo
       title="服务端分页"
-      description="检索、状态 / 区域多选筛选(区域选项取自服务端分面)、排序、签订日期区间都在表头;条件写回地址栏,带多行明细的合同可展开(箭头在首个数据格,与名称首行对齐)。合计行来自服务端 totals,金额按币种分开显示。"
+      description="表头筛选、排序、区间与多币种合计，支持行展开。"
       testId="data-table-server"
     >
       <Card>
         <CardBody>
           <div className="flex flex-col gap-3">
-            <QueryToolbar table={table} history={history} onRefresh={server.refresh} loading={server.loading} />
+            <QueryToolbar table={table} onRefresh={server.refresh} loading={server.loading} />
             <DataTable<Contract>
               testId="contracts"
               rowKey="id"
@@ -119,7 +115,7 @@ function PhoneCards({ table, page, loading }: { table: TableQuery; page: Page<Co
   const columns = useContractColumns(table, page?.facets);
   return (
     <div className="mt-4 max-w-sm">
-      <Variant label="手机卡片(同一份查询状态)">
+      <Variant label="手机卡片">
         <TableCards<Contract>
           testId="contracts-phone"
           rowKey="id"
@@ -194,7 +190,7 @@ function StateTable({ testId, page, loading = false, error = false }: StateTable
 
 function StateDemo() {
   return (
-    <Demo title="状态" description="首次加载只转圈;已有数据时再加载是刷新态,行不消失。">
+    <Demo title="加载与空态">
       <StateGrid columns={2}>
         <Variant label="首次加载">
           <StateTable testId="contracts-loading" page={null} loading />
@@ -202,10 +198,10 @@ function StateDemo() {
         <Variant label="刷新中">
           <StateTable testId="contracts-refreshing" page={FIRST_PAGE} loading />
         </Variant>
-        <Variant label="空">
+        <Variant label="暂无数据">
           <StateTable testId="contracts-empty" page={EMPTY_PAGE} />
         </Variant>
-        <Variant label="出错">
+        <Variant label="加载失败">
           <StateTable testId="contracts-error" page={null} error />
         </Variant>
       </StateGrid>
@@ -248,14 +244,14 @@ function AsyncStateTable({ testId, load }: { testId: string; load: (signal: Abor
 function AsyncStateDemo() {
   return (
     <Demo
-      title="state={asyncData}"
-      description="直接交 useAsyncData 的结果：首次加载转圈；点「重新加载」是刷新态 —— 行留在原地调暗 + 顶边进度条，空页重取同样不转圈。"
+      title="异步刷新"
+      description="重取数据时保留当前行并显示顶部进度条。"
     >
       <StateGrid columns={2}>
         <Variant label="有数据">
           <AsyncStateTable testId="contracts-state" load={LOAD_FIRST_PAGE} />
         </Variant>
-        <Variant label="空页">
+        <Variant label="暂无数据">
           <AsyncStateTable testId="contracts-state-empty" load={LOAD_EMPTY_PAGE} />
         </Variant>
       </StateGrid>
@@ -268,12 +264,12 @@ function DensityDemo() {
   const columns = useContractColumns(table);
   const page = listContracts({ ...table.listParams }, CONTRACTS.slice(0, 3));
   return (
-    <Demo title="行高" description="缺省跟随 TableDensityProvider;density 显式给值时压过上下文。">
+    <Demo title="行高密度">
       <StateGrid columns={2}>
-        <Variant label="compact(默认)">
+        <Variant label="紧凑">
           <DataTable<Contract> testId="contracts-compact" rowKey="id" columns={columns.slice(0, 4)} page={page} query={table} labels={TABLE_LABELS} density="compact" />
         </Variant>
-        <Variant label="comfortable">
+        <Variant label="宽松">
           <DataTable<Contract> testId="contracts-comfortable" rowKey="id" columns={columns.slice(0, 4)} page={page} query={table} labels={TABLE_LABELS} density="comfortable" />
         </Variant>
       </StateGrid>

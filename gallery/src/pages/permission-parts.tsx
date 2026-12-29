@@ -16,13 +16,13 @@ const ARCHIVED = "该客户已归档,不能编辑";
 
 export const GUARD_CASES: readonly GuardCase[] = [
   { label: "服务端允许", action: { allowed: true } },
-  { label: "服务端拒绝(置灰,点击提示原因)", action: { allowed: false, reason: ARCHIVED } },
-  { label: "服务端拒绝未给原因(默认原因)", action: { allowed: false } },
-  { label: "allowed_actions 缺 key(隐藏)", action: null },
-  { label: "denied=text", action: { allowed: false, reason: ARCHIVED }, denied: "text" },
-  { label: "客户端 customer.edit", permission: "customer.edit" },
-  { label: "anyOf [edit, delete]", permission: { anyOf: ["customer.edit", "customer.delete"] } },
-  { label: "allOf [edit, delete]", permission: { allOf: ["customer.edit", "customer.delete"] } },
+  { label: "拒绝并提示原因", action: { allowed: false, reason: ARCHIVED } },
+  { label: "拒绝默认提示", action: { allowed: false } },
+  { label: "缺项隐藏", action: null },
+  { label: "降级为纯文本", action: { allowed: false, reason: ARCHIVED }, denied: "text" },
+  { label: "需编辑权限", permission: "customer.edit" },
+  { label: "任一权限满足", permission: { anyOf: ["customer.edit", "customer.delete"] } },
+  { label: "全部权限满足", permission: { allOf: ["customer.edit", "customer.delete"] } },
 ];
 
 const STATE_CAPTION: Record<string, string> = {

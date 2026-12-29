@@ -25,9 +25,9 @@ interface ModelRow {
 }
 
 const ROWS: readonly ModelRow[] = [
-  { id: "m1", model: "模型 A", accuracy: 0.95, majorError: 0.02, speed: 2400, n: 200, judgedAt: "2026-11-05", source: "eval-demo" },
-  { id: "m2", model: "模型 B", accuracy: 0.88, majorError: 0.06, speed: 1200, n: 200, judgedAt: "2026-11-05", source: "eval-demo" },
-  { id: "m3", model: "模型 C", accuracy: 0.75, majorError: 0.22, speed: 3200, n: 100, judgedAt: "2026-10-28", source: "demo-bench" },
+  { id: "m1", model: "模型 A", accuracy: 0.95, majorError: 0.02, speed: 2400, n: 200, judgedAt: "2026-11-05", source: "标准评测集" },
+  { id: "m2", model: "模型 B", accuracy: 0.88, majorError: 0.06, speed: 1200, n: 200, judgedAt: "2026-11-05", source: "标准评测集" },
+  { id: "m3", model: "模型 C", accuracy: 0.75, majorError: 0.22, speed: 3200, n: 100, judgedAt: "2026-10-28", source: "基准评测集" },
   { id: "m4", model: "模型 D", accuracy: null, majorError: null, speed: 980, n: null, judgedAt: null, source: "" },
 ];
 
@@ -59,8 +59,8 @@ export function MetricColumnDemo() {
   const columns = useModelColumns(meta);
   return (
     <Demo
-      title="指标列 metricColumn"
-      description="数字 + 细条 + 样本 / 日期;sense=lower 的重大错误率反向算好坏;最优 / 当前选用是强调态,不是徽标。点表头排序,空值排最后。"
+      title="指标列"
+      description="数值、对比条与样本日期，支持正向与反向评分。"
     >
       <div className="mb-2 flex gap-2">
         <Button variant="link" size="xs" onClick={() => setMeta(meta === "hover" ? "caption" : "hover")} testId="metric-meta-toggle">

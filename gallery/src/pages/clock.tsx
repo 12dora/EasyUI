@@ -101,46 +101,46 @@ export default function ClockPage() {
   return (
     <div data-gallery-page="clock" className="flex flex-col gap-8">
       <AppClockProvider clock={clock}>
-        <Demo title="固定日期" description="fixedDate 钉住日历日,时分秒取真实时间;要连时刻一起锚定见下方「演示时钟」。时区默认 Asia/Shanghai。">
+        <Demo title="固定日期" description="锁定演示日历日，相对日期提示随之同步。">
           <StateGrid columns={3}>
-            <Variant label="fixedDate">
+            <Variant label="演示日期">
               <Field label="演示日期">
                 <Input type="date" value={fixedDate} onChange={(event) => setFixedDate(event.target.value)} />
               </Field>
             </Variant>
-            <Variant label="DataAsOf · 今天">
+            <Variant label="今日数据截至">
               <DataAsOf at={`${today}T09:30:00`} labels={AS_OF_LABELS} />
             </Variant>
-            <Variant label="DataAsOf · 昨天 + 月结">
+            <Variant label="昨日与月结">
               <DataAsOf at={`${addDays(today, -1)}T18:00:00`} closedThrough="2026-09" labels={AS_OF_LABELS} />
             </Variant>
           </StateGrid>
         </Demo>
       </AppClockProvider>
       <AppClockProvider clock={anchored}>
-        <Demo title="演示时钟" description="演示时钟:锚定 2026-10-16 10:32,时间照常流逝;可与 fixedDate 叠加,让日期不随跨日滚动。同一时钟、同一间隔的 useNow / useNowMs 共用一个计时器。">
+        <Demo title="演示时钟" description="锚定起始时刻后继续走时，计时器自动共享。">
           <StateGrid columns={3}>
-            <Variant label="anchor">
+            <Variant label="锚定时刻">
               <Field label="锚点">
                 <Input value={anchor} onChange={(event) => setAnchor(event.target.value)} />
               </Field>
             </Variant>
-            <Variant label="useNow · 现在">
+            <Variant label="当前时间">
               <AnchoredNow clock={anchored} />
             </Variant>
-            <Variant label="useNowMs · 时间戳">
+            <Variant label="毫秒时间戳">
               <AnchoredNowMs />
             </Variant>
-            <Variant label="DataAsOf · 1 小时前">
+            <Variant label="一小时前">
               <DataAsOf at={new Date(anchored.now().getTime() - 3_600_000).toISOString()} labels={AS_OF_LABELS} />
             </Variant>
           </StateGrid>
         </Demo>
       </AppClockProvider>
-      <Demo title="日期格式化" description={`同一时刻 ${SAMPLE_INSTANT},默认按 Asia/Shanghai 显示。`}>
+      <Demo title="日期格式化">
         <SampleRows clock={clock} />
       </Demo>
-      <Demo title="日期预设" description={`datePresetRange(id, clock),今天 = ${today};周一为一周首日。`}>
+      <Demo title="日期预设">
         <PresetRows clock={clock} />
       </Demo>
     </div>

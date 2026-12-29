@@ -37,7 +37,7 @@ function RowPresenceDemo() {
   const presence = useRowMotion(rows, orderKey, {});
   const remove = useCallback((id: string) => setRows((prev) => prev.filter((row) => row.id !== id)), []);
   return (
-    <Demo title="表格行 / 卡片退场" description="删除的行原地淡出(不可点),结束后移除;其余行从旧位置平移到新位置。">
+    <Demo title="行删除退场" description="删除行淡出移除，其余行平滑上移。">
       <div className="flex flex-col gap-3">
         <div>
           <Button size="sm" variant="outline" onClick={() => setRows(ORDERS)} testId="presence-reset">
@@ -70,7 +70,7 @@ function ListLayoutDemo() {
   const [ascending, setAscending] = useState(true);
   const rows = ascending ? ORDERS : [...ORDERS].reverse();
   return (
-    <Demo title="列表重排" description="List layout:排序切换时各行从旧位置平移到新位置(只动 transform)。">
+    <Demo title="列表重排">
       <div className="flex flex-col gap-3">
         <div>
           <Button size="sm" variant="outline" onClick={() => setAscending((value) => !value)} testId="presence-sort">
@@ -100,7 +100,7 @@ function NotificationPresenceDemo() {
   const [items, setItems] = useState<readonly EnterpriseNotification[]>(NOTIFICATIONS);
   const read = useCallback((id: string) => setItems((prev) => prev.filter((item) => item.id !== id)), []);
   return (
-    <Demo title="通知退场" description="标记已读后,该行先收起再移除,下面的行随之上移。">
+    <Demo title="通知退场">
       <EnterpriseNotificationList
         labels={NOTIFICATION_LABELS}
         items={items}

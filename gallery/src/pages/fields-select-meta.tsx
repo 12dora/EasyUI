@@ -19,7 +19,7 @@ export function SelectMetaDemo() {
   return (
     <Demo
       title="选项说明与附注"
-      description="下拉里:标签一行,说明在其下(淡色),附注靠右;没有说明的选项(「人工处理」)只有一行。已选值框只显示标签,长名字截断成「…」,不被说明撑高。带搜索时输入「复核」「秒级」也能找到(匹配标签与说明文字)。"
+      description="下拉项展示说明与右侧附注，支持按说明搜索。"
       testId="select-meta"
     >
       <StateGrid columns={2}>
@@ -33,7 +33,7 @@ export function SelectMetaDemo() {
         </Variant>
         <Variant label="带搜索">
           <Field label="选用方案">
-            <FieldSelect showSearch options={PLANS} placeholder="搜索标签或说明" testId="select-meta-search" />
+            <FieldSelect showSearch options={PLANS} placeholder="搜索方案名称或说明" testId="select-meta-search" />
           </Field>
         </Variant>
       </StateGrid>

@@ -51,16 +51,11 @@ function useCustomerLoad() {
   return { load, failed, toggle };
 }
 
-function selectedText(items: readonly Customer[]): string {
-  return items.length ? items.map((item) => `${item.name}(${item.code})`).join("、") : "未选择";
-}
-
 function SingleDemo() {
   const { load, failed, toggle } = useCustomerLoad();
   const [value, setValue] = useState<string | null>(null);
-  const [items, setItems] = useState<Customer[]>([]);
   return (
-    <Demo title="单选" description="200ms 内存加载;试试「东精」(简称命中优先)、「xhwl」「yuanhang」「KH1012」。">
+    <Demo title="单选" description="支持名称、简称、拼音和编码检索，结果高亮命中。">
       <div className="ui-stack max-w-md">
         <Field label="客户">
           <EntityPicker<Customer>
@@ -70,15 +65,11 @@ function SingleDemo() {
             getSubject={customerSubject}
             renderOption={renderOption}
             value={value}
-            onChange={(next, picked) => {
-              setValue(next);
-              setItems(picked);
-            }}
+            onChange={(next) => setValue(next)}
             recent={RECENT}
             labels={LABELS}
           />
         </Field>
-        <span className="text-caption text-ink-faint">已选:{selectedText(items)}</span>
         <Switch label="模拟加载失败" checked={failed} onChange={toggle} />
       </div>
     </Demo>
@@ -89,7 +80,7 @@ function MultipleDemo() {
   const { load } = useCustomerLoad();
   const [value, setValue] = useState<string[]>([]);
   return (
-    <Demo title="多选" description="最多选 3 家;选中后下拉保持打开,关键字清空。">
+    <Demo title="多选">
       <div className="ui-stack max-w-md">
         <Field label="协同客户">
           <EntityPicker<Customer>
@@ -104,7 +95,6 @@ function MultipleDemo() {
             labels={LABELS}
           />
         </Field>
-        <span className="text-caption text-ink-faint">已选 {value.length} / 3</span>
       </div>
     </Demo>
   );
@@ -115,7 +105,7 @@ function CreateActionDemo() {
   const [value, setValue] = useState<string | null>(null);
   const [created, setCreated] = useState(0);
   return (
-    <Demo title="新建入口" description="createAction:下拉底部钉「新建客户」,点击关下拉并回调,不选中任何选项;搜不到时与空态同屏。">
+    <Demo title="新建入口">
       <div className="ui-stack max-w-md">
         <Field label="客户">
           <EntityPicker<Customer>
@@ -129,7 +119,7 @@ function CreateActionDemo() {
             labels={LABELS}
           />
         </Field>
-        <span className="text-caption text-ink-faint">已点击「新建客户」{created} 次</span>
+        {created > 0 ? <span className="text-caption text-ink-faint">已新建 {created} 项</span> : null}
       </div>
     </Demo>
   );
@@ -148,7 +138,7 @@ function StatesDemo() {
   return (
     <Demo title="状态">
       <StateGrid columns={2}>
-        <Variant label="禁用(带既有值)">
+        <Variant label="禁用">
           <EntityPicker<Customer>
             load={load}
             getLabel={getLabel}
@@ -162,10 +152,10 @@ function StatesDemo() {
         <Variant label="校验错误">
           <EntityPicker<Customer> load={load} getLabel={getLabel} value={null} onChange={() => undefined} error="请选择客户" labels={LABELS} />
         </Variant>
-        <Variant label="查无记录(不显示 id)">
+        <Variant label="查无记录">
           <EntityPicker<Customer> load={load} getLabel={getLabel} value="unresolved-id" onChange={() => undefined} labels={LABELS} />
         </Variant>
-        <Variant label="允许自由文本">
+        <Variant label="允许自由输入">
           <FreeTextPicker />
         </Variant>
       </StateGrid>
@@ -178,7 +168,7 @@ function HighlightDemo() {
   const [keyword, setKeyword] = useState("hd");
   const hits = keyword.trim() ? rankChineseHits(keyword, CUSTOMERS, customerSubject).slice(0, 6) : [];
   return (
-    <Demo title="关键词高亮" description="HighlightText:试试「hd」(首字母)、「jingmi」(全拼)、「ＫＨ10」(全角编码)、「东精」(简称)。">
+    <Demo title="关键词高亮" description="输入拼音、首字母或简称，实时高亮匹配字符。">
       <div className="ui-stack max-w-md">
         <SearchInput value={keyword} onChange={setKeyword} placeholder="名称、拼音、首字母或编码" testId="highlight-search" />
         <ul data-test-id="highlight-results" className="flex flex-col gap-1 text-body">

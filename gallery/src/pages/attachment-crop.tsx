@@ -86,13 +86,13 @@ export function ImageCropDemo() {
   return (
     <Demo
       title="图片裁剪"
-      description="ImageCropDialog:选图后先裁剪再上传。拖动 / 滚轮或双指缩放,裁剪框获焦后方向键移动(Shift 细调),左右旋转 90°;编码与上传期间 busy,Esc 不关。cropToBlob 只开输出尺寸的画布,逐级降质量 / 缩小直到满足 maxBytes。"
+      description="选图后拖动、缩放或旋转裁剪，自动压缩输出。"
     >
       <StateGrid columns={2}>
-        <Variant label="封面 16:9(可切原图比例)· JPEG ≤ 512 KB · 宽 ≤ 1920">
+        <Variant label="封面 16:9">
           <CropVariant aspect={["16:9", "free"]} output={COVER_OUTPUT} previewClassName="h-24 w-auto rounded-md border border-hairline" testId="crop-cover" />
         </Variant>
-        <Variant label="Logo 1:1 · 圆形取景 · WebP ≤ 128 KB · 边长 ≤ 512">
+        <Variant label="圆形头像 1:1">
           <CropVariant aspect="1:1" cropShape="round" output={LOGO_OUTPUT} previewClassName="size-24 rounded-full border border-hairline" testId="crop-logo" />
         </Variant>
       </StateGrid>

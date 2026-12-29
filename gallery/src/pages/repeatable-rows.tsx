@@ -164,63 +164,75 @@ function OptionRows({ testId, wrapAt, columns = "minmax(0,2fr) minmax(0,3fr)", m
 export default function RepeatableRowsPage() {
   return (
     <div data-gallery-page="repeatable-rows" className="flex flex-col gap-8">
-      <Demo title="筛选条件" description="1 至 5 行；删除后焦点落到下一行;只剩 1 行时不显示删除钮(留同宽空位)。" testId="repeatable-rows-wide">
+      <Demo title="基础增删" description="支持增删行与数量上下限控制。" testId="repeatable-rows-wide">
         <Card>
           <ConditionRows testId="repeatable-rows-demo" min={1} max={5} />
         </Card>
       </Demo>
-      <Demo title="列标签" description="labelMode:always 每行显示;first 首行当表头、叠成单列时逐行显示;narrow 只在叠成单列时显示、宽时只给读屏。" testId="repeatable-rows-labels">
+      <Demo title="列标签模式" testId="repeatable-rows-labels">
         <div className="flex flex-col gap-4">
-          {(["always", "first", "narrow"] as const).map((mode) => (
+          {(
+            [
+              { mode: "always", label: "每行显示" },
+              { mode: "first", label: "首行表头" },
+              { mode: "narrow", label: "仅窄屏显示" },
+            ] as const
+          ).map(({ mode, label }) => (
             <Card key={mode}>
-              <div className="mb-2 text-caption text-ink-faint">{mode}</div>
+              <div className="mb-2 text-caption text-ink-faint">{label}</div>
               <ConditionRows testId={`repeatable-rows-labels-${mode}`} labelMode={mode} />
             </Card>
           ))}
         </div>
       </Demo>
-      <Demo title="卡片排版" description="layout=cards:每行一张卡片,标题行放行号与删除钮;适合字段多或手机宽度。" testId="repeatable-rows-cards">
+      <Demo title="卡片排版" testId="repeatable-rows-cards">
         <div className="max-w-[24rem]">
           <ConditionRows testId="repeatable-rows-cards-demo" layout="cards" labelMode="always" min={1} />
         </div>
       </Demo>
-      <Demo title="只读" description="disabled:不渲染添加钮与删除钮(也不留空位),行内控件经 row.disabled 禁用;卡片排版只剩「第 N 行」标题与字段。" testId="repeatable-rows-locked">
+      <Demo title="只读状态" testId="repeatable-rows-locked">
         <LockedRows />
       </Demo>
-      <Demo title="只关退场" description="rowMotion={{ exit: false }}:删除立即移除,新行仍播入场。" testId="repeatable-rows-motion">
+      <Demo title="关闭退场动效" testId="repeatable-rows-motion">
         <Card>
           <ConditionRows testId="repeatable-rows-motion-demo" rowMotion={{ exit: false }} />
         </Card>
       </Demo>
-      <Demo title="检查器宽度" description="wrapAt「never」任何宽度都排一行;wrapAt「xs」窄于 20rem 才叠成单列。容器 20rem(检查器 320px)。" testId="repeatable-rows-inspector">
+      <Demo title="换行宽度" description="面板变窄时可选择单行或折行。" testId="repeatable-rows-inspector">
         <div className="flex flex-wrap gap-4">
-          {(["never", "xs"] as const).map((wrapAt) => (
+          {(
+            [
+              { wrapAt: "never", label: "不换行" },
+              { wrapAt: "xs", label: "极窄换行" },
+            ] as const
+          ).map(({ wrapAt, label }) => (
             <div key={wrapAt} className="w-[20rem]">
               <Card>
-                <div className="mb-2 text-caption text-ink-faint">{wrapAt}</div>
+                <div className="mb-2 text-caption text-ink-faint">{label}</div>
                 <OptionRows testId={`repeatable-rows-inspector-${wrapAt}`} wrapAt={wrapAt} />
               </Card>
             </div>
           ))}
         </div>
       </Demo>
-      <Demo
-        title="最小行宽"
-        description="minRowWidth:列有下限(120px + 160px = 280px)时,字段区窄于它 + 列间距(12px)就叠成单列,不论 wrapAt 档(这里 never);列间距与行尾删除位由组件自己扣。左 20rem 叠放,右 24rem 一排。"
-        testId="repeatable-rows-min-width"
-      >
+      <Demo title="最小行宽" description="宽度不足时自动改为单列。" testId="repeatable-rows-min-width">
         <div className="flex flex-wrap gap-4">
-          {(["20rem", "24rem"] as const).map((width) => (
+          {(
+            [
+              { width: "20rem", label: "较窄容器" },
+              { width: "24rem", label: "较宽容器" },
+            ] as const
+          ).map(({ width, label }) => (
             <div key={width} style={{ width }}>
               <Card>
-                <div className="mb-2 text-caption text-ink-faint">{width}</div>
+                <div className="mb-2 text-caption text-ink-faint">{label}</div>
                 <OptionRows testId={`repeatable-rows-min-width-${width}`} wrapAt="never" columns="minmax(120px,2fr) minmax(160px,3fr)" minRowWidth={280} />
               </Card>
             </div>
           ))}
         </div>
       </Demo>
-      <Demo title="窄容器" description="按组件自身宽度换行：窄于 44rem 时字段叠成单列。" testId="repeatable-rows-narrow">
+      <Demo title="窄容器自适应" testId="repeatable-rows-narrow">
         <div className="max-w-[24rem]">
           <Card>
             <ConditionRows testId="repeatable-rows-narrow-demo" />

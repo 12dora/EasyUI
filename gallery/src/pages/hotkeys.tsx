@@ -9,7 +9,7 @@ import { Demo } from "../demo";
 /* 快捷键陈列页:useHotkey 注册 + 「?」帮助对话框(按作用域分组)。 */
 
 function Shortcuts() {
-  const [log, setLog] = useState("按 ⌘S / Ctrl+S 或 N 试试,按 ? 查看全部快捷键");
+  const [log, setLog] = useState("按 ⌘S 或 N 触发，按 ? 看帮助");
   useHotkey("mod+s", () => setLog("已保存"), { description: "保存" });
   useHotkey("n", () => setLog("新建一行"), { description: "新建行", scope: "table" });
   useHotkey("mod+k", () => setLog("打开搜索"), { description: "搜索", scope: "global" });
@@ -43,7 +43,7 @@ function SuspendDemo() {
     </p>
   );
   return (
-    <Demo title="模态层打开时挂起" description="打开对话框后按 J 不计数(页面作用域挂起),⌘J / Ctrl+J 照常;Esc 关闭对话框,不能绑定。" testId="hotkeys-suspend">
+    <Demo title="弹窗打开时挂起" description="弹窗打开期间挂起页面快捷键，全局快捷键仍可用。" testId="hotkeys-suspend">
       <div className="flex flex-col gap-3">
         {counts("hotkeys-suspend-counts")}
         <div>
@@ -63,7 +63,7 @@ export default function HotkeysPage() {
   return (
     <HotkeyProvider testId="hotkeys" scopeLabels={{ table: "表格" }}>
       <div className="flex flex-col gap-8">
-        <Demo title="注册与帮助" description="mod 在 Mac 显示 ⌘,其它平台显示 Ctrl;触屏设备与钉钉内不启用。" testId="hotkeys-demo">
+        <Demo title="注册与帮助" description="按快捷键触发操作，按 ? 打开快捷键说明弹窗。" testId="hotkeys-demo">
           <Shortcuts />
         </Demo>
         <SuspendDemo />

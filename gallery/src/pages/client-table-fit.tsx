@@ -41,22 +41,22 @@ const COLUMNS: MobileColumn<InvoiceRow>[] = [
 export function ClientTableFitDemo() {
   return (
     <Demo
-      title="按内容定宽 · 余量给操作列"
-      description="客户列宽跟着本页最长的名字(上限 220px,超出省略);发票号整串显示;余量给写了 grow 的操作列,不摊到名称列。窄容器里客户列先收窄再横向滚动。"
+      title="列宽自适应"
+      description="列宽随内容调整，长名称自动省略。"
       testId="client-table-fit"
     >
       <div className="flex flex-col gap-4">
-        <Variant label="窄容器(640px)">
+        <Variant label="窄容器">
           <div className="w-[640px] max-w-full">
             <ClientTable<InvoiceRow> testId="invoices-fit-narrow" rowKey="id" columns={COLUMNS} rows={ROWS} labels={TABLE_LABELS} pagination={false} mobile="table" />
           </div>
         </Variant>
-        <Variant label="宽容器(1100px)· 只有短名字">
+        <Variant label="宽容器短名称">
           <div className="w-[1100px] max-w-full">
             <ClientTable<InvoiceRow> testId="invoices-fit-short" rowKey="id" columns={COLUMNS} rows={SHORT_ROWS} labels={TABLE_LABELS} pagination={false} mobile="table" />
           </div>
         </Variant>
-        <Variant label="宽容器(1100px)· 含超长名字">
+        <Variant label="宽容器长名称">
           <div className="w-[1100px] max-w-full">
             <ClientTable<InvoiceRow> testId="invoices-fit-wide" rowKey="id" columns={COLUMNS} rows={ROWS} labels={TABLE_LABELS} pagination={false} mobile="table" />
           </div>

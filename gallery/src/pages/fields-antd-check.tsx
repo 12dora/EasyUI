@@ -53,12 +53,11 @@ function mustBeChecked(message: string) {
 function GroupColumnsDemo() {
   return (
     <Demo
-      title="FormFieldGroup · columns / FieldFilePicker · size"
-      description="columns={2|3|4} 让成员等分一行,宿主不必给控件写 className=w-1/2;缺省 compact 边框相接,compact={false} 带间距;FieldFilePicker 的 size 统一决定选择与移除按钮的高度,不合规文件的原因显示为字段错误(不在 FormField 里时就地显示在按钮下方)。"
+      title="多列组合与文件尺寸"
       testId="antd-group-columns-demo"
     >
       <Form name="group-columns" layout="vertical" className="ui-stack max-w-md">
-        <FormFieldGroup label="地区(compact · 2 列)" columns={2} testId="antd-group-columns-compact">
+        <FormFieldGroup label="收货地区" columns={2} testId="antd-group-columns-compact">
           <FormField name="gc-region">
             <FieldSelect options={REGIONS} placeholder="大区" testId="antd-group-columns-region" />
           </FormField>
@@ -66,7 +65,7 @@ function GroupColumnsDemo() {
             <FieldInput placeholder="详细地址" testId="antd-group-columns-street" />
           </FormField>
         </FormFieldGroup>
-        <FormFieldGroup label="日期(间距 · 3 列)" columns={3} compact={false} testId="antd-group-columns-spaced">
+        <FormFieldGroup label="签发日期" columns={3} compact={false} testId="antd-group-columns-spaced">
           <FormField name="gc-year">
             <FieldInput placeholder="年" testId="antd-group-columns-year" />
           </FormField>
@@ -77,8 +76,14 @@ function GroupColumnsDemo() {
             <FieldInput placeholder="日" testId="antd-group-columns-day" />
           </FormField>
         </FormFieldGroup>
-        {(["sm", "md", "lg"] as const).map((size) => (
-          <FormField key={size} name={`gc-file-${size}`} label={`附件 · ${size}`}>
+        {(
+          [
+            { size: "sm", label: "小号附件" },
+            { size: "md", label: "中号附件" },
+            { size: "lg", label: "大号附件" },
+          ] as const
+        ).map(({ size, label }) => (
+          <FormField key={size} name={`gc-file-${size}`} label={label}>
             <FieldFilePicker size={size} accept=".pdf" maxBytes={MAX_FILE_BYTES} clearable testId={`antd-group-columns-file-${size}`} />
           </FormField>
         ))}
@@ -110,8 +115,7 @@ function CheckFormDemo({ form, disabled, setDisabled, saved, setSaved }: {
 }) {
   return (
     <Demo
-      title="FormField · 勾选 / 分组 / 文件 / 隐藏"
-      description="FieldCheckbox 自动按 checked 取值;FieldCheckboxGroup 是 role=group;FormFieldGroup 一个标签管两个控件,错误显示在整组下面;FieldFilePicker 值是 File,超限在选择时拒绝;hidden 字段随表单提交但不渲染。"
+      title="勾选、分组与附件"
       testId="antd-check-demo"
     >
       <div className="ui-stack max-w-md">
@@ -156,7 +160,7 @@ export function InitialFocusHandleDemo() {
   const [open, setOpen] = useState(false);
   const areaRef = useRef<TextAreaRef>(null);
   return (
-    <Demo title="initialFocusRef · 字段句柄" description="打开后焦点直接落在 FieldTextArea(antd 句柄)上,关闭后回到触发按钮。" testId="initial-focus-handle-demo">
+    <Demo title="弹窗初始聚焦" description="打开弹窗后自动聚焦文本框，关闭后焦点返回。" testId="initial-focus-handle-demo">
       <Button variant="outline" onClick={() => setOpen(true)} testId="initial-focus-handle-open">
         写备注
       </Button>

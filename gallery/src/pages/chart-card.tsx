@@ -75,7 +75,7 @@ function DetailPanel() {
 export default function ChartCardPage() {
   return (
     <div data-gallery-page="chart-card" className="flex flex-col gap-8">
-      <Demo title="默认" description="右上角切换周期。">
+      <Demo title="默认">
         <CardGrid columns={2}>
           <InteractiveChart />
           <ChartCard title="季度回款" labels={LABELS}>
@@ -83,22 +83,22 @@ export default function ChartCardPage() {
           </ChartCard>
         </CardGrid>
       </Demo>
-      <Demo title="图表 + 明细表" description="below 放明细表(分隔线之后,不受图区三态影响),footer 放 SourceLine(口径 · 日期 · 来源)。">
+      <Demo title="图表与明细表" description="下方可附明细表与口径来源，加载互不影响。">
         <DetailPanel />
       </Demo>
-      <Demo title="状态" description="各状态图区高度一致,切换不跳动。">
+      <Demo title="状态">
         <StateGrid columns={3}>
           <Variant label="加载中">
             <ChartCard title="回款趋势" labels={LABELS} loading>
               <Bars values={MONTHLY} />
             </ChartCard>
           </Variant>
-          <Variant label="空">
+          <Variant label="暂无数据">
             <ChartCard title="退货趋势" labels={LABELS} empty>
               <Bars values={MONTHLY} />
             </ChartCard>
           </Variant>
-          <Variant label="出错(可重试)">
+          <Variant label="加载失败">
             <ErrorChart />
           </Variant>
         </StateGrid>

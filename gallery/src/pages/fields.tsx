@@ -23,7 +23,7 @@ function TextControlsDemo() {
   const [note, setNote] = useState("");
   const [region, setRegion] = useState("east");
   return (
-    <Demo title="文本与下拉" description="Field 自动把 label、提示、错误接到控件上。">
+    <Demo title="文本与下拉">
       <StateGrid columns={3}>
         <Variant label="输入框">
           <Field label="联系人" required help="与合同签字人一致；用于开票与对账通知。">
@@ -51,9 +51,9 @@ function TextControlsDemo() {
 
 function FieldStateDemo() {
   return (
-    <Demo title="状态">
+    <Demo title="字段状态">
       <StateGrid columns={3}>
-        <Variant label="出错">
+        <Variant label="错误">
           <Field label="合同编号" required error="合同编号已存在">
             <Input defaultValue="HT-2026-118" />
           </Field>
@@ -63,33 +63,33 @@ function FieldStateDemo() {
             <Input value="张三" disabled readOnly />
           </Field>
         </Variant>
-        <Variant label="空 · 占位">
+        <Variant label="空态与占位">
           <Field label="客户名称">
             <Input placeholder="输入客户名称" />
           </Field>
         </Variant>
-        <Variant label="超长标签(单行截断,悬停看全文)">
+        <Variant label="超长标签">
           {/* 故意演示标签截断:不让巡检把它当缺陷。值用短文字——演示的是标签,原生输入框的值截断没有悬停全文,别让它也截断。 */}
           <div data-align-ignore="field-label-truncated">
-            <Field label="华东区域重点客户季度经营分析负责人及其下属全部联系人" help="标签始终单行,放不下时截断并带 title。">
+            <Field label="华东区域重点客户季度经营分析负责人及其下属全部联系人" help="请填写该客户的主要业务对接人。">
               <Input defaultValue="王小明" />
             </Field>
           </div>
         </Variant>
-        <Variant label="控件外有包裹层">
-          <Field label="客户编码" help="label、说明与提示经上下文连到内层输入框。" hint="KH-四位数字">
+        <Variant label="自定义包裹">
+          <Field label="客户编码" help="用于合同、开票与对账单的唯一标识。" hint="KH-四位数字">
             <div className="flex items-center gap-2">
               <Input defaultValue="KH-0001" />
               <span className="shrink-0 text-caption text-ink-faint">自动生成</span>
             </div>
           </Field>
         </Variant>
-        <Variant label="标签在左(start)">
+        <Variant label="标签在左">
           <Field label="部门" labelPlacement="start">
             <Input defaultValue="销售一部" />
           </Field>
         </Variant>
-        <Variant label="单独标签(FieldLabel)">
+        <Variant label="独立标签">
           <div className="flex flex-col gap-1">
             <FieldLabel required>审批人</FieldLabel>
             <p className="text-body text-ink-soft">王小明 · 张三</p>
@@ -104,12 +104,11 @@ function FieldStateDemo() {
 function HelpDemo() {
   return (
     <Demo
-      title="提示(hint)· 说明句(description)· 说明(help)"
-      description="hint 只放格式 / 单位 / 计数(≤ 12 个汉字,单行,有错误时让位);description 是一句填写说明(≤ 40 个汉字,可折两行,始终可见,错误行在前);更长的背景解释放 help(标签后的 ?,悬停 / 聚焦打开,触屏点按切换)。"
+      title="提示与说明"
       testId="field-help-demo"
     >
       <StateGrid columns={3}>
-        <Variant label="help · 标签在上">
+        <Variant label="气泡 · 标签在上">
           <Field label="结算方式" help="月结客户按对账单开票；现结客户发货前付款。" testId="field-help-top">
             <Select defaultValue="monthly">
               <option value="monthly">月结</option>
@@ -117,19 +116,19 @@ function HelpDemo() {
             </Select>
           </Field>
         </Variant>
-        <Variant label="help + hint">
+        <Variant label="气泡与格式提示">
           <Field label="毛重" help="含包装与托盘，按装箱单填写。" hint="单位：kg">
             <Input defaultValue="1280" inputMode="decimal" />
           </Field>
         </Variant>
-        <Variant label="help · 标签在左">
+        <Variant label="气泡 · 标签在左">
           <Field label="信用额度" labelPlacement="start" help="超额后新订单需财务审批。">
             <Input defaultValue="500000" inputMode="decimal" />
           </Field>
         </Variant>
       </StateGrid>
       <StateGrid columns={2}>
-        <Variant label="description · 同排字段顶对齐">
+        <Variant label="补充说明顶对齐">
           <FormGrid>
             <Field label="发票金额" description="按整张发票填写；填 0 清除" testId="field-description-amount">
               <Input defaultValue="1280" inputMode="decimal" />
@@ -139,7 +138,7 @@ function HelpDemo() {
             </Field>
           </FormGrid>
         </Variant>
-        <Variant label="description + 错误(错误在前,说明仍显示)">
+        <Variant label="说明与错误共存">
           <Field label="发票金额" description="按整张发票填写；填 0 清除" error="金额须大于 0" testId="field-description-error">
             <Input defaultValue="-1" inputMode="decimal" />
           </Field>
@@ -151,29 +150,29 @@ function HelpDemo() {
 
 function SizeDemo() {
   return (
-    <Demo title="尺寸与宽度" description="size 缺省读 ControlSizeProvider(FilterBar 内为 sm),都没有时 md;width 缺省 full。半高 2xs(16)只用于 FieldStack。">
+    <Demo title="尺寸与宽度">
       <StateGrid columns={3}>
-        <Variant label="sm 24 · md 32 · lg 40">
+        <Variant label="小 / 中 / 大号">
           <div className="flex flex-col gap-2">
-            <Input size="sm" placeholder="sm" aria-label="sm" />
-            <Input placeholder="md(缺省)" aria-label="md" />
-            <Input size="lg" placeholder="lg" aria-label="lg" />
+            <Input size="sm" placeholder="小号输入框" aria-label="小号输入框" />
+            <Input placeholder="默认输入框" aria-label="默认输入框" />
+            <Input size="lg" placeholder="大号输入框" aria-label="大号输入框" />
           </div>
         </Variant>
-        <Variant label="width:auto / 数字">
+        <Variant label="自适应与固定宽">
           <div className="flex flex-wrap items-center gap-2">
             <Select width="auto" aria-label="区域">
               <option>全部区域</option>
               <option>华东</option>
             </Select>
-            <Input width={120} placeholder="120px" aria-label="编码" />
+            <Input width={120} placeholder="客户编码" aria-label="编码" />
           </div>
         </Variant>
-        <Variant label="ControlSizeProvider size=sm">
+        <Variant label="上下文小号">
           <ControlSizeProvider size="sm">
             <div className="flex flex-col gap-2">
-              <Input placeholder="跟随上下文" aria-label="关键字" />
-              <Textarea rows={2} placeholder="多行只换字号与内边距" aria-label="备注" />
+              <Input placeholder="搜索关键字" aria-label="关键字" />
+              <Textarea rows={2} placeholder="输入备注说明" aria-label="备注" />
             </div>
           </ControlSizeProvider>
         </Variant>
@@ -258,8 +257,8 @@ const ENGINE_COLUMNS: MobileColumn<EngineRow>[] = [
 function FieldStackDemo() {
   return (
     <Demo
-      title="叠放字段 FieldStack"
-      description="单元格里放两个小设置:每行半高 16px(md 的一半),标签 / 单位同列对齐,控件自动取 2xs;错误浮出,不新增一行。仅桌面细指针,触屏回到 sm。"
+      title="单元格叠放字段"
+      description="在表格单元格内叠放两行紧凑设置或只读值。"
       testId="field-stack-demo"
     >
       <ClientTable<EngineRow> testId="field-stack-table" rowKey="id" columns={ENGINE_COLUMNS} rows={ENGINE_ROWS} labels={TABLE_LABELS} pagination={false} />
@@ -276,47 +275,47 @@ const REGION_OPTIONS = [
 /** antd 控件经 `@easy-enterprise/ui/antd` 适配件接入 Field:不再手写 aria-label 与 status。 */
 function AntdFieldDemo() {
   return (
-    <Demo title="antd 控件" description="FieldInput / FieldSelect / FieldDatePicker 等从 Field 取 id、提示 / 错误关联与错误态,铺满控件槽(不必再写 className=w-full);其他 antd 控件用 withField 包一次。">
+    <Demo title="增强输入控件">
       <StateGrid columns={3}>
-        <Variant label="FieldInput · 出错">
+        <Variant label="单行输入 · 错误">
           <Field label="版本名称" error="名称已存在" required>
             <FieldInput defaultValue="2026 秋季版" />
           </Field>
         </Variant>
-        <Variant label="FieldSelect · 提示">
+        <Variant label="下拉选择 · 提示">
           <Field label="区域" hint="按销售大区">
             <FieldSelect defaultValue="east" options={REGION_OPTIONS} />
           </Field>
         </Variant>
-        <Variant label="FieldDatePicker">
+        <Variant label="日期选择">
           <Field label="生效日期" required>
             <FieldDatePicker />
           </Field>
         </Variant>
-        <Variant label="FieldRangePicker · 出错">
+        <Variant label="日期区间 · 错误">
           <Field label="统计区间" error="请选择统计区间">
             <FieldRangePicker />
           </Field>
         </Variant>
-        <Variant label="FieldInputNumber · Field size=sm">
+        <Variant label="数字输入 · 小号">
           <Field label="数量" size="sm">
             <FieldInputNumber min={0} defaultValue={12} />
           </Field>
         </Variant>
-        <Variant label="FieldInputNumber · 半分制定宽">
+        <Variant label="数字 · 步长精度">
           <ScoreField />
         </Variant>
-        <Variant label="FieldTextArea · 出错">
+        <Variant label="多行文本 · 错误">
           <Field label="变更说明" error="请填写变更说明">
             <FieldTextArea autoSize={{ minRows: 2, maxRows: 4 }} />
           </Field>
         </Variant>
-        <Variant label="FieldTextArea · 缺省撑高(2–8 行)">
+        <Variant label="多行 · 自动撑高">
           <Field label="处理意见">
             <FieldTextArea defaultValue={"第一行\n第二行\n第三行\n第四行"} />
           </Field>
         </Variant>
-        <Variant label="FieldTextArea · autoSize={false} 固定行数">
+        <Variant label="多行 · 固定行数">
           <Field label="备注">
             <FieldTextArea autoSize={false} defaultValue={"第一行\n第二行\n第三行\n第四行"} />
           </Field>
@@ -338,7 +337,7 @@ function ScoreField() {
 /** 筛选行:按钮与 antd 输入框同排,任何视口(含触屏 16px 字号)下盒高都是 32px。 */
 function AntdControlRowDemo() {
   return (
-    <Demo title="控件同排" description="按钮与 antd 输入框同高 32px,触屏下同样对齐。" testId="antd-control-row-demo">
+    <Demo title="控件同排对齐" testId="antd-control-row-demo">
       <div data-control-row data-test-id="antd-md-control-row" className="flex flex-wrap items-center gap-2">
         <Button>筛选</Button>
         <FieldInput className="w-40" placeholder="客户名称" aria-label="客户名称" />
@@ -359,14 +358,14 @@ function ToggleDemo() {
         <Variant label="复选框">
           <div className="flex flex-col">
             <Checkbox label="同时抄送部门负责人" checked={agree} onChange={(event) => setAgree(event.target.checked)} />
-            <Checkbox label="已归档(禁用)" checked disabled readOnly />
+            <Checkbox label="已归档" checked disabled readOnly />
             <Checkbox label="自动续期" help="到期前 7 天自动续一年" descriptionId="demo-renew-desc" testId="demo-renew" />
           </div>
         </Variant>
         <Variant label="开关 · 文字在后">
           <Switch label="审批通知" help="审批状态变化时推送消息" descriptionId="demo-notify-desc" checked={notify} onChange={setNotify} testId="demo-notify" />
         </Variant>
-        <Variant label="开关 · 文字在前 / 禁用">
+        <Variant label="开关 · 文字在前">
           <div className="flex flex-col gap-2">
             <Switch label="自动归档" labelPlacement="start" help="结案 90 天后移入归档" checked={archive} onChange={setArchive} testId="demo-archive" />
             <Switch label="导出水印" checked disabled onChange={() => undefined} />
@@ -411,7 +410,7 @@ function ChoiceVariantsDemo() {
   const [plan, setPlan] = useState<string | null>("team");
   const [period, setPeriod] = useState<string | null>("month");
   return (
-    <Demo title="单选网格 / 按钮式">
+    <Demo title="单选网格与按钮">
       <div className="flex flex-col gap-4">
         <ChoiceList aria-label="套餐" layout="grid" columns={3} options={PLAN_OPTIONS} value={plan} onChange={setPlan} testId="demo-plan" />
         <ChoiceList aria-label="结算周期" variant="button" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} testId="demo-period" />

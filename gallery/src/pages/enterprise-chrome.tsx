@@ -26,18 +26,18 @@ const FOOTER_HTML = '© {year} 企业管理平台 · <a href="#/help">帮助中�
 
 function BrandSlotDemo() {
   return (
-    <Demo title="品牌位" description="Logo 仅作装饰,名称即链接文字;手机上可换短名。">
+    <Demo title="品牌位">
       <StateGrid columns={4}>
-        <Variant label="名称 + 副标题">
+        <Variant label="名称与副标题">
           <EnterpriseBrandSlot href="#/" title={CATALOG.metadata.title} subtitle="华东事业部" renderLink={renderBrandLink} />
         </Variant>
-        <Variant label="带 Logo">
+        <Variant label="带图标">
           <EnterpriseBrandSlot href="#/" title={CATALOG.metadata.title} logoSrc={DEMO_LOGO} renderLink={renderBrandLink} />
         </Variant>
-        <Variant label="长名称 + 短名">
+        <Variant label="长名与短名">
           <EnterpriseBrandSlot href="#/" title="华东区域销售运营与渠道管理平台" shortTitle="销售运营" subtitle="2026 财年" renderLink={renderBrandLink} />
         </Variant>
-        <Variant label="原生链接(不传 renderLink)">
+        <Variant label="原生链接">
           <EnterpriseBrandSlot href="#/enterprise-chrome" title={CATALOG.metadata.title} />
         </Variant>
       </StateGrid>
@@ -47,18 +47,18 @@ function BrandSlotDemo() {
 
 function FooterDemo() {
   return (
-    <Demo title="页脚" description="配置的 HTML 经白名单过滤后渲染,{year} 自动替换;未配置时显示兜底文案。">
+    <Demo title="页脚">
       <div className="flex flex-col gap-4">
-        <Variant label="EnterpriseFooter">
+        <Variant label="基础页脚">
           <EnterpriseFooter>企业管理平台 · 内部使用</EnterpriseFooter>
         </Variant>
-        <Variant label="已配置 HTML">
+        <Variant label="自定义内容">
           <EnterpriseConfiguredFooter html={FOOTER_HTML} fallback={CATALOG.public.footer} />
         </Variant>
-        <Variant label="未配置(兜底)">
+        <Variant label="默认兜底">
           <EnterpriseConfiguredFooter html="" fallback={CATALOG.public.footer} maxWidth={960} />
         </Variant>
-        <Variant label="bare(手机抽屉内)">
+        <Variant label="抽屉内无边框">
           <EnterpriseConfiguredFooter html={FOOTER_HTML} fallback={CATALOG.public.footer} bare />
         </Variant>
       </div>
@@ -74,14 +74,14 @@ function UpstreamHealthDemo() {
     setLoading(false);
   }
   return (
-    <Demo title="系统服务" description="依赖服务状态卡;刷新时按钮转圈(busy)。">
+    <Demo title="系统服务">
       <div className="flex flex-col gap-8">
         <EnterpriseUpstreamHealth labels={CATALOG.upstream} integrations={INTEGRATIONS} loading={loading} onRefresh={refresh} />
         <StateGrid columns={2}>
-          <Variant label="出错(内联)">
+          <Variant label="加载失败">
             <EnterpriseUpstreamHealth labels={CATALOG.upstream} integrations={INTEGRATIONS.slice(0, 2)} error={CATALOG.upstream.loadFailed} onRefresh={refresh} testId="upstream-health-error-demo" />
           </Variant>
-          <Variant label="空 · 主按钮 · 无刷新权限">
+          <Variant label="暂无数据">
             <EnterpriseUpstreamHealth labels={CATALOG.upstream} integrations={[]} onRefresh={refresh} canRefresh={false} refreshVariant="primary" testId="upstream-health-empty-demo" />
           </Variant>
         </StateGrid>
@@ -94,12 +94,12 @@ function AccessStatesDemo() {
   const recheck = () => delay(undefined);
   const logout = () => undefined;
   return (
-    <Demo title="应用停用 / 凭据失效" description="整页替换外壳,只给重试与退出,不提供申请入口。">
+    <Demo title="访问受限页">
       <StateGrid columns={2}>
         <Variant label="应用已停用">
           <EnterpriseAppAccessState state="disabled" identity={IDENTITY} labels={CATALOG.appAccess} onRecheck={recheck} onLogout={logout} recheckOnFocus={false} />
         </Variant>
-        <Variant label="接入凭据失效 · 长姓名">
+        <Variant label="凭据失效">
           <EnterpriseAppAccessState state="credential_invalid" identity={LONG_IDENTITY} labels={CATALOG.appAccess} onRecheck={recheck} onLogout={logout} recheckOnFocus={false} />
         </Variant>
       </StateGrid>
@@ -110,7 +110,7 @@ function AccessStatesDemo() {
 function OnboardingDemo() {
   const recheck = () => delay(undefined);
   return (
-    <Demo title="零授权引导" description="已登录但没有任何权限:给出申请入口、重试与退出。">
+    <Demo title="零授权引导">
       <StateGrid columns={2}>
         <Variant label="有申请地址">
           <EnterprisePermissionOnboarding identity={IDENTITY} permissionRequestUrl="https://auth.example.com/apply?app=example-app" labels={CATALOG.permissionOnboarding} onRecheck={recheck} onLogout={() => undefined} recheckOnFocus={false} />
@@ -125,12 +125,12 @@ function OnboardingDemo() {
 
 function PermissionDeniedDemo() {
   return (
-    <Demo title="无权访问" description="页标题保留在门外,路由始终只有一个 H1;内联为提示条,toast 模式为整块空状态。">
+    <Demo title="无权访问">
       <StateGrid columns={3}>
-        <Variant label="页面 · 内联">
+        <Variant label="内联提示">
           <EnterprisePermissionDeniedPage title={CATALOG.navigation.upstream} description={CATALOG.upstream.description} message={CATALOG.upstream.permissionDenied} testId="denied-inline" />
         </Variant>
-        <Variant label="页面 · toast 模式">
+        <Variant label="浮层提示模式">
           <EnterprisePermissionDeniedPage
             title={CATALOG.navigation.upstream}
             message={CATALOG.common.permissionDenied}
@@ -140,7 +140,7 @@ function PermissionDeniedDemo() {
             testId="denied-toast"
           />
         </Variant>
-        <Variant label="状态块 · 默认返回链接">
+        <Variant label="独立状态块">
           <EnterprisePermissionDeniedState
             title={CATALOG.common.permissionDenied}
             description={CATALOG.upstream.permissionDeniedDetail}

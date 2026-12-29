@@ -5,7 +5,11 @@ import { Demo, StateGrid, Variant } from "../demo";
 
 /* List / ListRow 陈列页:尺寸、前导种类、右侧操作、below 附加行、exiting 退场。 */
 
-const SIZES: readonly ListSize[] = ["sm", "md", "lg"];
+const SIZES: ReadonlyArray<{ key: ListSize; label: string }> = [
+  { key: "sm", label: "小号" },
+  { key: "md", label: "中号" },
+  { key: "lg", label: "大号" },
+];
 
 const TASKS = [
   { key: "t1", title: "差旅报销 · 王小明", meta: "提交于 09:12", amount: "¥ 2,340" },
@@ -17,10 +21,10 @@ function SizeDemo() {
   return (
     <Demo title="尺寸">
       <StateGrid columns={3}>
-        {SIZES.map((size) => (
-          <Variant key={size} label={size}>
+        {SIZES.map(({ key, label }) => (
+          <Variant key={key} label={label}>
             <Card flush>
-              <List size={size} leading="icon" divided>
+              <List size={key} leading="icon" divided>
                 {TASKS.map((task) => (
                   <ListRow key={task.key} leading={{ kind: "dot", tone: "warning" }} title={task.title} meta={task.meta} trailing={task.amount} />
                 ))}
@@ -56,7 +60,7 @@ function CheckboxList() {
 
 function LeadingDemo() {
   return (
-    <Demo title="前导" description="同一列表内标题从同一条竖线开始。">
+    <Demo title="前导">
       <StateGrid columns={3}>
         <Variant label="复选框">
           <Card flush>
@@ -68,17 +72,17 @@ function LeadingDemo() {
             <List leading="avatar" divided>
               <ListRow leading={{ kind: "avatar", name: "王小明" }} title="王小明" meta="销售部 · 华东" trailing={<Badge>在线</Badge>} />
               <ListRow leading={{ kind: "avatar", name: "张三" }} title="张三" meta="财务部" />
-              <ListRow title="无前导的行" meta="标题仍对齐" />
+              <ListRow title="华东大区公用邮箱" meta="公共通知组" />
             </List>
           </Card>
         </Variant>
         <Variant label="可点击 / 超长文字">
           <Card flush>
             <List divided>
-              <ListRow title="打开客户档案" meta="点击整行" onClick={() => undefined} trailingMeta="10:30" />
+              <ListRow title="打开客户档案" meta="华东精密制造" onClick={() => undefined} trailingMeta="10:30" />
               <ListRow
                 title="华东区域重点客户季度经营分析与回款风险跟踪汇总报告(第三季度)"
-                meta="长标题截断,不撑破容器宽度"
+                meta="季度经营汇总 · 销售管理部"
                 trailing="¥ 1,286,000"
               />
             </List>
@@ -120,14 +124,14 @@ function FactList({ size, testId }: { size: ListSize; testId: string }) {
 /** 右侧放 xs 链接按钮的行与纯文字行等高(巡检 list-row-height),两列并排时分隔线对齐。 */
 function TrailingControlsDemo() {
   return (
-    <Demo title="右侧操作" description="右侧放 xs 按钮 / 链接不改变行高,并排的两列分隔线对齐。">
+    <Demo title="右侧操作" description="右侧放按钮或链接不改变行高，并排两列对齐。">
       <StateGrid columns={2}>
-        <Variant label="sm · 带操作">
+        <Variant label="小号 · 带操作">
           <Card flush>
             <FactList size="sm" testId="list-trailing-sm" />
           </Card>
         </Variant>
-        <Variant label="sm · 纯文字">
+        <Variant label="小号 · 纯文字">
           <Card flush>
             <List size="sm" divided>
               <ListRow title="合同编号" trailing="HT-2026-118" />
@@ -136,12 +140,12 @@ function TrailingControlsDemo() {
             </List>
           </Card>
         </Variant>
-        <Variant label="md">
+        <Variant label="中号">
           <Card flush>
             <FactList size="md" testId="list-trailing-md" />
           </Card>
         </Variant>
-        <Variant label="lg · 头像">
+        <Variant label="大号 · 头像">
           <Card flush>
             <List size="lg" leading="avatar" divided testId="list-trailing-lg">
               <ListRow leading={{ kind: "avatar", name: "王小明" }} title="王小明" trailing={<TrailingActions />} />
@@ -163,7 +167,7 @@ const BELOW_ROWS = [
 /** below 放整行按钮:按钮下缘与下一行分隔线的间距 = 行内上下间距(三个尺寸各一列)。 */
 function BelowButtonDemo() {
   return (
-    <Demo title="附加行按钮" description="below 放行内按钮;按钮与下一行分隔线保持行内边距。">
+    <Demo title="附加行按钮">
       <div className="flex flex-col gap-3">
         {(["sm", "md", "lg"] as const).map((size) => (
           <Card key={size} flush>
@@ -193,7 +197,7 @@ function ExitDemo() {
   const [exiting, setExiting] = useState<string | null>(null);
   const visible = TASKS.filter((task) => rows.includes(task.key));
   return (
-    <Demo title="附加行与退场" description="below 放行内操作;处理后行先退场再移除。">
+    <Demo title="附加行与退场" description="操作后列表行平滑收起退场，再从列表移除。">
       <div className="flex flex-col gap-3">
         <Card flush>
           <List divided>
@@ -243,21 +247,21 @@ const ROW_ACTIONS_MULTI: readonly ListRowAction[] = [
 function RowActionsDemo() {
   return (
     <Demo
-      title="行操作列(actions)"
-      description="操作位于行链接 / 按钮之外的最右列,左侧 1px 发丝线分隔;行动作一律 xs 文字链接(主动作排第一),在共享列宽里居中;最多露出 2 个,其余或窄宽收进「⋯」。"
+      title="行操作列"
+      description="操作位于最右独立列，超出两项或窄屏时收进更多。"
     >
       <Card flush>
         <List divided testId="list-row-actions-demo">
           <ListRow
             title="发货审批 · DN-2026-081"
-            meta="华东客户 · 整行可点,操作钮在链接之外"
+            meta="示例机电有限公司 · 待出库"
             trailing="18.5 吨"
             href="#/list"
             actions={[{ key: "confirm", label: "确认出库", onSelect: noop }]}
           />
           <ListRow
             title="红字出库 · RO-2026-014"
-            meta="两个按钮:长标签按 12em 省略不换行"
+            meta="示例化工集团 · 退货红冲"
             trailing="6.0 吨"
             href="#/list"
             actions={[
@@ -267,25 +271,25 @@ function RowActionsDemo() {
           />
           <ListRow
             title="待出库领用 · SM-2026-032"
-            meta="3 个以上操作:露出前 2 个,其余进「⋯」"
+            meta="研发中心 · 样品领用申请"
             trailing="2.4 吨"
             actions={ROW_ACTIONS_MULTI}
           />
           <ListRow
             title="今日待办 · 报销审批"
-            meta="短动作与长动作同在列中线上"
+            meta="王小明 · 差旅费报销单"
             trailing="1 张"
             actions={[{ key: "handle", label: "办理", onSelect: noop }]}
           />
           <ListRow
             title="已关联完成 · DN-2026-079"
-            meta="无操作行:保留等宽空操作格,trailing 数值对齐"
+            meta="示例贸易有限公司 · 已签收"
             trailing="10.0 吨"
             href="#/list"
           />
           <ListRow
             title="过磅审核 · WB-2026-009"
-            meta="带 below 附注:发丝分隔线只占行正文高,below 留在主栏下"
+            meta="华东一号库 · 待复核过磅单"
             trailing="25.0 吨"
             below={<p className="m-0 text-caption text-ink-soft">车牌 沪A·00001 · 毛重 41.2 吨 · 皮重 16.2 吨</p>}
             actions={[

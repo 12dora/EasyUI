@@ -121,7 +121,7 @@ function ColorSwatch({ token }: { token: ColorToken }) {
 
 function ColorSection() {
   return (
-    <Demo title="颜色" description="填充用基础色,承载文字时用对应的 -ink 色。">
+    <Demo title="颜色">
       <div className="flex flex-col gap-6">
         {COLOR_GROUPS.map((group) => (
           <div key={group.title} className="flex flex-col gap-3">
@@ -140,7 +140,7 @@ function ColorSection() {
 
 function TypeScaleSection() {
   return (
-    <Demo title="字号档" description="只用字号档类名,行高随档位固定。">
+    <Demo title="字号档">
       <Card flush>
         <CardBody flush>
           <div className="flex flex-col divide-y divide-hairline">
@@ -185,12 +185,12 @@ const DENSITY_ROWS = (Object.keys(DENSITY_CSS_VAR) as Array<keyof typeof DENSITY
 /** 「外观 → 行距」三档的取值(DENSITY_SCALE 与 theme.css 逐项相等);缺省紧凑档(4 / 4)。 */
 function DensitySection() {
   return (
-    <Demo title="行距档" description="缺省紧凑:标签→控件 4px、字段行距与列缝 4px、卡片内边距 8px;适中:4 / 8 / 12;宽松:8 / 16 / 16。用户在「外观」里切换,组件不传 prop。">
+    <Demo title="行距档">
       <Card flush>
         <CardBody flush>
           <dl className="grid grid-cols-[auto_auto_auto_auto_1fr] gap-x-6 gap-y-2 px-4 py-3 text-body">
             <dt className="text-caption text-ink-faint">令牌</dt>
-            <dd className="text-caption text-ink-faint">紧凑(缺省)</dd>
+            <dd className="text-caption text-ink-faint">紧凑(默认)</dd>
             <dd className="text-caption text-ink-faint">适中</dd>
             <dd className="text-caption text-ink-faint">宽松</dd>
             <dd className="text-caption text-ink-faint">用途</dd>
@@ -231,7 +231,7 @@ function SurfaceSection() {
 
 function SpacingSection() {
   return (
-    <Demo title="间距" description="4px 步进;页面只用这些档位。">
+    <Demo title="间距">
       <div className="flex flex-col gap-2">
         {SPACING.map((space) => (
           <div key={space.step} className="flex items-center gap-3">
@@ -248,7 +248,7 @@ function SpacingSection() {
 function MotionSection() {
   const durations = Object.entries(DURATION) as Array<[keyof typeof DURATION, number]>;
   return (
-    <Demo title="动效" description="时长取自 DURATION / --duration-*;系统开启减弱动效时一律跳过动画。">
+    <Demo title="动效" description="遵循系统减弱动效设置，开启时自动跳过动画。">
       <div className="grid grid-cols-1 gap-6 ws-lg:grid-cols-2">
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-body">
           {durations.map(([key, seconds]) => (

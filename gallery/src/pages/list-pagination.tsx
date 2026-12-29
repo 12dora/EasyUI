@@ -18,7 +18,7 @@ function Results({ page, pageSize }: { page: number; pageSize: number }) {
 function PagedDemo() {
   const [state, setState] = useState({ page: 1, pageSize: 20 });
   return (
-    <Demo title="受控分页" description="onChange(page, pageSize):翻页或改页容量(改页容量时页码由 antd 重算)。">
+    <Demo title="基础分页">
       <div className="flex flex-col gap-3">
         <Results page={state.page} pageSize={state.pageSize} />
         <ListPagination page={state.page} pageSize={state.pageSize} total={TOTAL} onChange={(page, pageSize) => setState({ page, pageSize })} testId="demo-list-pagination" />
@@ -29,18 +29,18 @@ function PagedDemo() {
 
 function VariantsDemo() {
   return (
-    <Demo title="尺寸与单页" description="缺省紧凑(同表格分页器);md 为常规高度;一页放得下默认不渲染,hideOnSinglePage={false} 保留。">
+    <Demo title="尺寸与单页">
       <StateGrid columns={2}>
-        <Variant label="md">
+        <Variant label="中号">
           <ListPagination page={2} pageSize={20} total={TOTAL} size="md" onChange={() => undefined} testId="demo-list-pagination-md" />
         </Variant>
-        <Variant label="en">
+        <Variant label="English">
           <ListPagination page={1} pageSize={50} total={TOTAL} locale="en" onChange={() => undefined} testId="demo-list-pagination-en" />
         </Variant>
-        <Variant label="单页(缺省隐藏)">
+        <Variant label="单页默认隐藏">
           <ListPagination page={1} pageSize={20} total={8} onChange={() => undefined} testId="demo-list-pagination-single" />
         </Variant>
-        <Variant label="单页(hideOnSinglePage=false)">
+        <Variant label="单页强制显示">
           <ListPagination page={1} pageSize={20} total={8} hideOnSinglePage={false} onChange={() => undefined} testId="demo-list-pagination-single-shown" />
         </Variant>
       </StateGrid>
@@ -50,21 +50,21 @@ function VariantsDemo() {
 
 function OptionsDemo() {
   return (
-    <Demo title="总数、跳页、简洁与禁用" description="showTotal 显示「共 N 条」或自定义;showQuickJumper 跳页;simple 简洁模式;disabled 用于重新加载期间(整体不可聚焦);2xs 只加 easy-size-2xs 根类,高度同 small。">
+    <Demo title="总数、跳页与禁用">
       <StateGrid columns={2}>
-        <Variant label="showTotal + showQuickJumper">
+        <Variant label="总数与跳页">
           <ListPagination page={3} pageSize={20} total={TOTAL} showTotal showQuickJumper onChange={() => undefined} testId="demo-list-pagination-total" />
         </Variant>
-        <Variant label="showTotal 自定义">
+        <Variant label="自定义总数">
           <ListPagination page={2} pageSize={20} total={TOTAL} showTotal={(count, range) => `${range[0]}–${range[1]} / ${count}`} showSizeChanger={false} onChange={() => undefined} testId="demo-list-pagination-total-fn" />
         </Variant>
-        <Variant label="simple">
+        <Variant label="简洁模式">
           <ListPagination page={2} pageSize={20} total={TOTAL} simple onChange={() => undefined} testId="demo-list-pagination-simple" />
         </Variant>
-        <Variant label="disabled">
+        <Variant label="禁用">
           <ListPagination page={2} pageSize={20} total={TOTAL} disabled onChange={() => undefined} testId="demo-list-pagination-disabled" />
         </Variant>
-        <Variant label="2xs">
+        <Variant label="超紧凑">
           <ListPagination page={2} pageSize={20} total={TOTAL} size="2xs" onChange={() => undefined} testId="demo-list-pagination-2xs" />
         </Variant>
       </StateGrid>

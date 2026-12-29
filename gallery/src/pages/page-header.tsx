@@ -55,16 +55,16 @@ function FullHeaderDemo() {
         <Variant label="仅标题">
           <PageHeader title="客户档案" />
         </Variant>
-        <Variant label="视图切换 + 操作(390 宽时各占一行)">
+        <Variant label="视图切换与操作">
           <ViewsHeader />
         </Variant>
-        <Variant label="详情页头 · 关键事实(facts)">
+        <Variant label="详情关键信息">
           <DetailFactsHeader />
         </Variant>
-        <Variant label="标题行标签(titleExtra)· 页签行">
+        <Variant label="标题标签与页签">
           <TitleExtraHeader />
         </Variant>
-        <Variant label="带返回 · 超长标题截断">
+        <Variant label="返回与长标题">
           <PageHeader
             back={BACK}
             title="HT-2026-118 华东精密制造年度框架采购合同及补充协议(第二版)"
@@ -139,7 +139,7 @@ function TitleExtraHeader() {
 /** 紧凑密度:手机外壳用,返回是标题之上的一行文字链,16px 标题,无底线。 */
 function CompactDemo() {
   return (
-    <Demo title="紧凑密度(density=compact)" description="紧凑手机外壳用:返回是标题之上可见的文字链,16px 标题、小号副标题,无底线、无下内边距。">
+    <Demo title="紧凑页头">
       <div className="easy-workspace max-w-[24rem]" data-test-id="gallery-page-header-compact-frame">
         <PageHeader
           density="compact"
@@ -161,7 +161,7 @@ function CompactDemo() {
 function LongDetailDemo() {
   const [scope, setScope] = useState<Scope>("mine");
   return (
-    <Demo title="长标题 + 多动作" description="工作区 ≥ 640px 才并排,动作列不超过一半、放不下在自己的列里折行;更窄时动作单独一行靠右。">
+    <Demo title="长标题多操作" description="窄屏自动折行，宽屏左右并排。">
       <div className="easy-workspace w-full max-w-[64rem]" data-test-id="gallery-page-header-long-frame">
         <PageHeader
           back={BACK}
@@ -208,7 +208,7 @@ const EXAM_TABS: readonly TabDefinition[] = [
 function StickyTabsDemo() {
   const [tab, setTab] = useState("questions");
   return (
-    <Demo title="吸顶 + 页签行(sticky · tabs)" description="长页面编辑用:滚动时标题、动作、页签一直可见;页签下划线与页头底线重合。">
+    <Demo title="吸顶与页签">
       {/* 模拟外壳 <main> 的滚动区只画一圈发丝线:里面的题目卡片是页面内容,不能再套在 Card 里(卡套卡)。 */}
       <div className="overflow-hidden rounded-md border border-hairline">
         <div className="h-80 overflow-y-auto px-4 pt-3 [--app-shell-main-pt:0.75rem]" data-test-id="gallery-page-header-sticky-scroller">
@@ -240,7 +240,7 @@ function StickyTabsDemo() {
 /** 窄工作区(< ws-md):标题、动作各占一行,动作靠右。 */
 function NarrowDemo() {
   return (
-    <Demo title="窄工作区" description="工作区窄于 640px 时竖排,动作行占满一行、按钮靠右。">
+    <Demo title="窄屏布局">
       <div className="easy-workspace max-w-[22rem]" data-test-id="gallery-page-header-narrow">
         <PageHeader
           title="合同审批"
@@ -259,10 +259,10 @@ function NarrowDemo() {
 
 function SpacedDemo() {
   return (
-    <Demo title="单独使用(spaced)" description="父级没有间距时传 spaced,页头自带 16px 下外边距;放进页面模板时不要传。">
+    <Demo title="带下边距">
       <div>
         <PageHeader title="通知设置" spaced testId="gallery-page-header-spaced" />
-        <Card>正文第一张卡片,与页头相距 16px。</Card>
+        <Card>审批提醒与站内通知偏好设置。</Card>
       </div>
     </Demo>
   );
@@ -270,12 +270,12 @@ function SpacedDemo() {
 
 function BackLinkDemo() {
   return (
-    <Demo title="返回控件(PageBackLink)" description="也可单独用于详情卡片;renderLink 接宿主路由器的链接。">
+    <Demo title="返回控件">
       <StateGrid columns={2}>
-        <Variant label="默认 <a>">
+        <Variant label="默认链接">
           <PageBackLink back={BACK} />
         </Variant>
-        <Variant label="自定义 renderLink">
+        <Variant label="自定义路由链接">
           <Card>
             <div className="flex items-center gap-2">
               <PageBackLink
@@ -299,10 +299,10 @@ function BackLinkDemo() {
 /** 反例:栈已经给了 16px 的 gap,页头又自带 16px 下外边距(spaced),叠成 32px。 */
 function DoubleGapDemo() {
   return (
-    <Demo title="反例:栈 gap + 页头外边距" description="页头在 gap-4 的栈里又传了 spaced,与下方内容相距 32px。" testId="page-header-double-gap">
+    <Demo title="双倍间距反例" testId="page-header-double-gap">
       <div className="flex flex-col gap-4">
         <PageHeader title="通知设置" spaced testId="gallery-page-header-double-gap" />
-        <Card>正文第一张卡片,与页头相距应为 16px。</Card>
+        <Card>审批提醒与站内通知偏好设置。</Card>
       </div>
     </Demo>
   );

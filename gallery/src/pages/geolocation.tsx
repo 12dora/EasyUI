@@ -21,7 +21,7 @@ export default function GeolocationPage() {
     <div data-gallery-page="geolocation" className="flex flex-col gap-8">
       <Demo
         title="定位"
-        description="先用缓存 / 网络定位(5 秒)快速出结果,再用 GPS(10 秒)精定位,只有更准才替换。粗定位超时(室内、钉钉 WebView 常见)时直接改试精定位;拒绝授权或位置不可得不再重试。使用浏览器定位,不依赖地图 SDK。"
+        description="先快速粗定位，再用高精度定位结果自动优化。"
       >
         <div className="flex flex-col gap-3 text-body" data-test-id="geolocation-demo">
           <div className="flex items-center gap-2">

@@ -35,7 +35,7 @@ export function ReportLog({ reports }: { reports: readonly ErrorReport[] }) {
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-caption text-ink-faint tabular-nums">
             <span>{report.page}</span>
-            <span>webView: {report.webView}</span>
+            <span>运行环境：{report.webView}</span>
             <span title={report.occurredAt}>{timeOf(report.occurredAt)} UTC</span>
           </div>
         </li>
@@ -47,7 +47,7 @@ export function ReportLog({ reports }: { reports: readonly ErrorReport[] }) {
 /** 点击后在渲染期抛错,交给外层 ErrorBoundary。 */
 function CrashingPanel() {
   const [crashed, setCrashed] = useState(false);
-  if (crashed) throw new Error("合同明细渲染失败:lines 为空");
+  if (crashed) throw new Error("合同明细渲染失败：明细数据为空");
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-surface,0.5rem)] border border-hairline px-3 py-3">
       <span className="text-body text-ink-soft">合同明细 · 共 12 行</span>

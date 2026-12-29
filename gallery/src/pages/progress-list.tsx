@@ -80,7 +80,7 @@ function TransferList() {
     <div className="flex flex-col gap-4">
       <div>
         <Button size="sm" variant="outline" onClick={() => setRunning((on) => !on)} testId="progress-list-transfer-toggle">
-          {running ? "停止模拟" : "开始模拟轮询"}
+          {running ? "暂停更新" : "开始更新"}
         </Button>
       </div>
       <ProgressList items={items} valueDisplay="percent" tween="stream" size="md" aria-label="文件传输" testId="progress-list-transfer" />
@@ -91,26 +91,20 @@ function TransferList() {
 export default function ProgressListPage() {
   return (
     <div data-gallery-page="progress-list" className="flex flex-col gap-8">
-      <Demo
-        title="专利采集流水线"
-        description="总体行在前;轨道 6px、最宽 24rem(宽页不拉成发丝)。一行一个阶段:行名 · 分段轨道 · 计数 · 速率 · 剩余时间 · 状态 · 操作;容器窄于 42rem 时每行堆叠。翻译行的开关在进度条语义之外。"
-      >
+      <Demo title="多阶段流水线" description="展示总体与分阶段进度、速率及剩余时间。">
         <PatentPipeline />
       </Demo>
-      <Demo title="通用:数据导入与考试完成率" description="没有用到的列(速率、状态、操作)不占位;总数未知时显示已处理数、不估剩余时间。size=sm 用于侧栏 / 表格展开行。">
+      <Demo title="导入与完成率">
         <StateGrid columns={2}>
-          <Variant label="md · 数据导入">
+          <Variant label="常规 · 导入">
             <ProgressList items={IMPORTS} aria-label="数据导入进度" testId="progress-list-import" />
           </Variant>
-          <Variant label="sm · 考试完成率">
+          <Variant label="紧凑 · 考试">
             <ProgressList size="sm" items={EXAMS} aria-label="考试完成率" testId="progress-list-exam" />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo
-        title="传输清单:百分比 + 不确定态 + 流式补间"
-        description='valueDisplay="percent" 让数值槽直接显示百分比(不必改写 labels.counts);排队 / 扫描用 indeterminate(总数未知且运行中会自动不确定);tween="stream" 让 1 s 轮询的数据连续前进;运行中且进度已知的行自带柔光(animateRunning={false} 关闭)。'
-      >
+      <Demo title="文件传输清单" description="支持百分比、不确定态与平滑流式更新。">
         <TransferList />
       </Demo>
     </div>

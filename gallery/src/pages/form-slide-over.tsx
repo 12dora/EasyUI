@@ -73,7 +73,7 @@ function DunningDemo() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Demo title="动作对话框" description="≤ 3 个短字段的动作用 FormDialog(mode=&quot;action&quot;):标题与主按钮都是「生成催款函」,不开整高侧滑窗。">
+      <Demo title="动作对话框" description="适合字段较少的操作。">
         <Button onClick={() => setOpen(true)} testId="gallery-fd-open">
           生成催款函
         </Button>
@@ -107,7 +107,7 @@ export default function FormSlideOverPage() {
   const [keepOpen, setKeepOpen] = useState(false);
   return (
     <div data-gallery-page="form-slide-over" className="flex flex-col gap-8">
-      <Demo title="新建术语" description="mode=&quot;create&quot; 标题推导为「新建术语」、主按钮「保存」;编码填 TERM-001 看字段报错,名称含「失败」看顶部报错;改动后取消会先确认。">
+      <Demo title="新建术语" description="支持字段报错、顶部报错及修改后关闭确认。">
         <Button variant="primary" onClick={() => setOpen(true)} testId="gallery-fso-open">
           新建术语
         </Button>

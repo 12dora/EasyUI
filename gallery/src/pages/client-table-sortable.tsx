@@ -124,16 +124,16 @@ export function SortableDemo() {
   return (
     <Demo
       title="拖拽排序"
-      description="sortable：拖动行首拖柄，或聚焦拖柄后空格拿起、↑↓ 移动、空格放下、Esc 取消；紧凑版式换成上移 / 下移。树形表用 constrain 限定在同级之间。"
+      description="拖动行首拖柄或键盘空格与方向键调整顺序。"
     >
       <StateGrid columns={3}>
-        <Variant label="平铺（可停用）">
+        <Variant label="平铺列表">
           <FlatDemo compact={false} />
         </Variant>
-        <Variant label="树形 + constrain（同级排序）">
+        <Variant label="树形同级排序">
           <TreeDemo />
         </Variant>
-        <Variant label="卡片（紧凑版式）">
+        <Variant label="紧凑卡片">
           <FlatDemo compact />
         </Variant>
       </StateGrid>

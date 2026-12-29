@@ -27,7 +27,7 @@ const LONG: TimelineItem[] = [
     key: "l1",
     at: "2026-10-17T10:00:00+08:00",
     title: "华东区域重点客户季度经营分析与回款风险跟踪汇总报告已更新",
-    description: "长标题与说明自然换行,不撑破容器宽度。",
+    description: "已同步华东区重点客户回款进度与风险评估。",
     actor: "王小明",
     tone: "warning",
   },
@@ -36,15 +36,15 @@ const LONG: TimelineItem[] = [
 export default function TimelinePage() {
   return (
     <div data-gallery-page="timeline" className="flex flex-col gap-8">
-      <Demo title="动态流" description="按天分组;今天 / 昨天由 labels 提供。">
+      <Demo title="动态流" description="按日期分组展示动态记录。">
         <Timeline items={ACTIVITY} groupByDay labels={LABELS} now={NOW} timeZone="Asia/Shanghai" testId="timeline-activity" />
       </Demo>
-      <Demo title="审批链" description="已完成为中性标记;只有当前步用强调色,外沿一圈柔和光晕(缓慢呼吸,减少动态时静止)。">
+      <Demo title="审批链">
         <Timeline items={STEPS} variant="steps" labels={LABELS} now={NOW} timeZone="Asia/Shanghai" testId="timeline-steps" />
       </Demo>
       <Demo title="状态">
         <StateGrid columns={2}>
-          <Variant label="空">
+          <Variant label="暂无数据">
             <Timeline items={[]} emptyText="暂无动态" />
           </Variant>
           <Variant label="超长文字">

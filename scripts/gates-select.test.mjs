@@ -267,8 +267,8 @@ describe("selectGates tree scanners", () => {
     expect(names(scannerTests(select(["src/testing-playwright/audits-page.mjs"])))).toEqual(["api-surface.test.mjs", "breakpoints.test.ts", "tailwind-source.test.ts"].sort());
   });
 
-  it("a gallery page tsx runs the class registry and the data-part scanners only", () => {
-    expect(names(scannerTests(select(["gallery/src/pages/card.tsx"])))).toEqual(["api-surface.test.mjs", "unknown-class-rules.test.mjs"]);
+  it("a gallery page tsx runs the class registry, data-part and copy scanners only", () => {
+    expect(names(scannerTests(select(["gallery/src/pages/card.tsx"])))).toEqual(["api-surface.test.mjs", "demo-copy.test.ts", "unknown-class-rules.test.mjs"]);
   });
 
   it("a deleted test file and unrelated files pull nothing", () => {

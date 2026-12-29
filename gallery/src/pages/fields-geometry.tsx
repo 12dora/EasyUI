@@ -43,8 +43,7 @@ const CHANNELS = [
 export function FieldGeometryDemo() {
   return (
     <Demo
-      title="保存型开关 · 单位后缀 · 必填星号"
-      description="「仅工作日」是需要保存的是/否项:FormField 写标签,FieldSwitch 不带文字;开关在 32px 控件槽里垂直居中、右侧跟状态文字,和时间框同一条中线。数字的单位用 unit 放进后缀,不写进标签。"
+      title="开关、单位与必填"
       testId="field-geometry-demo"
     >
       <Form name="field-geometry" initialValues={{ start: "08:00", end: "16:30", weekday: true, gap: 600, jitter: 50, daily: 2000 }}>
@@ -76,8 +75,8 @@ export function FieldGeometryDemo() {
 export function FieldSpanTiersDemo() {
   return (
     <Demo
-      title="缺省跨度 · 错误不撑破整行"
-      description="1 列:时间 / 数字 / 开关 / 日期 / 选择 / 文本(带不带单位一样);2 列:日期区间(长名称由宿主写 span={2});整行:多行文本 / 勾选组。所有字段落在同一套等宽列上,行尾放不下的换行、剩下的列留空。第二行中间的字段出错,同行其他字段与下一行都不动。"
+      title="列宽与错误提示"
+      description="出现错误提示时，同行布局不变。"
       testId="field-span-tiers-demo"
     >
       <div className="flex flex-col gap-6">
@@ -131,8 +130,8 @@ export function FieldSpanTiersDemo() {
 export function FieldFlexSpanDemo() {
   return (
     <Demo
-      title="弹性跨度 · 长名称字段只在能省一行时收窄"
-      description="客户写 span={2} minSpan={1}(宿主包装件用 withFormFieldDefaultSpan(CustomerPicker, 2, { minSpan: 1 }))。下一行只剩一个字段时客户收成 1 列、把它提上来(收窄后悬停看全文);下一行有两个及以上字段、整行项或没有下一行都不动,也从不拉长别的字段。"
+      title="弹性列宽"
+      description="自动避免末尾字段单独成行。"
       testId="field-flex-span-demo"
     >
       <div className="flex flex-col gap-6">

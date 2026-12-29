@@ -27,9 +27,9 @@ export function HeaderDemo() {
   const [phase, setPhase] = useState<string | null>("unbilled");
   const togglePhase = (next: string) => setPhase(phase === next ? null : next);
   return (
-    <Demo title="标题带(统一规格)" description="Card 标题带 = Section 标题带 = FormSection 标题带:标题 16px semibold,说明在线上方,filters 放左侧(紧跟标题 / 计数之后),toolbar / actions 放右侧(搜索、切换、动作);发丝线按 blockHeaderHasDivider 唯一规则判定。" testId="card-header-spec">
+    <Demo title="统一标题带" testId="card-header-spec">
       <StateGrid columns={2}>
-        <Variant label="Card:filters 在左(筛选芯片)+ toolbar / actions 在右">
+        <Variant label="筛选芯片与工具栏">
           <div data-test-id="card-header-filters-frame" className="min-w-0">
             <Card testId="card-header-filters">
               <CardHeader
@@ -46,12 +46,12 @@ export function HeaderDemo() {
                 actions={[{ key: "check", label: "核对", variant: "outline" }]}
               />
               <CardBody>
-                <p className="text-body text-ink-soft">筛选芯片紧跟标题在左侧,搜索与动作留在右侧,窄宽时筛选与工具各自换行。</p>
+                <p className="text-body text-ink-soft">共 21 笔开票单，其中 15 笔待提交开票申请。</p>
               </CardBody>
             </Card>
           </div>
         </Variant>
-        <Variant label="Card:长标题 + filters + actions(16rem 上限省略)">
+        <Variant label="长标题带筛选">
           <div data-test-id="card-header-long-filters-frame" className="min-w-0">
             <Card testId="card-header-long-filters">
               <CardHeader
@@ -60,22 +60,22 @@ export function HeaderDemo() {
                 actions={LONG_ACTIONS}
               />
               <CardBody>
-                <p className="text-body text-ink-soft">长标题按 16rem 上限省略,筛选与动作留在同行。</p>
+                <p className="text-body text-ink-soft">包含华东区 18 家重点客户的季度回款与账期风险明细。</p>
               </CardBody>
             </Card>
           </div>
         </Variant>
-        <Variant label="Card:长标题无 filters + actions">
+        <Variant label="长标题无筛选">
           <div data-test-id="card-header-long-plain-frame" className="min-w-0">
             <Card testId="card-header-long-plain">
               <CardHeader title={LONG_TITLE} actions={LONG_ACTIONS} />
               <CardBody>
-                <p className="text-body text-ink-soft">无筛选槽时标题占满剩余宽度并单行省略。</p>
+                <p className="text-body text-ink-soft">数据截至 2026-10-17 10:30，支持按客户导出明细。</p>
               </CardBody>
             </Card>
           </div>
         </Variant>
-        <Variant label="Card:CardHeader + toolbar + actions">
+        <Variant label="标题与分段切换">
           <Card testId="card-header-full">
             <CardHeader
               title="结算规则"
@@ -88,7 +88,7 @@ export function HeaderDemo() {
             </CardBody>
           </Card>
         </Variant>
-        <Variant label="Card:带说明 + 常规图标操作(标题自然高,图标居中)">
+        <Variant label="带说明与图标按钮">
           <div data-test-id="card-header-desc-icon-frame" className="min-w-0">
             <Card testId="card-header-desc-icon">
               <CardHeader
@@ -106,23 +106,23 @@ export function HeaderDemo() {
             </Card>
           </div>
         </Variant>
-        <Variant label="actions:variant=outline(白底描边,与链接同高)">
+        <Variant label="线框操作按钮">
           <Card testId="card-header-outline-action">
             <CardHeader title="合同" count={3} actions={[{ key: "new", label: "新建", variant: "outline" }, { key: "all", label: "全部" }]} />
             <CardBody>
-              <p className="text-body text-ink-soft">「新建」这类主入口用 outline;其余仍是文字链接。</p>
+              <p className="text-body text-ink-soft">当前有 3 份生效合同，最近一份更新于昨日。</p>
             </CardBody>
           </Card>
         </Variant>
-        <Variant label="Section:同一规格,不在卡里">
+        <Variant label="分区标题带">
           <Section title="结算规则" description="按客户分组设置账期与对账日,保存后下个周期生效。" actions={[{ key: "edit", label: "编辑" }]} flush testId="section-header-desc">
             <p className="text-body text-ink-soft">账期 30 天,每月 25 日对账。</p>
           </Section>
         </Variant>
-        <Variant label="BlockHeader size=sm(无线)">
+        <Variant label="小号无分隔线">
           <BlockHeader title="近期动态" size="sm" count={6} />
         </Variant>
-        <Variant label="BlockHeader 徽标 + 序号">
+        <Variant label="带序号与状态">
           <BlockHeader title="资质审核" index="02" badge={<span className="text-caption text-ink-faint">进行中</span>} description="材料齐全后进入复核。" />
         </Variant>
       </StateGrid>

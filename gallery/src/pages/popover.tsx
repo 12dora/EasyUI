@@ -36,12 +36,12 @@ function PopoverToggle() {
 export default function PopoverPage() {
   return (
     <div data-gallery-page="popover" className="flex flex-col gap-8">
-      <Demo title="PopoverSurface" description="调用方负责开合与定位;组件提供进出场动效与默认阴影。自绘浮层用 useEscapeCapture 接 Esc。">
+      <Demo title="浮层面板" description="点击按钮打开浮层。">
         <div className="min-h-40">
           <PopoverToggle />
         </div>
       </Demo>
-      <Demo title="TruncatedText" description="只有真被截断时才可聚焦,悬停或键盘聚焦显示全文;未截断时就是普通文本。">
+      <Demo title="截断提示" description="仅在文本实际溢出时悬停显示全文。">
         <StateGrid columns={3}>
           <Variant label="未截断">
             <div className="w-48 text-body text-ink">
@@ -53,21 +53,21 @@ export default function PopoverPage() {
               <TruncatedText>华东区重点客户与渠道运营部(上海、杭州、南京)</TruncatedText>
             </div>
           </Variant>
-          <Variant label="两行截断(lines=2)">
+          <Variant label="两行截断">
             <div className="w-48 text-body text-ink">
               <TruncatedText lines={2}>额度按近 12 个月回款记录每月重算,超出额度的订单需经审批后方可发货。</TruncatedText>
             </div>
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="InfoTooltip" description="悬停、键盘聚焦或点按显示,Esc 关闭。">
+      <Demo title="说明气泡">
         <StateGrid columns={3}>
-          <Variant label="居中(默认)">
+          <Variant label="默认居中">
             <span className="text-body text-ink">
               回款率 <InfoTooltip label="回款率">已回款金额 ÷ 应收金额。</InfoTooltip>
             </span>
           </Variant>
-          <Variant label="左对齐(align=start)">
+          <Variant label="左对齐">
             <span className="text-body text-ink">
               <InfoTooltip label="账期" align="start">
                 自开票日起计算。

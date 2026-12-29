@@ -22,7 +22,7 @@ const ROW_ITEMS: ActionMenuItem[] = [
   { key: "copy", label: "复制链接", icon: <Icon glyph="copy" size={14} />, onSelect: () => toast.success("已复制") },
   { key: "open", label: "新窗口查看", icon: <Icon glyph="externalLink" size={14} />, href: "#/action-menu" },
   { key: "archive", label: "归档", action: { allowed: false, reason: "已结案的客户不能归档" } },
-  { key: "export", label: "导出(无此动作,隐藏)", action: null },
+  { key: "export", label: "导出", action: null },
   { key: "delete", label: "删除", danger: true, onSelect: () => toast.warning("已删除 1 条记录") },
 ];
 
@@ -59,7 +59,7 @@ function AnchoredDemo() {
         className="w-56"
       >
         <Card size="sm">
-          <p className="text-body text-ink">锚定浮层:翻转、夹边、跟随滚动;点外面或 Esc 关闭,焦点回到触发器。</p>
+          <p className="text-body text-ink">按地区与状态筛选客户，点击外部关闭。</p>
         </Card>
       </AnchoredPopover>
     </>
@@ -75,7 +75,7 @@ function PortalTargetDemo() {
       </div>
       <PortalContainerProvider container={target}>
         <Portal>
-          <span className="text-caption text-ink-soft">由 Portal 渲染到上面的容器</span>
+          <span className="text-caption text-ink-soft">已挂载到上方容器</span>
         </Portal>
       </PortalContainerProvider>
     </div>
@@ -86,17 +86,17 @@ export default function ActionMenuPage() {
   return (
     <div data-gallery-page="action-menu" className="flex flex-col gap-8">
       <Demo
-        title="ActionMenu"
-        description="行尾「更多」:portal 到 body,不被卡片 / 表格 / 工作区裁剪。↑↓ / Home / End / 首字母跳转,Esc 与点外面关闭。服务端拒绝 → 置灰并说明原因;缺 key → 隐藏。"
+        title="行尾菜单"
+        description="支持键盘操作，无权限的项目自动禁用。"
       >
         <ClippedRow />
       </Demo>
-      <Demo title="MenuButton" description="文字按钮 + 下拉箭头。默认 outline / md,菜单左对齐。">
+      <Demo title="下拉菜单按钮">
         <StateGrid columns={3}>
           <Variant label="默认">
             <MenuButton items={BULK_ITEMS}>批量操作</MenuButton>
           </Variant>
-          <Variant label="sm">
+          <Variant label="小号">
             <MenuButton items={BULK_ITEMS} size="sm">
               批量操作
             </MenuButton>
@@ -106,43 +106,43 @@ export default function ActionMenuPage() {
               批量操作
             </MenuButton>
           </Variant>
-          <Variant label="进行中 busy">
+          <Variant label="加载中">
             <MenuButton items={BULK_ITEMS} busy>
               正在处理
             </MenuButton>
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="SplitButton" description="主动作 + 贴合的下拉半边;两半同一尺寸。主动作无权限时只剩下拉半边;给 href 时主动作是链接(可新标签页打开)。">
+      <Demo title="拆分按钮">
         <StateGrid columns={3}>
-          <Variant label="primary / md">
+          <Variant label="主要按钮">
             <SplitButton items={BULK_ITEMS} onClick={() => toast.success("已新建")} menuLabel="批量操作">
               新建考试
             </SplitButton>
           </Variant>
-          <Variant label="outline / sm">
+          <Variant label="线框小号">
             <SplitButton items={BULK_ITEMS} variant="outline" size="sm" onClick={() => toast.success("已保存")}>
               保存
             </SplitButton>
           </Variant>
-          <Variant label="主动作被拒(有原因)">
+          <Variant label="主动作受限">
             <SplitButton items={BULK_ITEMS} action={{ allowed: false, reason: "本期已锁账" }}>
               新建凭证
             </SplitButton>
           </Variant>
-          <Variant label="主动作为链接(href)">
+          <Variant label="主动作链接">
             <SplitButton items={BULK_ITEMS} href="#action-menu" prefetch={false} testId="gallery-split-link">
               新建考试
             </SplitButton>
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="AnchoredPopover 与 Portal" description="自定义浮层的底座;宿主可用 PortalContainerProvider 统一指定挂载容器。">
+      <Demo title="跟随浮层">
         <StateGrid columns={2}>
-          <Variant label="AnchoredPopover">
+          <Variant label="跟随按钮">
             <AnchoredDemo />
           </Variant>
-          <Variant label="PortalContainerProvider">
+          <Variant label="自定义挂载容器">
             <PortalTargetDemo />
           </Variant>
         </StateGrid>

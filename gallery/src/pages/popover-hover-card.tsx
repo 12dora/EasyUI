@@ -34,9 +34,9 @@ function ApproverCell() {
 
 export function HoverCardDemo() {
   return (
-    <Demo title="HoverCard" description="挂在任意触发元素上:悬停、键盘聚焦或触屏点按显示,移进浮层不关,Esc 关闭。可交互浮层按 ↓ 进入,Tab 照常去下一个元素。">
+    <Demo title="悬停卡片" description="悬停、聚焦或点按展开，移入卡片不关闭。">
       <StateGrid columns={2}>
-        <Variant label="表格单元格富列表(interactive)">
+        <Variant label="可交互列表">
           <table className="w-full text-left text-body text-ink">
             <thead className="text-caption text-ink-faint">
               <tr>
@@ -54,13 +54,13 @@ export function HoverCardDemo() {
             </tbody>
           </table>
         </Variant>
-        <Variant label="禁用按钮的原因(blockedReason)">
+        <Variant label="禁用原因提示">
           {/* 库的 Button 用 blockedReason(仍可聚焦、点按出原因);antd / 原生禁用按钮才用 disabledReason 包一层。 */}
           <HoverCard content="没有导出权限,请联系管理员" testId="gallery-hover-card-disabled">
             <Button blockedReason="没有导出权限,请联系管理员">导出</Button>
           </HoverCard>
         </Variant>
-        <Variant label="antd 禁用按钮的原因(disabledReason)">
+        <Variant label="原生禁用提示">
           <HoverCard content="导出" disabledReason="没有导出权限,请联系管理员" testId="gallery-hover-card-antd-disabled">
             <AntButton disabled>导出</AntButton>
           </HoverCard>

@@ -38,6 +38,8 @@ const SRC_CODE = /^src\/(?!.*\.test\.).+\.(ts|tsx)$/;
 export const TREE_SCANNERS = [
   { test: "scripts/eslint-plugin-easy-ui/unknown-class-rules.test.mjs", scans: /^(src|gallery\/src)\/.+\.(tsx|css)$/ },
   { test: "gallery/src/coverage.test.ts", scans: /^api-surface\.json$|^src\/(?!.*\.test\.).+\.(ts|tsx)$/ },
+  // 说明文字的长度与用词:读全部陈列页源码与注册表。
+  { test: "gallery/src/demo-copy.test.ts", scans: /^gallery\/src\/(?:registry\.ts|pages\/.+\.tsx?)$/ },
   // Oxide 扫 src 下的全部文件(含测试),测试里的字符串 / 注释一样能生成非法 CSS。
   { test: "gallery/src/tailwind-source.test.ts", scans: /^src\// },
   { test: "scripts/api-surface.test.mjs", scans: /^src\/testing-playwright\/.+\.mjs$|^(src|gallery\/src)\/(?!.*\.test\.).+\.(ts|tsx)$/ },

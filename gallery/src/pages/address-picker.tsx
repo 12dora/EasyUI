@@ -22,22 +22,17 @@ const search = fakeSearch();
 const unconfigured = fakeSearch({ configured: false });
 const EMPTY_PLACE: PlaceValue | null = null;
 
-function valueText(value: PlaceValue | null): string {
-  return value ? JSON.stringify(value) : "未填写";
-}
-
 function PlaceDemo() {
   const [projection, setProjection] = useState<MapProjection>("equirectangular");
   const [value, setValue] = useState<PlaceValue | null>(EMPTY_PLACE);
   const staticMap = useMemo(() => fakeStaticMap({ projection, attribution: projection === "web_mercator" ? "© OpenStreetMap" : undefined }), [projection]);
   return (
-    <Demo title="地点(place)" description="搜「文三路」「示例」选一条定位;点地图任意处微调(按地图服务返回的投影换算,左下角写着当前投影),地址文字随点选刷新;「使用当前位置」走浏览器定位。">
+    <Demo title="地点选择" description="搜「文三路」或点地图微调，可获取当前位置。">
       <div className="ui-stack max-w-md">
         <SegmentedToggle value={projection} options={PROJECTIONS} onChange={setProjection} aria-label="地图服务投影" testId="address-picker-projection" />
         <Field label="办公地点">
           <AddressPicker mode="place" value={value} onChange={setValue} search={search} reverse={fakeReverse} staticMap={staticMap} toWgs84={fakeToWgs84} testId="address-picker-place" />
         </Field>
-        <span className="text-caption text-ink-faint" data-test-id="address-picker-place-value">{valueText(value)}</span>
       </div>
     </Demo>
   );
@@ -47,14 +42,16 @@ function AddressDemo() {
   const [value, setValue] = useState("");
   const [picked, setPicked] = useState<GeoPlace | null>(null);
   return (
-    <Demo title="门牌地址(address)" description="选中建议后地址文字填入输入框,省 / 市 / 区县交给 onPick;没有匹配时手填的文字照样保留。">
+    <Demo title="门牌地址" description="选建议填入地址并回传省市区，支持手填。">
       <div className="ui-stack max-w-md">
         <Field label="客户地址">
           <AddressPicker mode="address" value={value} onChange={setValue} onPick={setPicked} search={search} reverse={fakeReverse} testId="address-picker-address" />
         </Field>
-        <span className="text-caption text-ink-faint" data-test-id="address-picker-address-region">
-          {picked ? `${picked.province ?? "—"} / ${picked.city ?? "—"} / ${picked.county ?? "—"}` : "未选建议"}
-        </span>
+        {picked ? (
+          <span className="text-caption text-ink-faint" data-test-id="address-picker-address-region">
+            {`${picked.province ?? "—"} / ${picked.city ?? "—"} / ${picked.county ?? "—"}`}
+          </span>
+        ) : null}
       </div>
     </Demo>
   );
@@ -63,7 +60,7 @@ function AddressDemo() {
 function CityDemo() {
   const [value, setValue] = useState("");
   return (
-    <Demo title="城市(city)" description="只建议城市 / 区县;宿主可用 cityTexts 换成自己的口径(下例去掉末尾「市」)。">
+    <Demo title="城市选择">
       <div className="ui-stack max-w-md">
         <Field label="目的城市">
           <AddressPicker mode="city" value={value} onChange={setValue} search={search} cityTexts={(place) => [(place.city ?? place.province ?? "").replace(/市$/, "")]} testId="address-picker-city" />
@@ -83,16 +80,16 @@ function StatesDemo() {
   return (
     <Demo title="状态">
       <StateGrid columns={2}>
-        <Variant label="服务没配置(退回普通输入框)">
+        <Variant label="未配置服务">
           <AddressPicker mode="address" search={unconfigured} testId="address-picker-unconfigured" />
         </Variant>
-        <Variant label="地图加载慢(占位不塌)">
+        <Variant label="地图加载中">
           <AddressPicker mode="place" value={slow} onChange={setSlow} search={search} staticMap={slowMap} testId="address-picker-slow" />
         </Variant>
-        <Variant label="服务没有图(只显示坐标)">
+        <Variant label="无地图图片">
           <AddressPicker mode="place" value={slow} onChange={setSlow} search={search} staticMap={noImage} testId="address-picker-no-image" />
         </Variant>
-        <Variant label="已存 GCJ-02 定位(宿主给坐标系换算)">
+        <Variant label="坐标转换">
           <AddressPicker mode="place" value={STORED_GCJ} onChange={() => undefined} search={search} staticMap={normal} toWgs84={fakeToWgs84} testId="address-picker-gcj" />
         </Variant>
         <Variant label="校验错误">

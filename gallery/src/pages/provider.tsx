@@ -61,7 +61,7 @@ function NavigateButton() {
   const { navigate } = useEasyRouter();
   return (
     <button type="button" className="text-body text-ink underline" onClick={() => navigate("/app/orders", { replace: true })}>
-      navigate("/app/orders")
+      跳转至订单页
     </button>
   );
 }
@@ -74,20 +74,20 @@ function SizeReadout({ size }: { size?: ControlSize }) {
 function RouterDemo() {
   const { router, log } = useRecordingRouter();
   return (
-    <Demo title="路由注入" description="EasyRouterProvider 注入宿主的 Link 与 navigate;库内链接、地址栏状态、演示身份切换都走它。组件的 renderLink 仍优先。">
+    <Demo title="路由注入" description="统一接管组件内链接与编程式跳转。">
       <EasyRouterProvider router={router}>
         <StateGrid columns={3}>
-          <Variant label="RouterLink">
+          <Variant label="路由链接">
             <RouterLink href="/app/customers/1" className="text-body text-ink">
               客户详情
             </RouterLink>
           </Variant>
-          <Variant label="GuardedLink(无 renderLink)">
+          <Variant label="权限链接">
             <GuardedLink href="/app/contracts" className="text-body text-ink">
               合同列表
             </GuardedLink>
           </Variant>
-          <Variant label="useEasyRouter().navigate">
+          <Variant label="编程跳转">
             <NavigateButton />
           </Variant>
         </StateGrid>
@@ -101,7 +101,7 @@ function RouterDemo() {
 
 function NativeDemo() {
   return (
-    <Demo title="未注入路由" description="不挂 Provider 时 RouterLink 是原生 <a>;navigate 用 window.location。">
+    <Demo title="未注入路由">
       <RouterLink href="#/provider" className="text-body text-ink underline">
         原生链接(回到本页)
       </RouterLink>
@@ -112,7 +112,7 @@ function NativeDemo() {
 function SizeDemo() {
   const [size, setSize] = useState<ControlSize>("sm");
   return (
-    <Demo title="控件尺寸" description="解析顺序:组件 size → 最近的 ControlSizeProvider → md。sm / md / lg = 24 / 32 / 40 px。">
+    <Demo title="控件尺寸" description="统一下发控件尺寸，局部属性可覆盖。">
       <div className="mb-3 flex gap-2" role="radiogroup" aria-label="Provider 尺寸">
         {SIZES.map((item) => (
           <button
@@ -129,13 +129,13 @@ function SizeDemo() {
       </div>
       <ControlSizeProvider size={size}>
         <StateGrid columns={3}>
-          <Variant label="无 Provider 时">
+          <Variant label="默认尺寸">
             <span className="text-body text-ink">md</span>
           </Variant>
-          <Variant label="跟随 Provider">
+          <Variant label="跟随上下文">
             <SizeReadout />
           </Variant>
-          <Variant label='size="lg" 属性优先'>
+          <Variant label="局部覆盖大号">
             <SizeReadout size="lg" />
           </Variant>
         </StateGrid>
@@ -146,13 +146,13 @@ function SizeDemo() {
 
 function ComposedDemo() {
   return (
-    <Demo title="EasyUIProvider" description="根部挂一次:locale / router / clock / motionLevel / size 各喂对应的 Provider,不给的那一层不挂。">
+    <Demo title="应用级配置" description="统一配置语言、动效档位与默认尺寸。">
       <EasyUIProvider locale="zh-CN" motionLevel="subtle" size="sm">
         <StateGrid columns={2}>
-          <Variant label="size(来自 EasyUIProvider)">
+          <Variant label="继承尺寸">
             <SizeReadout />
           </Variant>
-          <Variant label="RouterLink(未给 router)">
+          <Variant label="默认链接">
             <RouterLink href="#/provider" className="text-body text-ink underline">
               原生链接
             </RouterLink>

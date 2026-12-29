@@ -54,34 +54,26 @@ const BROKEN = "AN:示例科技有限公司 AND (IPC:F28D";
 function WorkbenchDemo() {
   const [value, setValue] = useState('TAC:"热管散热器" AND (均热板 OR 散热片) NOT 风冷');
   const [error, setError] = useState<QueryError | null>(null);
-  const [submitted, setSubmitted] = useState<string | null>(null);
   const submit = (text: string) => {
-    const problem = checkQuery(text);
-    setError(problem);
-    if (!problem) setSubmitted(text.trim() || "（空）");
+    setError(checkQuery(text));
   };
   return (
-    <Demo title="检索栏" description="提交时校验括号与引号;出错时框下给出原因与改法,框内标出位置。" testId="query-input-workbench">
-      <div className="flex flex-col gap-2">
-        <QueryInput
-          value={value}
-          onChange={(next) => {
-            setValue(next);
-            setError(null);
-          }}
-          onSubmit={submit}
-          onReset={() => setSubmitted(null)}
-          tokenize={demoTokenize}
-          fields={QUERY_FIELDS}
-          helpContent={<SyntaxHelp />}
-          trailing={<Button variant="outline">更多条件</Button>}
-          error={error}
-          testId="query-input-demo"
-        />
-        <p className="text-caption text-ink-faint" data-test-id="query-input-submitted">
-          已提交：<span className="text-ink">{submitted ?? "（未检索）"}</span>
-        </p>
-      </div>
+    <Demo title="检索栏" description="支持语法着色、字段提示与错误定位。" testId="query-input-workbench">
+      <QueryInput
+        value={value}
+        onChange={(next) => {
+          setValue(next);
+          setError(null);
+        }}
+        onSubmit={submit}
+        onReset={() => setError(null)}
+        tokenize={demoTokenize}
+        fields={QUERY_FIELDS}
+        helpContent={<SyntaxHelp />}
+        trailing={<Button variant="outline">更多条件</Button>}
+        error={error}
+        testId="query-input-demo"
+      />
     </Demo>
   );
 }
@@ -114,7 +106,7 @@ export default function QueryInputPage() {
           <Variant label="检索中">
             <QueryInput defaultValue='radiat* AND "heat pipe"' tokenize={demoTokenize} busy onSubmit={() => undefined} />
           </Variant>
-          <Variant label="English · 不可展开">
+          <Variant label="English">
             <QueryInput locale="en" expandable={false} onSubmit={() => undefined} />
           </Variant>
           <Variant label="尾部操作">

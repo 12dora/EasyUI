@@ -31,7 +31,7 @@ function NoneShell() {
       >
         <div className="flex flex-wrap items-start gap-3 p-4">
           <Button size="sm" testId="motion-antd-modal-open" onClick={() => setModalOpen(true)}>
-            打开 antd 对话框
+            打开对话框
           </Button>
           <Select
             data-test-id="motion-antd-select"
@@ -62,9 +62,9 @@ function NoneShell() {
 export function AntdShellNoneDemo() {
   const [mounted, setMounted] = useState(false);
   return (
-    <Demo title="antd 与外壳档位" description="EasyAntdProvider 之下的外壳设为关闭档:antd 对话框与下拉同样不播动效,关闭即消失。">
+    <Demo title="关闭动效" description="关闭后，弹窗与下拉直接显示。">
       <div className="flex flex-col gap-3">
-        <Switch checked={mounted} onChange={setMounted} label="挂载外壳(动效关闭)" data-test-id="motion-antd-shell-toggle" />
+        <Switch checked={mounted} onChange={setMounted} label="启用无动效工作区" data-test-id="motion-antd-shell-toggle" />
         {mounted ? <NoneShell /> : null}
       </div>
     </Demo>

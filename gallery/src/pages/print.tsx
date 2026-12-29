@@ -16,7 +16,7 @@ import { Demo } from "../demo";
 const ROWS = [
   ["差旅报销", "王小明", "1,280.00"],
   ["采购申请", "张三", "36,500.00"],
-  ["合同审批", "alice", "120,000.00"],
+  ["合同审批", "李四", "120,000.00"],
 ] as const;
 
 function Stage({ children, testId, className = "h-[36rem]" }: { children: ReactNode; testId: string; className?: string }) {
@@ -55,15 +55,12 @@ function SampleTable() {
 
 function DocumentDemo() {
   return (
-    <Demo
-      title="PrintDocument"
-      description="工具栏(打印时隐藏)+ 灰底画布上一张 210mm 白纸;纸面固定白底黑字,深色主题下也一样。就绪后等字体与图片落定再自动打印一次,URL 带 autoprint=0 跳过。"
-    >
+    <Demo title="打印文档" description="白底黑字纸面预览，打印时自动隐藏工具栏。">
       <Stage testId="print-document-stage">
         <WorkspaceFrame kind="print" testId="print-frame">
           <PrintDocument title="审批汇总 · 2026 年 9 月" subtitle="共 3 条 · 导出于 2026-10-01 10:30" ready autoPrint={false} testId="print-doc">
             <SampleTable />
-            <p className="eui-print-muted mt-4">弱化文字用 eui-print-muted(#333),不再浅。</p>
+            <p className="eui-print-muted mt-4">注：以上金额均以人民币结算。</p>
           </PrintDocument>
         </WorkspaceFrame>
       </Stage>
@@ -86,10 +83,7 @@ function Certificate() {
 
 function OrientationDemo() {
   return (
-    <Demo
-      title="横版与整张纸面"
-      description='orientation="landscape" 走 A4 横版具名页;variant="sheet" 整张纸交给内容(证书、奖状):无文档头、页边距 0、无页眉页脚、恰好一页、按原色印。宿主不再自写 @page 与 !important 打印复位。'
-    >
+    <Demo title="横版与整张纸面" description="支持横版页面与无边距整页证书排版。">
       <div className="flex flex-col gap-4">
         <Stage testId="print-landscape-stage">
           <WorkspaceFrame kind="print" testId="print-landscape-frame">
@@ -112,7 +106,7 @@ function OrientationDemo() {
 
 function StateDemo() {
   return (
-    <Demo title="未就绪与手机宽度" description="未就绪:纸面 aria-busy,「打印」不可用、不自动打印。390 宽:文档纸面随屏重排;整张纸面等比缩小到屏宽(不横向滚动,打印不缩放)。notice:工具栏与纸面之间的屏幕提示,打印时不印。">
+    <Demo title="未就绪与窄屏">
       <div className="flex flex-wrap items-start gap-4">
         <Stage testId="print-pending-stage" className="h-[24rem] max-w-[390px]">
           <WorkspaceFrame kind="print" testId="print-pending-frame">
@@ -150,7 +144,7 @@ function StateDemo() {
 
 function ToolbarDemo() {
   return (
-    <Demo title="PrintToolbar" description="新窗口打开的打印页给「关闭」(关不掉则后退);站内打印页给 back 渲染「返回」链接。宿主自带纸面时只用工具栏。">
+    <Demo title="打印工具栏">
       <div className="flex flex-col gap-4">
         <Stage testId="print-toolbar-close-stage" className="h-auto">
           <PrintToolbar title="审批汇总 · 2026 年 9 月" ready testId="print-toolbar-close" />

@@ -13,7 +13,7 @@ export function FieldBlockDemo() {
   const [vessel, setVessel] = useState("");
   const [plate, setPlate] = useState("京A00001/京A0001挂");
   return (
-    <Demo title="块容器里的选择类字段" description="不进 Field、直接放在块容器里:控件是块级盒,聚焦前后位置与行高不变。" testId="field-block">
+    <Demo title="块状选择控件" testId="field-block">
       <div className="ui-stack-sm w-40">
         <div className="ui-stack-sm" data-test-id="block-auto"><FieldAutoComplete testId="block-auto-input" value={vessel} onChange={setVessel} options={VESSELS} placeholder="船名" aria-label="船名" /></div>
         <div className="ui-stack-sm" data-test-id="block-select"><FieldSelect testId="block-select-input" options={OPTIONS} showSearch placeholder="运输方式" aria-label="运输方式" /></div>

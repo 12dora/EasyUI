@@ -53,7 +53,7 @@ function LeaveOptions({ state, setState }: { state: DraftState; setState: Patch 
         testId="gallery-leave-ask-scope"
       />
       <Checkbox
-        label="不允许放弃(只能提交或留下)"
+        label="不允许放弃"
         checked={state.noDiscard}
         onChange={(event) => setState({ noDiscard: event.target.checked })}
         testId="gallery-leave-no-discard"
@@ -166,8 +166,8 @@ export function LeaveWithSaveDemo() {
 
   return (
     <Demo
-      title="离开确认 · 页面登记保存"
-      description="改动标题后点「返回列表」或「English」：可放弃、继续编辑或保存后离开。点保存即收起确认框，状态行显示保存进度，失败留在本页。勾选「发布前选范围」时保存先弹出页面自己的对话框，取消即留下。"
+      title="保存并离开确认"
+      description="修改后点击返回或切换语言，可放弃、取消或保存。"
       testId="form-leave-save"
     >
       {/* 演示用路由:干净时链接直接「跳转」,脏时 Provider 确认后也经它跳转 —— 都只记一行状态。 */}

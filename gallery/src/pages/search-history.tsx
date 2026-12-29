@@ -3,7 +3,7 @@ import { AppClockProvider, createAppClock } from "@easy-enterprise/ui/clock";
 import type { CursorPage } from "@easy-enterprise/ui/data";
 import { SavedFilterBar, type SavedFilter } from "@easy-enterprise/ui/primitives/saved-filters";
 import { SearchHistoryPopover, type SearchHistoryItem } from "@easy-enterprise/ui/search-ui";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import { Demo, StateGrid, Variant } from "../demo";
 import { HISTORY } from "./search-parts";
@@ -45,17 +45,13 @@ const SAVED: SavedFilter<string>[] = [
 
 function ActionRowDemo() {
   const source = useHistorySource(HISTORY);
-  const [picked, setPicked] = useState<string | null>(null);
   return (
-    <Demo title="检索框旁的动作行" description="与已保存检索胶囊同一行;先点「下次失败」再打开,看第一页失败的就地重试。" testId="search-history-row">
+    <Demo title="检索记录" description="查看并回填历史检索，支持模拟失败重试。" testId="search-history-row">
       <div className="flex flex-wrap items-center gap-2">
-        <SearchHistoryPopover load={source.load} onPick={(item) => setPicked(item.summary)} testId="search-history-demo" />
-        <SavedFilterBar<string> placement="inline" items={SAVED} onApply={(item) => setPicked(item.query)} />
+        <SearchHistoryPopover load={source.load} onPick={() => undefined} testId="search-history-demo" />
+        <SavedFilterBar<string> placement="inline" items={SAVED} onApply={() => undefined} />
         <Button size="sm" variant="ghost" onClick={() => { source.failNext.current = true; }} testId="search-history-fail-next">下次失败</Button>
       </div>
-      <p className="mt-2 text-caption text-ink-faint" data-test-id="search-history-picked">
-        已回填：<span className="text-ink">{picked ?? "（无）"}</span>
-      </p>
     </Demo>
   );
 }
@@ -69,7 +65,7 @@ function VariantsDemo() {
         <Variant label="无记录">
           <SearchHistoryPopover load={empty.load} onPick={() => undefined} testId="search-history-empty" />
         </Variant>
-        <Variant label="自绘触发器">
+        <Variant label="自定义触发">
           <SearchHistoryPopover
             load={empty.load}
             onPick={() => undefined}

@@ -35,12 +35,12 @@ const COLUMNS: MobileColumn<Order>[] = [
 
 export function VirtualDemo() {
   return (
-    <Demo title="虚拟滚动" description="一万行不分页:只渲染视口里的行。固定表体高度用 virtual={{ height }};填满父容器用 virtual(父容器要有确定高度)。" testId="client-table-virtual">
+    <Demo title="虚拟滚动" description="一万行不分页，仅渲染可视区域内的行。" testId="client-table-virtual">
       <StateGrid columns={2}>
-        <Variant label="virtual={{ height: 360 }}">
+        <Variant label="固定高度">
           <ClientTable<Order> testId="orders-virtual" rowKey="id" columns={COLUMNS} rows={ORDERS} labels={TABLE_LABELS} pagination={false} virtual={{ height: 360 }} />
         </Variant>
-        <Variant label="virtual(填满 h-96 的父容器)">
+        <Variant label="填满父容器">
           <div className="h-96" data-test-id="orders-virtual-fill-box">
             <ClientTable<Order> testId="orders-virtual-fill" rowKey="id" columns={COLUMNS} rows={ORDERS} labels={TABLE_LABELS} pagination={false} virtual />
           </div>

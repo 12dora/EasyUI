@@ -35,7 +35,7 @@ function itemsOf<K extends string>(defs: readonly { key: K; label: string; descr
 function StagesDemo() {
   const [checked, onChange] = useChecked(STAGE_KEYS.map((item) => item.key));
   return (
-    <Demo title="采集阶段" description="即时生效。与表单同一套等宽列(列最小 12rem),8 项与 4 项落在同一套列线上;名称再长也只在格内换行。">
+    <Demo title="采集阶段" description="点击立即生效，按等宽多列排布。">
       <ToggleGrid items={itemsOf(STAGE_KEYS, checked)} onChange={onChange} testId="gallery-stages" />
     </Demo>
   );
@@ -44,7 +44,7 @@ function StagesDemo() {
 function SourcesDemo() {
   const [checked, onChange] = useChecked(SOURCE_KEYS.map((item) => item.key));
   return (
-    <Demo title="来源暂停" description="4 项时列位置与上面 8 项对齐。禁用 / 忙的项不可点。">
+    <Demo title="来源暂停">
       <ToggleGrid
         items={itemsOf(SOURCE_KEYS, checked, { uspto: { disabled: true }, jpo: { busy: true } })}
         onChange={onChange}
@@ -57,8 +57,8 @@ function SourcesDemo() {
 function LocaleDemo() {
   const [checked, onChange] = useChecked(["collect"] as const);
   return (
-    <Demo title="英文读屏名">
-      <Variant label="locale=en">
+    <Demo title="英文模式">
+      <Variant label="English">
         <ToggleGrid items={[{ key: "collect", label: "Ingest", description: "Stop pulling new jobs", checked: checked.collect }]} onChange={onChange} locale="en" testId="gallery-en" />
       </Variant>
     </Demo>

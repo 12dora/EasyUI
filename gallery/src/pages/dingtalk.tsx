@@ -103,8 +103,8 @@ function LiveDemo() {
   const ensureOptions = ensureOptionsOf(scenario);
   return (
     <Demo
-      title="身份门与落地页"
-      description="业务页外层套 DingTalkH5AuthGate;工作台入口(/h5/login?next=)用 DingTalkH5LoginLanding,不再套门。失败原因里的后端错误码由宿主 messageOf 映射。"
+      title="钉钉免登"
+      description="切换查看登录中、失败与已登录状态。"
     >
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-3">
@@ -114,7 +114,7 @@ function LiveDemo() {
         <Frame key={`${mode}-${key}`}>
           {mode === "gate" ? (
             <DingTalkH5AuthGate adapter={adapter} ensureOptions={ensureOptions} messageOf={messageOf} accountLoginHref="#/dingtalk" headingLevel={3} testId="dingtalk-demo-gate">
-              <p className="pt-10 text-body text-ink" data-test-id="dingtalk-demo-business">业务页内容(会话就绪或钉钉外)</p>
+              <p className="pt-10 text-body text-ink" data-test-id="dingtalk-demo-business">工作台首页 · 今日待办 3 项</p>
             </DingTalkH5AuthGate>
           ) : (
             <LandingDemo adapter={adapter} ensureOptions={ensureOptions} landed={landed} onLanded={setLanded} />
@@ -127,15 +127,15 @@ function LiveDemo() {
 
 function FailureDemo() {
   return (
-    <Demo title="失败面板" description="DingTalkH5LoginFailure 单独可用:库只认 JSAPI 阶段与会话防循环,其余走宿主 messageOf,再兜底。">
+    <Demo title="失败面板">
       <StateGrid columns={3}>
         <Variant label="组件加载失败">
           <DingTalkH5LoginFailure error={new DingTalkAuthError("script_load_failed")} onRetry={() => undefined} accountLoginHref="#/dingtalk" headingLevel={3} testId="dingtalk-failure-script" />
         </Variant>
-        <Variant label="令牌仍被拒(防循环,不给重试)">
+        <Variant label="防循环重登">
           <DingTalkH5LoginFailure error={new DingTalkSessionError("relogin_guard")} onRetry={() => undefined} accountLoginHref="#/dingtalk" headingLevel={3} testId="dingtalk-failure-guard" />
         </Variant>
-        <Variant label="宿主错误码 · English">
+        <Variant label="English">
           <DingTalkH5LoginFailure locale="en" error={new DemoHttpError("inactive")} messageOf={(error) => (error instanceof DemoHttpError && error.code === "inactive" ? "Your account is inactive." : undefined)} onRetry={() => undefined} accountLoginHref="#/dingtalk" headingLevel={3} testId="dingtalk-failure-host" />
         </Variant>
       </StateGrid>
@@ -149,14 +149,14 @@ const SCRIPT_OPTIONS_SNIPPET = `ensureDingTalkH5Session(adapter, {
     script: {
       src: DINGTALK_JSAPI_SRC,
       integrity: "sha384-…",
-      // crossOrigin 缺省 "anonymous"
+      // crossOrigin 默认 "anonymous"
     },
   },
 });`;
 
 function ScriptOptionsDemo() {
   return (
-    <Demo title="脚本完整性" description="CSP 要求子资源哈希时,经 script.integrity / crossOrigin 注入脚本;哈希不符按「组件加载失败」处理,宿主不必先手插标签。">
+    <Demo title="脚本校验" description="防止加载被篡改的脚本。">
       <pre className="overflow-x-auto rounded-[var(--radius-control)] bg-paper-deep p-3 text-caption text-ink-soft" data-test-id="dingtalk-script-options">
         {SCRIPT_OPTIONS_SNIPPET}
       </pre>
@@ -168,7 +168,7 @@ const SIGNED_PDF = "https://files.example.com/contract-1024.pdf?sig=demo";
 
 function ExternalDemo() {
   return (
-    <Demo title="在浏览器打开" description="钉钉 WebView 里打印、Blob 下载不可靠;openExternalBrowser(url) 在钉钉内跳系统浏览器,钉钉外新开标签页。">
+    <Demo title="外部浏览器打开" description="在钉钉内跳出系统浏览器，解决打印与下载限制。">
       <code className="block break-all rounded-[var(--radius-control)] bg-paper-deep p-3 text-caption text-ink-soft" data-test-id="dingtalk-external-href">
         {dingTalkExternalBrowserHref(SIGNED_PDF)}
       </code>

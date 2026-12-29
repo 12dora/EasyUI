@@ -15,7 +15,7 @@ const QUERY = "https://connect.example.com/api/v1/hooks/easyauth/dingtalk-events
 const SHORT = "https://app-a.example.com";
 const HTTP = "http://intranet.example.com:8080/api/v1/token";
 const RELATIVE = "/api/v1/apps/example-app/permissions/query";
-const INVALID = "请在部署时填写回调地址(不含空格)";
+const INVALID = "请在部署时填写通知地址(不含空格)";
 
 const LIST = [
   "https://app-a.example.com/api/v1/easyauth/events",
@@ -25,32 +25,32 @@ const LIST = [
 
 function ReadOnlyDemo() {
   return (
-    <Demo title="UrlText" description="只读地址:来源淡色、https:// 缺省隐去;放不下时省略路径中段,最后一段保留,悬停 / 聚焦看全文。">
+    <Demo title="只读地址" description="自动省略长路径中段并保留末尾，悬停看全文。">
       <StateGrid columns={2}>
-        <Variant label="长地址 · 可复制">
+        <Variant label="长地址可复制">
           <UrlText value={LONG} copyable testId="gallery-url-long" />
         </Variant>
-        <Variant label="长查询串(查询串先收)">
+        <Variant label="长查询串">
           <UrlText value={QUERY} testId="gallery-url-query" />
         </Variant>
         <Variant label="短地址">
           <UrlText value={SHORT} testId="gallery-url-short" />
         </Variant>
-        <Variant label="http(协议照显)">
+        <Variant label="保留协议头">
           <UrlText value={HTTP} testId="gallery-url-http" />
         </Variant>
         <Variant label="相对路径">
           <UrlText value={RELATIVE} testId="gallery-url-relative" />
         </Variant>
-        <Variant label="认不出的串(末尾省略)">
+        <Variant label="非标准文本">
           <UrlText value={INVALID} testId="gallery-url-invalid" />
         </Variant>
-        <Variant label="窄容器(12rem)">
+        <Variant label="窄容器">
           <div className="w-48 max-w-full">
             <UrlText value={LONG} testId="gallery-url-narrow" />
           </div>
         </Variant>
-        <Variant label="同一应用的一串地址 · base 只显示路径">
+        <Variant label="仅显示相对路径">
           <ul className="flex min-w-0 flex-col gap-1">
             {LIST.map((url, index) => (
               <li key={url} className="flex min-w-0">
@@ -68,10 +68,10 @@ function EditableDemo() {
   const [form] = Form.useForm();
   const [sent, setSent] = useState(0);
   return (
-    <Demo title="UrlField" description="地址输入:未聚焦显示来源 + 路径(值不变),聚焦编辑原串;「发送测试」放在 actions,排在控件下方。">
+    <Demo title="地址输入" description="失焦时简化展示路径，聚焦后编辑完整地址。">
       <Form form={form} initialValues={{ handover: LONG, events: QUERY, entry: "" }}>
         <FormGrid>
-          <FormField name="handover" label="交接回调地址" rules={[{ type: "url", message: "请输入完整地址" }]}>
+          <FormField name="handover" label="交接通知地址" rules={[{ type: "url", message: "请输入完整地址" }]}>
             <UrlField
               testId="gallery-url-field-handover"
               actions={
@@ -105,16 +105,21 @@ function EditableDemo() {
   );
 }
 
-const SIZES = ["2xs", "sm", "md", "lg"] as const;
+const SIZES = [
+  { key: "2xs", label: "极小" },
+  { key: "sm", label: "小号" },
+  { key: "md", label: "中号" },
+  { key: "lg", label: "大号" },
+] as const;
 
 /** 各尺寸档:显示态叠层与同档输入框同字号 / 行高 / 文字起点(0.72.1 修正前叠层继承外层 16px,比旁边大一号)。 */
 function SizeDemo() {
   return (
-    <Demo title="尺寸档" description="显示态地址与同档输入框文字同字号、同基线;聚焦切回原串时文字不跳。">
+    <Demo title="尺寸档">
       <StateGrid columns={4}>
-        {SIZES.map((size) => (
-          <Variant key={size} label={size}>
-            <Field label="回调地址" size={size}>
+        {SIZES.map(({ key: size, label }) => (
+          <Variant key={size} label={label}>
+            <Field label="通知地址" size={size}>
               <UrlField value={LONG} testId={`gallery-url-field-size-${size}`} />
             </Field>
             <Field label="只读" size={size}>
@@ -130,8 +135,8 @@ function SizeDemo() {
 /** 反例:原生地址框 + 同排按钮,长地址被裁掉最后一段。 */
 function BrokenDemo() {
   return (
-    <Demo title="反例:地址框与按钮同排" description="巡检 url-truncated 应报这里。" testId="gallery-url-break">
-      <Field label="交接回调地址">
+    <Demo title="反例：按钮同排" testId="gallery-url-break">
+      <Field label="交接通知地址">
         <div className="flex w-80 max-w-full items-center gap-2">
           <input type="url" readOnly value={LONG} className="min-w-0 flex-1 rounded-[var(--radius-control)] border border-hairline px-3 py-1 text-body" data-test-id="gallery-url-break-input" />
           <Button size="sm" variant="outline" testId="gallery-url-break-send">

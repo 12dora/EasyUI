@@ -201,7 +201,7 @@ test.describe("alignment negative · url-truncated", () => {
     const hits = violations.filter((v) => v.rule === "url-truncated");
     const route = { route: "#/url-field?break=url-truncated", viewport: "desktop-1440" };
     expect(hits.length, formatViolations(route, violations)).toBe(1);
-    expect(hits[0]?.detail, formatViolations(route, hits)).toContain("交接回调地址");
+    expect(hits[0]?.detail, formatViolations(route, hits)).toContain("交接通知地址");
   });
 });
 

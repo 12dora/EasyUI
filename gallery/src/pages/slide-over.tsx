@@ -53,12 +53,14 @@ function SheetDemo({ side, trigger, widthClass, long = false }: SheetDemoProps) 
   );
 }
 
+const SIZE_LABELS = { sm: "小号", md: "中号", lg: "大号", xl: "特大", "2xl": "超大" } as const;
+
 function StructuredDemo({ size, busy = false }: { size: "sm" | "md" | "lg" | "xl" | "2xl"; busy?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{busy ? "提交中" : `size=${size}`}</Button>
+      <Button onClick={() => setOpen(true)}>{busy ? "提交中" : SIZE_LABELS[size]}</Button>
       <SlideOver
         open={open}
         onClose={close}
@@ -102,9 +104,9 @@ function LayeredDemo() {
         actions={<ActionMenu items={[{ key: "archive", label: "归档", onSelect: () => setConfirm(true) }]} testId="gallery-slide-over-layered-menu" />}
         testId="gallery-slide-over-layered"
       >
-        <p className="text-body text-ink-soft">打开右上角菜单后按 Esc:先关菜单,再按一次关侧滑。</p>
+        <p className="text-body text-ink-soft">打开菜单后按 Esc 逐层关闭。</p>
         <Dialog open={confirm} onClose={() => setConfirm(false)} title="归档记录" size="sm" testId="gallery-slide-over-layered-dialog">
-          <p className="text-body text-ink-soft">Esc 只关这个对话框。</p>
+          <p className="text-body text-ink-soft">按 Esc 仅关闭此对话框。</p>
         </Dialog>
       </SlideOver>
     </>
@@ -156,26 +158,24 @@ function EnteredBadge() {
   const entered = useSlideOverEntered();
   return (
     <p className="text-body text-ink-soft" data-test-id="gallery-slide-over-entered-state">
-      {entered ? "已入场:重正文已挂载" : "入场中"}
+      {entered ? "权限列表已加载" : "正在加载权限…"}
     </p>
   );
 }
 
-/** 重正文延后到入场动画之后:之前是固定高度骨架;onEntered 记下次数。 */
+/** 重正文延后到入场动画之后:之前是固定高度占位。 */
 function DeferredDemo() {
   const [open, setOpen] = useState(false);
-  const [count, setCount] = useState(0);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>deferBody</Button>
+      <Button onClick={() => setOpen(true)}>延后加载正文</Button>
       <SlideOver
         open={open}
         onClose={() => setOpen(false)}
         size="md"
         title="权限矩阵"
-        description={`onEntered 已调用 ${count} 次`}
+        description="共 30 项角色权限配置"
         deferBody={{ minHeight: "20rem" }}
-        onEntered={() => setCount((value) => value + 1)}
         testId="gallery-slide-over-deferred"
       >
         <EnteredBadge />
@@ -193,7 +193,7 @@ function EnglishDemo() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>locale=&quot;en&quot;</Button>
+      <Button onClick={() => setOpen(true)}>English</Button>
       <SlideOver open={open} onClose={() => setOpen(false)} title="Follow-ups" locale="en" testId="gallery-slide-over-en">
         <p className="text-body text-ink-soft">The close button reads &quot;Close&quot;.</p>
       </SlideOver>
@@ -204,65 +204,65 @@ function EnglishDemo() {
 export default function SlideOverPage() {
   return (
     <div data-gallery-page="slide-over" className="flex flex-col gap-8">
-      <Demo title="SlideOver" description="Esc 或点击遮罩关闭;打开时焦点落在「保存」。">
+      <Demo title="侧滑面板" description="按 Esc 或点击遮罩关闭，打开时聚焦保存按钮。">
         <StateGrid columns={3}>
-          <Variant label="右侧(默认)">
+          <Variant label="右侧">
             <SheetDemo side="right" trigger="右侧打开" />
           </Variant>
           <Variant label="左侧">
             <SheetDemo side="left" trigger="左侧打开" />
           </Variant>
-          <Variant label="加宽 + 长内容滚动">
+          <Variant label="加宽长内容">
             <SheetDemo side="right" trigger="加宽打开" widthClass="w-[min(36rem,100vw)]" long />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="结构化用法" description="title / eyebrow / actions / footer 与 Dialog 同结构;size 为 sm 28 / md 36 / lg 42 / xl 46 / 2xl 60rem(带明细表的单据);busy 时 Esc、遮罩与关闭按钮均不关闭。">
+      <Demo title="结构化面板" description="支持五档宽度，提交中锁定关闭操作。">
         <StateGrid columns={3}>
           {(["sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
-            <Variant key={size} label={`size=${size}`}>
+            <Variant key={size} label={SIZE_LABELS[size]}>
               <StructuredDemo size={size} />
             </Variant>
           ))}
-          <Variant label="busy">
+          <Variant label="提交中">
             <StructuredDemo size="md" busy />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="侧滑短表单" description='等宽列栅格(列最小 12rem):字段缺省 1 列、备注 span="full";md(正文 ≈ 33rem)两列;sm(正文 ≈ 25rem)单列,只放 ≤ 3 个字段的短表单。'>
+      <Demo title="侧滑短表单">
         <StateGrid columns={3}>
-          <Variant label="size=sm">
+          <Variant label="小号单列">
             <SlideOverFormDemo size="sm" />
           </Variant>
-          <Variant label="size=md">
+          <Variant label="中号两列">
             <SlideOverFormDemo size="md" />
           </Variant>
         </StateGrid>
       </Demo>
       <Demo
-        title="2xl 单据表单 · 等宽列"
-        description="2xl 正文 ≈ 57rem = 4 列(两档行距一样)。客户(宿主选择器声明 2 列)+ 收货地点 + 发货公司排满一行;审批类型(分段按选项估成 2 列)+ 客户一行,发货公司 + 业务类型一行、行尾两列留空。字段不随同行邻居变宽。"
+        title="多列单据表单"
+        description="超宽面板下四列等宽排列，长字段跨两列。"
         testId="slide-over-columns"
       >
         <div className="flex flex-col gap-4">
           <SlideOverColumnsDemo />
-          <Variant label="同宽内联预览(57rem)" className="max-w-[57rem]">
+          <Variant label="同宽内联预览" className="max-w-[57rem]">
             <SlideOverColumnFields testId="slide-over-columns-inline" />
           </Variant>
         </div>
       </Demo>
-      <Demo title="叠层与文案" description="侧滑里的菜单 / 对话框先收 Esc;labels 逐键覆盖,locale 优先于 UiLocaleProvider。">
+      <Demo title="叠层与交互">
         <StateGrid columns={3}>
-          <Variant label="菜单 + 对话框">
+          <Variant label="菜单与对话框">
             <LayeredDemo />
           </Variant>
-          <Variant label="locale">
+          <Variant label="English">
             <EnglishDemo />
           </Variant>
-          <Variant label="关闭前确认(confirmClose)">
+          <Variant label="关闭前确认">
             <GuardedFormDemo />
           </Variant>
-          <Variant label="入场后挂正文(deferBody / onEntered)">
+          <Variant label="延后加载正文">
             <DeferredDemo />
           </Variant>
           <SlideOverSelectionDemo />

@@ -65,12 +65,12 @@ const COLUMNS: MobileColumn<PriceRow>[] = [
 export function CardRenderDemo() {
   return (
     <Demo
-      title="卡片专用渲染"
-      description="列上的 cardRender 只在手机卡片里替代 render:表格里排在数字左边的图标按钮,卡片里排到值后面。"
+      title="手机卡片排版"
+      description="手机上可采用不同的排列方式。"
       testId="data-table-card-render"
     >
       <StateGrid columns={2}>
-        <Variant label="表格(render)">
+        <Variant label="表格">
           <ClientTable<PriceRow>
             testId="prices-table"
             rowKey="id"
@@ -81,7 +81,7 @@ export function CardRenderDemo() {
             mobile="table"
           />
         </Variant>
-        <Variant label="手机卡片(cardRender)">
+        <Variant label="手机卡片">
           <div className="max-w-sm">
             <TableCards<PriceRow>
               testId="prices-cards"

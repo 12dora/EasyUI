@@ -34,23 +34,23 @@ const LABELS: Readonly<Record<string, string>> = {
   CLOSED: "已关闭",
 };
 
-const KINDS: ReadonlyArray<{ kind: StatusKind; statuses: readonly string[] }> = [
-  { kind: "draft", statuses: ["draft"] },
-  { kind: "pending", statuses: ["pending"] },
-  { kind: "progress", statuses: ["in_progress"] },
-  { kind: "none", statuses: ["approved"] },
-  { kind: "success", statuses: ["approved_flag"] },
-  { kind: "danger", statuses: ["rejected"] },
-  { kind: "archived", statuses: ["archived"] },
-  { kind: "neutral", statuses: ["custom_flag"] },
+const KINDS: ReadonlyArray<{ kind: StatusKind; label: string; statuses: readonly string[] }> = [
+  { kind: "draft", label: "草稿", statuses: ["draft"] },
+  { kind: "pending", label: "待处理", statuses: ["pending"] },
+  { kind: "progress", label: "进行中", statuses: ["in_progress"] },
+  { kind: "none", label: "正常态", statuses: ["approved"] },
+  { kind: "success", label: "成功", statuses: ["approved_flag"] },
+  { kind: "danger", label: "异常", statuses: ["rejected"] },
+  { kind: "archived", label: "已归档", statuses: ["archived"] },
+  { kind: "neutral", label: "中性", statuses: ["custom_flag"] },
 ];
 
 function KindsDemo() {
   return (
-    <Demo title="语义类别" description="八种类别覆盖常见业务状态;none = 正常态,纯文字;内置表里的 approved / paid / active 等都是 none;未知键落到 neutral。success 徽标只在宿主明确写 tone: success 时出现。">
+    <Demo title="语义类别" description="八种语义色覆盖常见状态，正常态不画徽标。">
       <StateGrid columns={4}>
         {KINDS.map((entry) => (
-          <Variant key={entry.kind} label={entry.kind}>
+          <Variant key={entry.kind} label={entry.label}>
             <span className="flex flex-wrap items-center gap-2">
               {entry.statuses.map((status) => (
                 <StatusBadge key={status} status={status} labels={LABELS} kindOf={() => entry.kind} />
@@ -67,7 +67,7 @@ const CASE_SAMPLES = ["APPROVED", "In-Review", "in progress", "CLOSED"] as const
 
 function CaseDemo() {
   return (
-    <Demo title="键不区分大小写" description="后端枚举原样传入,按小写下划线归一后查表;文案仍按原始键取。">
+    <Demo title="大小写兼容">
       <div className="flex flex-col gap-2">
         {CASE_SAMPLES.map((status) => (
           <div key={status} className="flex min-w-0 flex-wrap items-center gap-3 text-body">
@@ -83,15 +83,15 @@ function CaseDemo() {
 
 function CatalogDemo() {
   return (
-    <Demo title="宿主目录" description="registerStatusCatalog 补充业务专有的状态键,后注册的优先。">
+    <Demo title="自定义状态目录">
       <StateGrid columns={3}>
-        <Variant label="awaiting_sign → pending">
+        <Variant label="待签署">
           <StatusBadge status="awaiting_sign" labels={LABELS} />
         </Variant>
-        <Variant label="partially_shipped → progress">
+        <Variant label="部分发货">
           <StatusBadge status="partially_shipped" labels={LABELS} />
         </Variant>
-        <Variant label="on_hold → danger">
+        <Variant label="已冻结">
           <StatusBadge status="on_hold" labels={LABELS} />
         </Variant>
       </StateGrid>
@@ -112,7 +112,7 @@ const ORDER_SAMPLES = ["draft", "WAIT_PAY", "shipping", "paid", "voided"] as con
 
 function StatusMapDemo() {
   return (
-    <Demo title="defineStatusMap" description="一处定义状态的文案与色调，页面只写 <StatusBadge status={…} map={ORDER_STATUS} />；progress 显示为「进行中」靛蓝，muted 为淡色，none（如「已付款」）是正常态，只显示淡色文字。">
+    <Demo title="状态映射表" description="统一定义文案与语义色，正常态仅显示文字。">
       <div className="flex flex-col gap-2">
         {ORDER_SAMPLES.map((status) => (
           <div key={status} className="flex min-w-0 flex-wrap items-center gap-3 text-body">
@@ -128,12 +128,12 @@ function StatusMapDemo() {
 
 function FallbackDemo() {
   return (
-    <Demo title="缺省与覆盖">
+    <Demo title="默认与覆盖">
       <StateGrid columns={2}>
-        <Variant label="缺少文案时显示原始键">
+        <Variant label="默认文案">
           <StatusBadge status="queued" labels={LABELS} />
         </Variant>
-        <Variant label="kindOf 覆盖单个徽章的类别">
+        <Variant label="单点覆盖类别">
           <StatusBadge status="custom_flag" labels={LABELS} kindOf={() => "danger"} />
         </Variant>
       </StateGrid>

@@ -66,7 +66,7 @@ export default function WatermarkPage() {
   const adapter = useMemo(() => createMemoryWatermarkAdapter({ visibleEnabled: true, customText: "内部资料 请勿外传" }), []);
   return (
     <div data-gallery-page="watermark" className="flex flex-col gap-8">
-      <Demo title="业务页上的水印" description="明水印覆盖整块内容;隐水印肉眼不可见(固定铺满视口,关掉即撤)。宿主用 EasyWatermark 包住应用外壳。">
+      <Demo title="业务页水印" description="切换明暗水印与显示项，实时预览页面叠加效果。">
         <div className="space-y-3">
           <Toggles value={settings} onChange={setSettings} />
           <div className="overflow-hidden rounded-[var(--radius-surface)] border border-hairline">
@@ -76,7 +76,7 @@ export default function WatermarkPage() {
           </div>
         </div>
       </Demo>
-      <Demo title="设置卡片" description="管理员在「外观」页开关水印、调明水印深浅 / 字号 / 密度;右侧预览即生产覆盖层。下面整块包在站点水印(SiteWatermark,与卡片共用数据口)里:站点明水印铺满这块区域,唯独预览框让位,框内只有草稿的水印;隐水印肉眼不可见,不让位。右上角「还原」打开还原工具(陈列站固定回示例账号)。">
+      <Demo title="管理员设置" description="配置明水印样式并实时预览，支持打开还原工具。">
         <div className="overflow-hidden rounded-[var(--radius-surface)] border border-hairline">
           <SiteWatermark adapter={adapter} accountKey="demo" identity={IDENTITY} invisible={false} testId="watermark-settings-site">
             <div className="bg-paper-deep p-4">
@@ -85,7 +85,7 @@ export default function WatermarkPage() {
           </SiteWatermark>
         </div>
       </Demo>
-      <Demo title="宿主外壳接线" description="SiteWatermark 与上方设置卡片共用一个数据口:卡片保存后,这块的水印不刷新即换上新设置。陈列站按内网渲染:显示范围选「仅外网」时这块不显示明水印。">
+      <Demo title="站点联动">
         <div className="overflow-hidden rounded-[var(--radius-surface)] border border-hairline">
           <SiteWatermark adapter={adapter} accountKey="demo" identity={IDENTITY} testId="watermark-site-demo">
             <BusinessPage />

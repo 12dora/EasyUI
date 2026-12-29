@@ -57,7 +57,7 @@ function WorkbenchDemo() {
   const setGroup = (key: string, values: string[]) => setSelection((current) => ({ ...current, [key]: values }));
   const groups = BASE_GROUPS.map((group) => ({ ...group, selected: selection[group.key] ?? [] }));
   return (
-    <Demo title="检索结果页左栏" description="上方条件胶囊与面板同源,任意一侧清除另一侧同步。右侧结果为固定示例,不随条件变化。" testId="facet-panel-workbench">
+    <Demo title="分面筛选" description="左侧勾选与上方条件标签双向同步。" testId="facet-panel-workbench">
       <SplitPane
         height="auto"
         sideWidth="17rem"
@@ -95,15 +95,15 @@ export default function FacetPanelPage() {
   return (
     <div data-gallery-page="facet-panel" className="flex flex-col gap-8">
       <WorkbenchDemo />
-      <Demo title="状态" description="首次加载画骨架;刷新时保留旧计数并调暗;没有选项时写明。">
+      <Demo title="状态">
         <StateGrid columns={3}>
           <Variant label="首次加载">
             <StaticPanel groups={[{ key: "year", label: "公开年", options: [], selected: [], loading: true }]} />
           </Variant>
-          <Variant label="刷新中 · sm">
+          <Variant label="刷新中 · 小号">
             <StaticPanel size="sm" groups={[{ key: "status", label: "法律状态", options: LEGAL_STATUS, selected: ["pending"], loading: true }]} />
           </Variant>
-          <Variant label="无选项 · English">
+          <Variant label="空态 · English">
             <StaticPanel locale="en" groups={[{ key: "country", label: "Country", options: [], selected: [] }]} />
           </Variant>
         </StateGrid>

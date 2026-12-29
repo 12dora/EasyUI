@@ -25,7 +25,7 @@ interface Row {
 
 const ROWS: readonly Row[] = [
   { name: "张三", note: "含逗号, 与 \"引号\"", amount: "-1280.50" },
-  { name: "=HYPERLINK(\"http://example.com\")", note: "公式开头会被前置 '", amount: "+300" },
+  { name: "=HYPERLINK(\"http://example.com\")", note: "外部链接记录", amount: "+300" },
   { name: "alice", note: "第一行\n第二行", amount: "n/a" },
 ];
 
@@ -56,11 +56,11 @@ function ChooserDemo() {
     setBusy(true);
     window.setTimeout(() => {
       setBusy(false);
-      setMessage("服务端导出完成");
+      setMessage("导出已完成");
     }, 1500);
   };
   return (
-    <Demo title="ExportChooser" description="「导出 ▾」→ 导出当前页(前端 CSV)/ 导出全部(服务端),右侧条数提示;服务端导出进行中 busy。服务端不支持全量导出时 scopes 只留 page,渲染为一个「导出当前页」按钮。">
+    <Demo title="导出选择器">
       <div className="flex flex-col items-start gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <ExportChooser
@@ -95,15 +95,15 @@ function FallbackDemo() {
   };
   return (
     <Demo
-      title="DownloadLinkDialog"
-      description="triggerBrowserDownload 返回 unsupported(移动端钉钉 / 微信 / 飞书 WebView)时的标准兜底:展示签名链接,复制或用系统浏览器打开。外部打开由宿主注入(如 dingtalk 入口的 openExternalBrowser);不注入时是新窗口链接。手机上近全屏。"
+      title="下载链接弹窗"
+      description="内置浏览器无法直下时，支持复制或外部打开。"
     >
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="outline" onClick={() => show(true)} testId="export-fallback-external">
-          注入外部打开
+          使用外部浏览器打开
         </Button>
         <Button variant="outline" onClick={() => show(false)} testId="export-fallback-link">
-          不注入(普通链接)
+          仅复制或打开链接
         </Button>
         {opened ? (
           <span role="status" className="text-body text-ink-soft" data-test-id="export-fallback-opened">
@@ -124,7 +124,7 @@ function FallbackDemo() {
 
 function DispositionDemo() {
   return (
-    <Demo title="parseContentDisposition" description="filename*(RFC 8187)优先,退回带引号 filename(反斜杠转义);只取最后一段路径。">
+    <Demo title="解析文件名">
       <dl className="grid max-w-[390px] grid-cols-1 gap-2 text-body" data-test-id="export-disposition">
         {DISPOSITIONS.map((header) => (
           <div key={header} className="min-w-0 border-b border-hairline pb-2">
@@ -142,12 +142,12 @@ export default function ExportPage() {
   const csv = rowsToCsv(ROWS, COLUMNS);
   return (
     <div data-gallery-page="export" className="flex flex-col gap-8">
-      <Demo title="rowsToCsv" description="RFC 4180 引号、CRLF;公式开头前置 '(数值列里的数字串除外,如 -1280.50)。">
+      <Demo title="生成 CSV" description="自动处理引号、换行与公式字符。">
         <pre data-test-id="export-csv-preview" className="overflow-x-auto border border-hairline p-3 text-body">
           {JSON.stringify(csv)}
         </pre>
       </Demo>
-      <Demo title="triggerBrowserDownload" description="生成 Blob 并触发下载;缺省带 BOM,Excel 直接打开中文不乱码;移动端内置 WebView 返回 unsupported(桌面客户端照常下载)。">
+      <Demo title="浏览器下载">
         <div className="flex flex-col items-start gap-3">
           <Button testId="export-download" onClick={() => setResult(triggerBrowserDownload(rowsToCsv(ROWS, COLUMNS), "export-demo.csv"))}>
             下载 CSV

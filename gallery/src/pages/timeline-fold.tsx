@@ -70,27 +70,27 @@ const LONG: TimelineItem[] = [
 export default function TimelineFoldPage() {
   return (
     <div data-gallery-page="timeline-fold" className="flex flex-col gap-8">
-      <Demo title="并行在办" description="两个当前步各占一行,顶部提示「当前 2 个环节在办理」;子状态行带动作。6 步 ≤ 预算 5 + 1,不折。">
+      <Demo title="并行在办">
         <div className="max-w-[25rem]">
           <Timeline variant="steps" items={PARALLEL} fold testId="timeline-fold-parallel" />
         </div>
       </Demo>
-      <Demo title="按车明细" description="步骤下一行汇总,点开至多列 3 车(在办在前),其余写「还有 N 项」+ 宿主链接;有受阻的车时步骤标成受阻并自动展开。">
+      <Demo title="按车明细" description="步骤下方汇总子项，点击展开查看明细。">
         <div className="max-w-[25rem]">
           <Timeline variant="steps" items={PARTS} fold testId="timeline-fold-parts" />
         </div>
       </Demo>
-      <Demo title="12 步长链 · 400px 容器" description="可见 5 步:受阻与当前永不折叠,先折最早完成的,再折远处未开始的;每段折叠行可单独展开。">
+      <Demo title="长链窄容器折叠" description="优先折叠早期已完成步骤，点击可逐段展开。">
         <div className="w-[25rem] max-w-full">
           <Timeline variant="steps" items={LONG} fold testId="timeline-fold-sm" />
         </div>
       </Demo>
-      <Demo title="12 步长链 · 640px 容器" description="同一条链,容器宽于 30rem 时可见 7 步。">
+      <Demo title="长链宽容器折叠">
         <div className="w-[40rem] max-w-full">
           <Timeline variant="steps" items={LONG} fold testId="timeline-fold-md" />
         </div>
       </Demo>
-      <Demo title="英文" description="locale=en:折叠行、展开全部与在办提示取英文目录。">
+      <Demo title="英文模式">
         <div className="max-w-[25rem]">
           <Timeline variant="steps" items={LONG.map((item) => ({ ...item, label: item.key }))} fold={{ budget: 5 }} locale="en" testId="timeline-fold-en" />
         </div>

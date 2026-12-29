@@ -19,13 +19,13 @@ export default function DiffRowsPage() {
   const [hide, setHide] = useState(false);
   return (
     <div data-gallery-page="diff-rows" className="flex flex-col gap-8">
-      <Demo title="变更对照" description="原值删除线弱化,新值加粗;空值「—」。">
+      <Demo title="变更对照">
         <div className="flex flex-col gap-3">
           <Checkbox label="隐藏未变更" checked={hide} onChange={(event) => setHide(event.target.checked)} />
           <DiffRows rows={ROWS} hideUnchanged={hide} testId="diff-rows-demo" />
         </div>
       </Demo>
-      <Demo title="手机宽度(390)" description="窄工作区:字段名单独一行,原值、新值叠在下面。">
+      <Demo title="手机宽度">
         <div className="easy-workspace w-full max-w-[390px] rounded-lg border border-hairline p-3" data-test-id="diff-rows-phone">
           <DiffRows rows={ROWS} hideUnchanged testId="diff-rows-phone-demo" />
         </div>

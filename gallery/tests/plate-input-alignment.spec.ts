@@ -186,7 +186,8 @@ async function checkPairs(page: Page, pairs: readonly (typeof PAIRS)[number][] =
 async function checkPairEditing(page: Page) {
   const input = await inputOf(page, "plate-narrow-pair");
   await input.click();
-  // 浮层跟着原位走:滚动后仍与占位顶边对齐。
+  // 浮层跟着原位走:滚动后仍与占位顶边对齐。垫高页面,保证各视口都能滚动。
+  await page.addStyleTag({ content: "[data-gallery-page] { padding-bottom: 100vh; }" });
   const rootTop = () => page.evaluate(() => document.querySelector('[data-test-id="plate-narrow-pair"]')!.closest(".ant-input-affix-wrapper")!.getBoundingClientRect().top);
   const before = await rootTop();
   await page.mouse.wheel(0, 60);

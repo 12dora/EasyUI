@@ -11,10 +11,10 @@ import { Demo, Variant } from "../demo";
  */
 
 const TRACK_WIDTHS = [
-  { label: "28rem · 窄于 30rem:每个字段整行", width: "max-w-[28rem]", id: "28" },
-  { label: "36rem(md 侧滑)· 2 列", width: "max-w-[36rem]", id: "36" },
-  { label: "57rem(2xl 侧滑正文)· 4 列", width: "max-w-[57rem]", id: "57" },
-  { label: "不限宽 · 列数随宽度,行尾空列留空", width: "", id: "full" },
+  { label: "窄宽 · 单列", width: "max-w-[28rem]", id: "28" },
+  { label: "中宽 · 2 列", width: "max-w-[36rem]", id: "36" },
+  { label: "宽屏 · 4 列", width: "max-w-[57rem]", id: "57" },
+  { label: "自适应宽度", width: "", id: "full" },
 ];
 
 function TrackFields() {
@@ -47,7 +47,7 @@ function TrackFields() {
         </Select>
       </Field>
       <FormGridItem>
-        <InlineNotice tone="info" message="栅格里不是字段的内容(提示、小标题、明细表)用 FormGridItem,缺省占整行。" />
+        <InlineNotice tone="info" message="大件货物需提前一天预约卸货月台，签收时请核对箱号与随货单据。" />
       </FormGridItem>
       <Field label="收货地址" span="full">
         <Input defaultValue="上海市浦东新区示例路 88 号 3 号仓" />
@@ -63,7 +63,7 @@ export function TrackGridDemo() {
   return (
     <Demo
       title="列线对齐"
-      description="字段宽度 = 跨几列(1 / 2 / full),不看同行邻居、不按内容;列最小 12rem、等分拉伸铺满,格子不长过跨度,上下行的边缘落在同一套列线上。"
+      description="字段按 1 列、2 列或整行排布，上下行边缘对齐。"
     >
       <div className="flex flex-col gap-4">
         {TRACK_WIDTHS.map((variant) => (
@@ -81,7 +81,7 @@ export function TrackGridDemo() {
 /** 两组字段数不同的分组:列位置一致(8 项与 3 项的分组同一套列线)。 */
 export function SectionLinesDemo() {
   return (
-    <Demo title="分组之间对齐" description="FormSection 正文与 FormGrid 同一套等宽列:字段多的分组与字段少的分组,字段的左右边缘上下对齐。">
+    <Demo title="分组之间对齐">
       <Variant label="两组短字段" className="flex flex-col gap-6">
         <FormSection title="采集时段" testId="form-lines-schedule">
           <Field label="开始" hint="HH:mm">

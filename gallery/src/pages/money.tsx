@@ -30,18 +30,18 @@ function AlignedColumn() {
 export default function MoneyPage() {
   return (
     <div data-gallery-page="money" className="flex flex-col gap-8">
-      <Demo title="基础" description="默认两位小数、千分位;负数使用真正的减号。">
+      <Demo title="基础">
         <StateGrid columns={4}>
           <Variant label="默认">
             <Money value={1286400} />
           </Variant>
-          <Variant label="currency=CNY">
+          <Variant label="人民币">
             <Money value={1286400} currency="CNY" />
           </Variant>
-          <Variant label="currency=USD">
+          <Variant label="美元">
             <Money value={49600.5} currency="USD" />
           </Variant>
-          <Variant label="compact(悬停看完整金额)">
+          <Variant label="缩写格式">
             <span className="flex flex-wrap gap-4">
               <Money value={1286400} compact />
               <Money value={358000000} currency="CNY" compact />
@@ -49,31 +49,31 @@ export default function MoneyPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="单价" description="unit 弱化色紧跟金额;decimals 可按币种决定位数。">
+      <Demo title="单价">
         <StateGrid columns={4}>
-          <Variant label="unit=/kg">
+          <Variant label="带单位">
             <Money value={12.5} currency="CNY" unit="/kg" />
           </Variant>
-          <Variant label="decimals=函数(外币 4 位)">
+          <Variant label="按币种设小数">
             <Money value={1.23456} currency="USD" unit="/kg" decimals={(currency) => (currency === "CNY" ? 2 : 4)} />
           </Variant>
         </StateGrid>
       </Demo>
       <Demo title="零值与符号">
         <StateGrid columns={4}>
-          <Variant label="默认 0">
+          <Variant label="默认零值">
             <Money value={0} />
           </Variant>
-          <Variant label="zero=fallback">
+          <Variant label="零值占位">
             <Money value={0} zero="fallback" />
           </Variant>
-          <Variant label="sign=always">
+          <Variant label="始终带正负号">
             <span className="flex flex-wrap gap-4">
               <Money value={12300} sign="always" />
               <Money value={-8000} sign="always" />
             </span>
           </Variant>
-          <Variant label="无法解析">
+          <Variant label="无效值兜底">
             <span className="flex flex-wrap gap-4">
               <Money value="abc" />
               <Money value={null} fallback="未填写" />
@@ -83,31 +83,31 @@ export default function MoneyPage() {
       </Demo>
       <Demo title="汇率说明">
         <StateGrid columns={2}>
-          <Variant label="fxNotePlacement=inline">
+          <Variant label="行内说明">
             <Money value={352000} currency="CNY" fxNote="按 7.10 折算" />
           </Variant>
-          <Variant label="fxNotePlacement=below">
+          <Variant label="下方说明">
             <Money value={352000} currency="CNY" fxNote="按 7.10 折算" fxNotePlacement="below" />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="万 / 亿换算(primary & readable)" description="primary=exact 主文精确、次要提示;primary=readable 主文万/亿(无≈)、次要精确值;inline 同基线放不下再换行。">
+      <Demo title="万亿换算" description="大额数字换算为万、亿，悬停查看原值。">
         <StateGrid columns={4}>
-          <Variant label="exact · below">
+          <Variant label="精确为主 · 下方">
             <Money value={123456789.5} currency="CNY" readable="below" />
           </Variant>
-          <Variant label="readable · below">
+          <Variant label="缩写为主 · 下方">
             <Money value={123456789.5} currency="CNY" primary="readable" readable="below" />
           </Variant>
-          <Variant label="readable · inline">
+          <Variant label="缩写为主 · 行内">
             <Money value={123456789.5} currency="CNY" primary="readable" readable="inline" />
           </Variant>
-          <Variant label="readable · title(悬停看精确值)">
+          <Variant label="缩写为主 · 悬停">
             <Money value={-12500000} currency="CNY" primary="readable" readable="title" />
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="数值列" description="右对齐;带汇率说明的行把说明放在金额下方,金额仍与上下行对齐。">
+      <Demo title="数值列" description="金额右对齐，便于上下比较。">
         <AlignedColumn />
       </Demo>
     </div>

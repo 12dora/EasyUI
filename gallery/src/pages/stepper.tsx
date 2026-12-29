@@ -40,10 +40,10 @@ const WITH_ERROR: StepItem[] = [
 export default function StepperPage() {
   return (
     <div data-gallery-page="stepper" className="flex flex-col gap-8">
-      <Demo title="横向" description="current 之前为已完成,之后为未开始。">
+      <Demo title="横向步骤">
         <Stepper steps={STEPS} current={1} testId="stepper-horizontal" />
       </Demo>
-      <Demo title="窄面板里的六步" description="每步等宽,连接线等长;标题与说明各一行,超出省略(悬停看全文)。">
+      <Demo title="窄面板多步骤" description="每步等宽分布，标题超出单行省略。">
         <div className="flex flex-col gap-6">
           <div className="max-w-[28rem]">
             <Stepper steps={SHIPMENT} current={2} testId="stepper-narrow" />
@@ -53,16 +53,16 @@ export default function StepperPage() {
           </div>
         </div>
       </Demo>
-      <Demo title="紧凑 size=sm" description="20px 标记、13px 常规字重标题(当前步加粗)、12px 说明;连接线仍接在标记中心。横向纵向同一套字号。">
+      <Demo title="紧凑步骤" description="缩小标记与字号，适配侧滑面板与卡片。">
         <div className="flex flex-col gap-6">
           <div className="max-w-[44rem]">
             <Stepper steps={SHIPMENT_ACTIONS} current={2} size="sm" testId="stepper-sm" />
           </div>
           <StateGrid columns={2}>
-            <Variant label="sm 纵向">
+            <Variant label="紧凑纵向">
               <Stepper steps={SHIPMENT_ACTIONS.slice(0, 4)} current={1} size="sm" orientation="vertical" />
             </Variant>
-            <Variant label="sm 出错">
+            <Variant label="紧凑出错">
               <Stepper steps={WITH_ERROR} size="sm" />
             </Variant>
           </StateGrid>

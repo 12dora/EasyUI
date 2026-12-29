@@ -41,15 +41,15 @@ function SizeDemo() {
   const [range, setRange] = useState<Range>("week");
   const [tab, setTab] = useState("todo");
   return (
-    <Demo title="尺寸与计数" description="缺省 sm(24px,工具栏档);与 md 表单控件同一行时给 size=md。触屏命中区由 easy-hit 补到 44px,视觉高度不变。">
+    <Demo title="尺寸与计数">
       <StateGrid columns={3}>
-        <Variant label="sm(缺省)">
+        <Variant label="小号">
           <SegmentedToggle value={range} options={RANGES} onChange={setRange} aria-label="统计周期" testId="segmented-size-sm" />
         </Variant>
-        <Variant label="md / lg">
+        <Variant label="中号与大号">
           <div className="flex flex-col items-start gap-2">
-            <SegmentedToggle value={range} options={RANGES} onChange={setRange} aria-label="统计周期 md" size="md" />
-            <SegmentedToggle value={range} options={RANGES} onChange={setRange} aria-label="统计周期 lg" size="lg" />
+            <SegmentedToggle value={range} options={RANGES} onChange={setRange} aria-label="统计周期（中）" size="md" />
+            <SegmentedToggle value={range} options={RANGES} onChange={setRange} aria-label="统计周期（大）" size="lg" />
           </div>
         </Variant>
         <Variant label="带计数">
@@ -65,7 +65,7 @@ function FilterDemo() {
   const [limited, setLimited] = useState<Range>("day");
   const [status, setStatus] = useState("全部");
   return (
-    <Demo title="筛选(group)">
+    <Demo title="基础筛选">
       <StateGrid columns={3}>
         <Variant label="默认">
           <SegmentedToggle value={range} options={RANGES} onChange={setRange} aria-label="统计周期" testId="segmented-range" />
@@ -73,7 +73,7 @@ function FilterDemo() {
         <Variant label="含禁用项">
           <SegmentedToggle value={limited} options={WITH_DISABLED} onChange={setLimited} aria-label="统计周期" />
         </Variant>
-        <Variant label="选项多 · 横向滚动">
+        <Variant label="多项横向滚动">
           <SegmentedToggle value={status} options={MANY} onChange={setStatus} aria-label="审批状态" />
         </Variant>
       </StateGrid>
@@ -85,12 +85,12 @@ function MotionDemo() {
   const [range, setRange] = useState<Range>("week");
   const [still, setStill] = useState<Range>("week");
   return (
-    <Demo title="选中滑块" description="选中底色与 TabList pill 指示条同一套测量,切换时滑到新选项;首次出现原地落位。motion=none 或系统减少动态时直接换位。">
+    <Demo title="切换动效" description="切换时选中背景平滑移动。">
       <StateGrid columns={2}>
-        <Variant label="缺省(跟随 MotionPolicy)">
+        <Variant label="默认动效">
           <SegmentedToggle value={range} options={RANGES} onChange={setRange} aria-label="统计周期" testId="segmented-motion" />
         </Variant>
-        <Variant label="motion=none">
+        <Variant label="关闭动效">
           <SegmentedToggle value={still} options={RANGES} onChange={setStill} aria-label="统计周期" motion="none" testId="segmented-motion-none" />
         </Variant>
       </StateGrid>
@@ -107,7 +107,7 @@ const VIEW_TEXT: Record<View, string> = {
 function TablistDemo() {
   const [view, setView] = useState<View>("list");
   return (
-    <Demo title="切换视图(tablist)" description="idBase 相同,方向键切换,面板随切换方向滑入。">
+    <Demo title="视图切换" description="切换选项时更新下方内容。">
       <div className="flex flex-col gap-3">
         <SegmentedToggle value={view} options={VIEWS} onChange={setView} aria-label="视图" idBase="gallery-seg-view" testId="segmented-view" />
         <TabSwitch idBase="gallery-seg-view" activeKey={view} order={VIEWS.map((option) => option.value)}>

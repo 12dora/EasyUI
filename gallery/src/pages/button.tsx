@@ -6,16 +6,30 @@ import { useState } from "react";
 
 import { Demo, StateGrid, Variant } from "../demo";
 
-const VARIANTS = ["primary", "secondary", "outline", "ghost", "link", "danger", "ghost-danger"] as const;
-const SIZES: readonly ButtonSize[] = ["xs", "sm", "md", "lg"];
+const VARIANTS = [
+  { value: "primary", label: "主要按钮" },
+  { value: "secondary", label: "次要按钮" },
+  { value: "outline", label: "线框按钮" },
+  { value: "ghost", label: "幽灵按钮" },
+  { value: "link", label: "链接按钮" },
+  { value: "danger", label: "危险按钮" },
+  { value: "ghost-danger", label: "轻量危险" },
+] as const;
+
+const SIZES: readonly { value: ButtonSize; label: string }[] = [
+  { value: "xs", label: "超小" },
+  { value: "sm", label: "小号" },
+  { value: "md", label: "中号" },
+  { value: "lg", label: "大号" },
+];
 
 function VariantDemo() {
   return (
-    <Demo title="变体" description="默认 outline;link 无盒、动作色字、悬停下划线。一个区域最多一个 primary、一个 secondary。">
+    <Demo title="按钮变体">
       <div className="flex flex-wrap items-center gap-2">
-        {VARIANTS.map((variant) => (
-          <Button key={variant} variant={variant}>
-            {variant}
+        {VARIANTS.map(({ value, label }) => (
+          <Button key={value} variant={value}>
+            {label}
           </Button>
         ))}
       </div>
@@ -25,7 +39,7 @@ function VariantDemo() {
 
 function HierarchyDemo() {
   return (
-    <Demo title="层级" description="primary > secondary > outline > ghost。secondary 是区域里第二重要的动作,其余用 outline / ghost。灰色工作区上浅底较弱,主要靠链接色文字区分。">
+    <Demo title="视觉层级">
       <StateGrid columns={2}>
         <Variant label="灰色工作区">
           <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-control)] bg-paper-deep p-3">
@@ -56,17 +70,17 @@ function SizeDemo() {
       <StateGrid columns={2}>
         <Variant label="文字按钮">
           <div className="flex flex-wrap items-center gap-2">
-            {SIZES.map((size) => (
-              <Button key={size} size={size}>
-                {size}
+            {SIZES.map(({ value, label }) => (
+              <Button key={value} size={value}>
+                {label}
               </Button>
             ))}
           </div>
         </Variant>
-        <Variant label="图标按钮(iconOnly,默认 ghost)">
+        <Variant label="图标按钮">
           <div className="flex flex-wrap items-center gap-2">
-            {SIZES.map((size) => (
-              <Button key={size} size={size} iconOnly aria-label="刷新">
+            {SIZES.map(({ value }) => (
+              <Button key={value} size={value} iconOnly aria-label="刷新">
                 <Icon glyph="refresh" />
               </Button>
             ))}
@@ -94,7 +108,7 @@ function StateDemo() {
   return (
     <Demo title="状态">
       <StateGrid columns={4}>
-        <Variant label="加载中(点击触发)">
+        <Variant label="加载中">
           <LoadingButton />
         </Variant>
         <Variant label="禁用">
@@ -102,12 +116,12 @@ function StateDemo() {
             提交
           </Button>
         </Variant>
-        <Variant label="受阻(blockedReason)">
+        <Variant label="受阻提示">
           <Button variant="primary" blockedReason="请先填写客户名称">
             提交
           </Button>
         </Variant>
-        <Variant label="长文本(容器压窄时文字省略,真省略才有 title)">
+        <Variant label="长文本省略">
           <div className="w-40">
             <Button className="w-full">导出华东区域本季度全部合同明细</Button>
           </div>
@@ -119,10 +133,7 @@ function StateDemo() {
 
 function LinkDemo() {
   return (
-    <Demo
-      title="链接按钮(href)"
-      description="href 只把元素换成链接,外观与按钮相同(缺省 outline,文字链接显式 variant=link);经 EasyRouterProvider 注入的路由导航。禁用/加载时不导航。宿主自建链接用 buttonClasses() 取同款样式。"
-    >
+    <Demo title="链接按钮">
       <div className="flex flex-wrap items-center gap-2">
         <Button href="#button" variant="primary">
           <Icon glyph="refresh" />
@@ -144,15 +155,15 @@ function LinkDemo() {
 
 function ActionRowDemo() {
   return (
-    <Demo title="ActionRow" description="操作行:默认右对齐;between 时左侧放次要操作。窄工作区自动换行。">
+    <Demo title="操作行">
       <div className="flex flex-col gap-4">
-        <Variant label="right(默认)">
+        <Variant label="右对齐">
           <ActionRow>
             <Button>取消</Button>
             <Button variant="primary">保存</Button>
           </ActionRow>
         </Variant>
-        <Variant label="between + left">
+        <Variant label="左右分散">
           <ActionRow align="between" left={<Button variant="ghost-danger">删除</Button>}>
             <Button>取消</Button>
             <Button variant="primary">保存并提交审批</Button>
@@ -165,7 +176,7 @@ function ActionRowDemo() {
 
 function BesideInputDemo() {
   return (
-    <Demo title="与输入框同行" description="输入框让出宽度,按钮文字始终完整;不用给按钮写 shrink-0。">
+    <Demo title="与输入框同行">
       <div className="flex w-52 items-center gap-2">
         <Input aria-label="快递单号" defaultValue="SF1000001" />
         <Button>查询</Button>
@@ -176,9 +187,9 @@ function BesideInputDemo() {
 
 function FormFooterDemo() {
   return (
-    <Demo title="FormFooter" description="白底 + 顶部分隔;卡片内不换灰底,页级吸底加轻阴影。">
+    <Demo title="表单底栏">
       <Card size="sm" overflow="visible">
-        <p className="text-body text-ink-soft">卡片内底栏与卡片同表面。</p>
+        <p className="text-body text-ink-soft">修改客户基础信息后点击保存生效。</p>
         <FormFooter placement="card" sticky={false}>
           <Button variant="ghost">取消</Button>
           <Button variant="primary">保存</Button>

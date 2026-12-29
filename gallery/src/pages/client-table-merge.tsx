@@ -40,11 +40,11 @@ export function MergeDemo() {
   return (
     <Demo
       title="合并单元格"
-      description="客户、合同列写 merge,相邻同值合成一格;合同只在同一客户内合并。按产品排序或翻页后按屏幕顺序重算。"
+      description="相邻同值自动合并，排序或翻页后重新计算。"
       testId="client-table-merge"
     >
       <StateGrid columns={2}>
-        <Variant label="按客户排序(每页 5 条)">
+        <Variant label="表格合并">
           <ClientTable<Line>
             testId="lines-merge"
             rowKey="id"

@@ -258,52 +258,43 @@ export default function TemplatesPage() {
   const [stale, setStale] = useState(false);
   return (
     <div data-gallery-page="templates" className="flex flex-col gap-8">
-      <Switch checked={stale} onChange={setStale} label="保留上一屏(stale)" data-test-id="tpl-stale-toggle" />
-      <Demo
-        title="列表页 ListPageTemplate"
-        description="五层:页头只放标题与操作 → 卡顶视图页签(views,TabList inset,下划线到卡片边)→ 筛选行(左:部门、入职期间、姓名;右 trailing:显示方式 → 列设置)→ 表格。手机上筛选行只留第一项,其余收进「筛选」。surface.flush:表格贴边、筛选行保留内边距。"
-      >
+      <Switch checked={stale} onChange={setStale} label="切换时保留上一屏" data-test-id="tpl-stale-toggle" />
+      <Demo title="列表页" description="包含页头、视图页签、筛选栏与贴边表格。">
         <TemplateFrame testId="tpl-list-frame">
           <ListTemplateDemo stale={stale} />
         </TemplateFrame>
       </Demo>
-      <Demo
-        title="列表页 · 汇总行 + 密集矩阵"
-        description="surface.flush 的正文区:表格以外的内容(汇总行、说明、空状态)自动补回卡片内边距,与筛选条同一左缘;表格仍贴到卡片内缘。矩阵用 cellPaddingInline={2} 收窄中间格子,首 / 末列外侧的表格边距保留 —— 不要在 onCell 里写 padding。"
-      >
+      <Demo title="汇总行与密集矩阵" description="表格贴边展示，上方汇总行与筛选条对齐。">
         <TemplateFrame testId="tpl-matrix-frame">
           <MatrixListTemplateDemo />
         </TemplateFrame>
       </Demo>
-      <Demo
-        title="表格分割线 · 日历矩阵"
-        description="rowDivider:每个周一之前一条加粗行线(分周);列选项 divider「end」:列组结束侧一条加粗竖线,表头与表体贯通。线宽 2px、比行线深一档的中性灰(--eui-table-divider-width / --eui-table-divider-color),不改行高列宽;不要在 onCell 里手写 border。"
-      >
+      <Demo title="日历矩阵分割线" description="用粗线区分每周与每组。">
         <TemplateFrame testId="tpl-calendar-frame">
           <CalendarDividerMatrixDemo />
         </TemplateFrame>
       </Demo>
-      <Demo title="详情页 DetailPageTemplate" description="一张 PageHeader 页头卡:返回、标题、状态、数据时间、关键事实(facts)、操作、页签;ws-lg 起侧栏并排。">
+      <Demo title="详情页">
         <TemplateFrame testId="tpl-detail-frame">
           <DetailTemplateDemo stale={stale} />
         </TemplateFrame>
       </Demo>
-      <Demo title="工作台 WorkbenchTemplate" description="模板负责视图切换:新视图数据未到时 stale 保留上一视图,落地后 view 变化主体整体淡入一次,卡片只在首次出现时错峰;页头始终不动。loading 显示同形骨架,error 替代主体,三者同一淡入淡出。指标行 + 主区 / 侧区 ws-lg 起 2:1,横竖列缝同为 --ui-gap-lg。">
+      <Demo title="工作台" description="切换视图时保留旧内容，支持加载与失败态。">
         <TemplateFrame testId="tpl-workbench-frame">
           <WorkbenchDemo stale={stale} />
         </TemplateFrame>
       </Demo>
-      <Demo title="设置页 SettingsPageTemplate + SettingsGroup" description="缺省占满工作区、左对齐(页面不限宽,可读宽度归分组里的表单栅格);每组左 1/3 标题 + 说明、右 2/3 卡片,窄屏上下排。整页保存栏放 footer 槽。有分组导航(16rem,ws-lg 起吸顶)时两栏推迟到 ws-xl,以免右栏过窄。">
+      <Demo title="设置页">
         <TemplateFrame testId="tpl-settings-frame">
           <SettingsDemo />
         </TemplateFrame>
       </Demo>
-      <Demo title="设置页(无导航)" description="没有导航时分组从 ws-lg 起两栏。">
+      <Demo title="无导航设置页">
         <TemplateFrame testId="tpl-settings-plain-frame">
           <SettingsDemo withNav={false} />
         </TemplateFrame>
       </Demo>
-      <Demo title="表单页 FormPageTemplate" description="缺省占满工作区:页头、表单栏与提交栏同一左右边,字段宽度由等宽列栅格决定。窄档(sm / md / lg)要写 narrowReason。">
+      <Demo title="表单页">
         <TemplateFrame testId="tpl-form-frame">
           <FormDemo />
         </TemplateFrame>

@@ -111,7 +111,7 @@ function DivergingBars() {
 export default function ChartPalettePage() {
   return (
     <div data-gallery-page="chart-palette" className="flex flex-col gap-8">
-      <Demo title="分类色" description="--chart-1 … -10:第 1 色 = 主色链接档,其余按主色等距转色相;相邻序列在色弱下也可区分。无语义的类别按下标顺序取。" testId="chart-palette-categorical">
+      <Demo title="分类色" description="十组颜色，色弱用户也能区分。" testId="chart-palette-categorical">
         <div className="flex flex-col gap-4">
           <p className="text-caption text-ink-soft">面积档 · 柱、扇区、面积、堆叠</p>
           <SwatchRow names={NAMES.series} colors={CHART_TOKENS.series} testId="chart-palette-series" />
@@ -120,22 +120,22 @@ export default function ChartPalettePage() {
           <SwatchRow names={NAMES.soft} colors={CHART_TOKENS.seriesSoft} testId="chart-palette-soft" />
         </div>
       </Demo>
-      <Demo title="顺序色阶" description="--chart-seq-1 … -7:主色单色相,下标越大越醒目(浅色下越深,深色下越亮)。用于热力、分级。">
+      <Demo title="顺序色阶">
         <div className="flex flex-col gap-4">
           <SwatchRow names={NAMES.sequential} colors={CHART_TOKENS.sequential} testId="chart-palette-sequential" />
           <Heat />
         </div>
       </Demo>
-      <Demo title="发散色阶" description="负向暖色 → 中值 → 正向(主色 / 冷色),从左到右 = 数值从小到大。用于增减、超欠。">
+      <Demo title="发散色阶">
         <div className="flex flex-col gap-4">
           <SwatchRow names={NAMES.diverging} colors={DIVERGING_ORDER} testId="chart-palette-diverging" />
           <DivergingBars />
         </div>
       </Demo>
-      <Demo title="语义色" description="只给有好坏含义的序列(达成 / 预警 / 逾期),沿用状态色文字档,不进分类色。">
+      <Demo title="语义色">
         <SwatchRow names={NAMES.semantic} colors={[CHART_TOKENS.semantic.success, CHART_TOKENS.semantic.warning, CHART_TOKENS.semantic.danger]} testId="chart-palette-semantic" />
       </Demo>
-      <Demo title="缺省配色示例" description="图表不传 colors / color 时面积取 CHART_TOKENS.series、线 / 点取 CHART_TOKENS.seriesStrong;切换右上角的主题、主色、明暗实时跟随。">
+      <Demo title="配色示例" description="切换主题、主色或明暗时实时更新。">
         <StateGrid columns={2}>
           <ChartCard title="折线" testId="chart-palette-line">
             <LineChart data={TREND} valueScale="integer" aria-label="折线" />

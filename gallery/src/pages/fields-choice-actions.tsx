@@ -45,7 +45,7 @@ function CompactRows({ testId, label }: { testId: string; label: string }) {
 
 export function ChoiceActionsDemo() {
   return (
-    <Demo title="单选行的行操作">
+    <Demo title="单选行操作">
       <div className="flex flex-col gap-4">
         <div className="max-w-md">
           <ActionRows testId="demo-row-actions" label="任务模板" />

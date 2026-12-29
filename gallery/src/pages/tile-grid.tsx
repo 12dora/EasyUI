@@ -31,7 +31,7 @@ function Tiles({ prefix, broken = false }: { prefix: string; broken?: boolean })
 
 function RowDemo() {
   return (
-    <Demo title="一行四块" description="有动作的块与没有动作的块同高;文字、徽标与行内链接按钮落在同一条基线上。" testId="tile-grid-row">
+    <Demo title="一行四块" description="同行卡片等高，标题、状态与操作对齐。" testId="tile-grid-row">
       <TileGrid testId="tile-grid-demo">
         <Tiles prefix="tile-row" />
       </TileGrid>
@@ -41,7 +41,7 @@ function RowDemo() {
 
 function WrapDemo() {
   return (
-    <Demo title="窄容器换行" description="容器窄到放不下一行时按最窄块宽换列,每一行内的块仍同高、三格对齐。" testId="tile-grid-wrap">
+    <Demo title="窄容器换行" testId="tile-grid-wrap">
       <div className="max-w-[22rem]">
         <TileGrid testId="tile-grid-wrapped" minTileWidth="9rem">
           <Tiles prefix="tile-wrap" />
@@ -53,7 +53,7 @@ function WrapDemo() {
 
 function LongTitleDemo() {
   return (
-    <Demo title="标题折行" description="标题折成两行时,同一行其他块的状态格、动作格仍对在同一水平线上(浏览器支持 subgrid 时)。" testId="tile-grid-long">
+    <Demo title="标题折行对齐" description="标题折行时，同行状态与操作仍在同一行。" testId="tile-grid-long">
       <TileGrid testId="tile-grid-long-grid" minTileWidth="8rem">
         <Tile testId="tile-long-a" title="华东区域重点客户季度对账回单" status={<Badge tone="success">已传</Badge>} action={upload("对账回单")} />
         <Tile testId="tile-long-b" title="箱单" status={<Badge tone="warning">未传</Badge>} action={upload("箱单")} />
@@ -66,7 +66,7 @@ function LongTitleDemo() {
 /** 反例(`?break=height`):一块不随同行拉伸,同行块高度不齐 —— 几何审计 `tile-grid-equal-height` 必须报。 */
 function BrokenDemo() {
   return (
-    <Demo title="反例:同行块不等高" description="反例:第一块不随同行拉伸(self-start),同一行块高度不齐,巡检必须报 tile-grid-equal-height。" testId="tile-grid-broken">
+    <Demo title="反例：同行不等高" testId="tile-grid-broken">
       <TileGrid testId="tile-grid-broken-grid">
         <Tiles prefix="tile-broken" broken />
       </TileGrid>

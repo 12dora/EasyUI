@@ -16,7 +16,7 @@ function StartLabelGrid() {
         <Input defaultValue="021-5555 0100" />
       </Field>
       <Field label="备注" span="full" labelPlacement="start" testId="demo-start-full">
-        <Input placeholder="整行" />
+        <Input placeholder="请输入备注" />
       </Field>
     </FormGrid>
   );
@@ -28,15 +28,15 @@ export function LabelPlacementDemo() {
   return (
     <Demo
       title="隐藏标签"
-      description='labelPlacement="hidden":标签只给读屏、仍关联控件,? 在控件右侧。FieldLabelPlacementProvider 让区内 Field 一起换版式;区内再嵌的 FormLayout 与弹窗就近生效。'
+      description="标签不显示，读屏软件仍可读取。"
     >
       <StateGrid columns={2}>
-        <Variant label="单个 Field">
+        <Variant label="单个字段">
           <Field label="数量" required help="按最小包装取整。" labelPlacement="hidden" testId="demo-hidden-qty">
             <Input value={qty} onChange={(event) => setQty(event.target.value)} />
           </Field>
         </Variant>
-        <Variant label="容器覆盖 + 区内 FormLayout 就近生效">
+        <Variant label="区域覆盖与嵌套">
           <FieldLabelPlacementProvider value="hidden">
             <Field label="单价" testId="demo-hidden-price">
               <Input defaultValue="8.50" />
@@ -49,7 +49,7 @@ export function LabelPlacementDemo() {
           </FieldLabelPlacementProvider>
         </Variant>
       </StateGrid>
-      <Variant label='栅格里的 labelPlacement="start":xs / sm 按 lg 排(字段宽含标签列)'>
+      <Variant label="标签在左整行排布">
         <StartLabelGrid />
       </Variant>
     </Demo>

@@ -40,9 +40,9 @@ export function ClientTableActionsDemo() {
     note: () => "由货代提供",
   };
   return (
-    <Demo title="操作列按列对齐" description="各行动作从右往左落在同一组列里,只有一个动作的行落在最右一列;列宽取本页该列最宽的动作,表头对着整块居中。" testId="client-table-actions">
+    <Demo title="操作列对齐" description="操作过多时自动收进更多菜单。" testId="client-table-actions">
       <div className="flex flex-col gap-4">
-        <Variant label="动作个数不同(maxInline: 3)">
+        <Variant label="多动作对齐">
           <div className="flex flex-col items-start gap-2">
             <Button size="sm" onClick={() => setBusy((value) => !value)} testId="doc-actions-busy">切换「生成」进行中</Button>
             <div className="w-[720px] max-w-full">
@@ -50,7 +50,7 @@ export function ClientTableActionsDemo() {
             </div>
           </div>
         </Variant>
-        <Variant label="虚拟滚动:滚进来的行更宽">
+        <Variant label="虚拟滚动宽动作">
           <div className="w-[720px] max-w-full">
             <ClientTable<DocRow>
               testId="docs-actions-virtual"

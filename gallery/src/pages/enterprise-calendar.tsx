@@ -86,13 +86,13 @@ function ReadonlyDemo() {
 export default function EnterpriseCalendarPage() {
   return (
     <div data-gallery-page="enterprise-calendar" className="flex flex-col gap-8">
-      <Demo title="可编辑" description="宿主给 renderDayPopover(这里是 CompanyCalendarDayEditor):点一天设为休息 / 上班,手工指定的可恢复自动。「重新生成」「提示」由宿主经 actions / status 放入。">
+      <Demo title="可编辑日历" description="点击日期可设为休息或上班，手工修改可恢复自动。">
         <EditableDemo />
       </Demo>
-      <Demo title="只读" description="不给 renderDayPopover 与 onDayClick:格子不是按钮,悬停与读屏仍有日期、状态、来源与国家安排。">
+      <Demo title="只读日历">
         <ReadonlyDemo />
       </Demo>
-      <Demo title="状态" description="加载中、加载失败(可重试)与没有日历数据。">
+      <Demo title="加载与空态">
         <StateGrid columns={2}>
           <Variant label="加载中">
             <CompanyCalendarSurface year={2026} onYearChange={() => undefined} days={[]} restWeekdays={[]} loading locale="zh-CN" testId="enterprise-calendar-loading-demo" />
@@ -100,7 +100,7 @@ export default function EnterpriseCalendarPage() {
           <Variant label="加载失败">
             <CompanyCalendarSurface year={2026} onYearChange={() => undefined} days={[]} restWeekdays={[]} error onRetry={() => undefined} locale="zh-CN" testId="enterprise-calendar-failing-demo" />
           </Variant>
-          <Variant label="无数据">
+          <Variant label="暂无数据">
             <CompanyCalendarSurface year={2026} onYearChange={() => undefined} days={[]} restWeekdays={[]} locale="zh-CN" testId="enterprise-calendar-empty-demo" />
           </Variant>
         </StateGrid>

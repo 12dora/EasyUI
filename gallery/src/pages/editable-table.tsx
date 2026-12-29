@@ -195,14 +195,14 @@ export default function EditableTablePage() {
     <div data-gallery-page="editable-table" className="flex flex-col gap-8">
       <Demo
         title="逐格编辑"
-        description="每格一直可编辑;拖柄调顺序,最多 8 行。第 3 行缺物料与数量:点「保存」后表格上方列出各行错误,点一项直达那一格。「模拟服务端报错」回填到第 2 行数量,改动后消失。"
+        description="支持拖拽排序、行内校验汇总与服务端报错回填。"
         testId="editable-table-cell"
       >
         <OrderForm testId="order-lines-cell" />
       </Demo>
       <Demo
         title="按值类型定宽"
-        description="物料 picker(弹性)、单位 select、数量 quantity、单价 / 金额 money:不写 width。900px 容器里一行放得下,不出现横向滚动条;单价框的「元 / 千克」后缀不撑宽列。"
+        description="列宽按内容类型自动分配。"
         testId="editable-table-kinds"
       >
         <div className="w-[900px] max-w-full">
@@ -210,20 +210,20 @@ export default function EditableTablePage() {
         </div>
       </Demo>
       <Demo
-        title="格内错误 · 长名字"
-        description="格内校验错误不占版面:控件红框,悬停 / 聚焦那一格时在上方浮出原文,长句在浮层里折行,整行高度不变(读屏经 aria-describedby 读到)。选中的长产品名单行截断「…」,悬停看全文。"
+        title="格内错误提示"
+        description="错误在单元格内提示，不增加行高。"
         testId="editable-table-cell-errors"
       >
         <div className="w-[480px] max-w-full">
           <CellErrorTipForm testId="order-lines-tips" />
         </div>
       </Demo>
-      <Demo title="行模式 · 手机" description="行模式一次编辑一行(保存只校验这一行,取消写回原值,新行取消即删除;删除先确认)。手机卡片显示值,「编辑」打开这一行的编辑面板。">
+      <Demo title="行模式与手机端" description="单行提交取消与删除确认，手机端弹窗逐行编辑。">
         <StateGrid columns={2}>
           <Variant label="行模式">
             <OrderForm testId="order-lines-rowmode" mode="row" />
           </Variant>
-          <Variant label="手机卡片(逐行编辑面板)">
+          <Variant label="手机卡片">
             <CompactLayoutProvider compact>
               <OrderForm testId="order-lines-phone" />
             </CompactLayoutProvider>

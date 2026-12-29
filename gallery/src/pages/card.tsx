@@ -9,7 +9,11 @@ import { HeaderDemo } from "./card-header-demo";
  * 几何回归的反例:对齐巡检必须在这一行报出 card-row-footer。
  */
 
-const SIZES: readonly CardSize[] = ["sm", "md", "lg"];
+const SIZES: readonly { value: CardSize; label: string }[] = [
+  { value: "sm", label: "小号" },
+  { value: "md", label: "中号" },
+  { value: "lg", label: "大号" },
+];
 
 const ROW: ReadonlyArray<{ key: string; title: string; count: number; lines: readonly string[] }> = [
   { key: "pending", title: "待审批", count: 3, lines: ["差旅报销 · 王小明"] },
@@ -59,7 +63,7 @@ function CardRowDemo() {
   return (
     <Demo
       title="卡片行"
-      description={broken ? "反例:页脚未贴底,同一行页脚不齐。" : "同一行卡片等高,标题带与页脚各自对齐;列缝默认 --ui-gap-lg(与 StatGrid 相同)。"}
+      description={broken ? "反例：页脚未贴底，同行不齐。" : "同一行卡片等高，标题带与页脚各自对齐。"}
       testId="card-row"
     >
       <CardGrid columns={3}>
@@ -73,11 +77,11 @@ function CardRowDemo() {
 
 function SizeDemo() {
   return (
-    <Demo title="尺寸" description="sm 标题 14px、无发丝线(清单 / KPI 小卡);md / lg 标题 16px + 发丝线。">
+    <Demo title="尺寸">
       <StateGrid columns={3}>
-        {SIZES.map((size) => (
-          <Variant key={size} label={size}>
-            <Card size={size}>
+        {SIZES.map(({ value, label }) => (
+          <Variant key={value} label={label}>
+            <Card size={value}>
               <CardHeader title="回款进度" meta="数据截至 10:30" />
               <CardBody>
                 <p className="text-body text-ink-soft">本月已回款 68%。</p>
@@ -99,7 +103,7 @@ function VariantDemo() {
   return (
     <Demo title="变体">
       <StateGrid columns={3}>
-        <Variant label="待处理(attention)">
+        <Variant label="待处理强调">
           <Card tone="attention">
             <CardHeader title="逾期应收" count={4} />
             <CardBody>
@@ -107,7 +111,7 @@ function VariantDemo() {
             </CardBody>
           </Card>
         </Variant>
-        <Variant label="悬停上浮(interactive,仅视觉)">
+        <Variant label="悬停上浮">
           <Card interactive>
             <CardHeader title="客户档案" actions={[{ key: "open", label: "打开" }]} />
             <CardBody>
@@ -115,7 +119,7 @@ function VariantDemo() {
             </CardBody>
           </Card>
         </Variant>
-        <Variant label="贴边(Card flush + CardBody flush)">
+        <Variant label="贴边无内边距">
           <Card flush>
             <CardHeader title="最近更新" />
             <CardBody flush>
@@ -154,9 +158,9 @@ const INSET_TABS = [
 function InsetDemo() {
   const [kind, setKind] = useState("category");
   return (
-    <Demo title="贴边卡片里的页签(inset)" description={`TabList inset 补水平内边距,TabPanel inset="xy" 是有内边距的正文;面板里的 Section 标题只缩进一次。页签条 + 筛选同一行用 CardInset。`}>
+    <Demo title="贴边卡片页签">
       <StateGrid columns={2}>
-        <Variant label={`TabList inset + TabPanel inset="xy"`}>
+        <Variant label="页签与内容缩进">
           <Card size="sm" flush testId="card-inset-tabs">
             <TabList idBase="gallery-inset" aria-label="字典类型" tabs={INSET_TABS} activeKey={kind} onSelect={setKind} inset testId="card-inset-strip" />
             <TabPanel idBase="gallery-inset" activeKey={kind} inset="xy" testId="card-inset-panel">
@@ -166,7 +170,7 @@ function InsetDemo() {
             </TabPanel>
           </Card>
         </Variant>
-        <Variant label="CardInset:页签条 + 筛选一行">
+        <Variant label="页签与筛选同行">
           <Card size="sm" flush>
             <CardInset className="flex items-center justify-between gap-3" testId="card-inset-row">
               <div className="min-w-0 flex-1">
@@ -190,8 +194,8 @@ function ClickableDemo() {
   const [started, setStarted] = useState(0);
   return (
     <Demo
-      title="整卡可点(href / onClick)"
-      description={`点卡片空白处打开详情;内部操作独立响应。Tab 到标题时卡片外圈出现焦点环,鼠标点击不留环。${opened ? `已打开:${opened}` : ""}`}
+      title="整卡可点"
+      description={opened ? `已打开：${opened}` : "点空白处打开详情，内部操作独立响应。"}
       testId="card-clickable"
     >
       <CardGrid columns={2}>
@@ -214,7 +218,7 @@ function ClickableDemo() {
           </h3>
           <CardBody>
             <p className="text-body text-ink-soft">
-              标题不用 CardHeader 时放 CardTitleLink。
+              涵盖账号安全、数据分级与钓鱼邮件识别。
               <CardAction as="span">
                 <a href="#/card?opened=大纲" className="ml-1 text-action-ink hover:underline">
                   查看大纲
@@ -234,9 +238,9 @@ function ClickableDemo() {
 /** 对照:没有内部操作的指标卡用 StatCard href(整块包成链接),不用 Card href。 */
 function WholeLinkDemo() {
   return (
-    <Demo title="对照:整块链接(StatCard href)" description="卡内没有其他链接 / 按钮时用;整块就是一个链接,不能再放内部操作。">
+    <Demo title="整块指标链接">
       <StateGrid columns={3}>
-        <Variant label="StatCard href">
+        <Variant label="整卡链接">
           <StatCard label="待审批" value={3} unit="条" href="#/card?opened=待审批" />
         </Variant>
       </StateGrid>
@@ -249,7 +253,7 @@ function StateDemo() {
   return (
     <Demo title="状态">
       <StateGrid columns={3}>
-        <Variant label="空">
+        <Variant label="暂无数据">
           <Card>
             <CardHeader title="待办" count={0} empty="暂无待办" />
           </Card>
@@ -263,12 +267,12 @@ function StateDemo() {
             />
             <CardBody>
               <p className="break-words text-body text-ink-soft">
-                标题带只占一行,超长标题截断;正文自然换行,不撑破卡片宽度。
+                本季度华东区整体回款进度良好，两家重点客户账期临近，需提前跟进。
               </p>
             </CardBody>
           </Card>
         </Variant>
-        <Variant label="正文滚动(scroll)">
+        <Variant label="正文滚动">
           <div className="h-56">
             <Card>
               <CardHeader title="操作日志" />
@@ -292,16 +296,16 @@ function StateDemo() {
  */
 function DetailCardDemo() {
   return (
-    <Demo title="详情卡" description="贴边卡片里名值清单 / 短文缺省缩进,表格传 bodyFlush 才出血。空卡是标题行一行弱化「暂无…」。标题动作同一规格小文字按钮,超过 2 个或窄卡剩余宽度不够时收进「⋯」。" testId="card-detail">
+    <Demo title="详情卡" testId="card-detail">
       <StateGrid columns={2}>
-        <Variant label="正文缩进(缺省)">
+        <Variant label="正文缩进">
           <Card flush testId="card-detail-inset">
             <Section title="概要" flush>
               <DescriptionList layout="inline" size="sm" items={[{ key: "code", label: "内部型号", value: "M-10" }, { key: "kind", label: "类别", value: "标准组件" }]} />
             </Section>
           </Card>
         </Variant>
-        <Variant label="表格出血 bodyFlush">
+        <Variant label="表格贴边">
           <Card flush testId="card-detail-bleed">
             <Section title="版本" bodyFlush flush>
               <table className="w-full text-body">
@@ -321,7 +325,7 @@ function DetailCardDemo() {
             </Section>
           </Card>
         </Variant>
-        <Variant label="空卡一行 + 动作溢出">
+        <Variant label="空状态与溢出菜单">
           <Card testId="card-detail-empty">
             <CardHeader
               title="账期与额度"
@@ -341,7 +345,7 @@ function DetailCardDemo() {
             </Card>
           </div>
         </Variant>
-        <Variant label="次要链接 caption">
+        <Variant label="次要链接">
           <Card>
             <CardHeader title="审批记录" />
             <CardBody>
@@ -357,24 +361,24 @@ function DetailCardDemo() {
 
 function SourceLineDemo() {
   return (
-    <Demo title="口径行 SourceLine" description="CardFooter 里放口径 · 样本 · 日期 · 来源,caption 淡色、自动换行不截断;可带「查看口径」链接。没有内容时不渲染。">
+    <Demo title="口径来源行">
       <StateGrid columns={2}>
-        <Variant label="口径 + 日期 + 来源 + 链接">
+        <Variant label="完整口径行">
           <Card>
             <CardHeader title="翻译正确率" />
             <CardBody>
               <p className="text-body text-ink-soft">三个候选模型的盲审结果。</p>
             </CardBody>
             <CardFooter>
-              <SourceLine basis="盲审" sample={200} asOf="2026-11-05" source="eval-demo" href="#/card?basis" testId="card-source-line" />
+              <SourceLine basis="盲审" sample={200} asOf="2026-11-05" source="评测平台" href="#/card?basis" testId="card-source-line" />
             </CardFooter>
           </Card>
         </Variant>
-        <Variant label="窄卡片自动换行">
+        <Variant label="窄卡自动换行">
           <div className="max-w-60">
             <Card>
               <CardBody>
-                <p className="text-body text-ink-soft">长来源名换行,不截断。</p>
+                <p className="text-body text-ink-soft">本月实收 128.6 万元，较上月增长 8.4%。</p>
               </CardBody>
               <CardFooter>
                 <SourceLine basis="按到账日期统计,不含退款与坏账冲回" asOf="2026-11-05" source="财务系统月度汇总" />
@@ -391,8 +395,8 @@ function StatusAndCollapsibleDemo() {
   const [controlledOpen, setControlledOpen] = useState(false);
   return (
     <Demo
-      title="标题栏最右状态(status)与可折叠卡片"
-      description="CardHeader status 排在最右侧 actions 紧左侧、永不进「⋯」;Card collapsible 点击标题区展开/收起,右侧状态与按钮独立可点,收起时不画底线。"
+      title="状态与可折叠"
+      description="点击标题栏展开或收起，右侧状态与按钮独立。"
       testId="card-collapsible-demo"
     >
       <div className="flex flex-col gap-4">
@@ -408,7 +412,7 @@ function StatusAndCollapsibleDemo() {
         </Card>
         <Card collapsible open={controlledOpen} onOpenChange={setControlledOpen} testId="card-approval-pending">
           <CardHeader
-            title="审批记录(受控)"
+            title="出库审批记录"
             status={<Badge tone="warning">审批中</Badge>}
             actions={[
               { key: "view", label: "查看", variant: "outline", onSelect: () => undefined },

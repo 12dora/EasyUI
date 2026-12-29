@@ -41,7 +41,7 @@ export default function RemoteScreenPage() {
   );
   return (
     <div data-gallery-page="remote-screen" className="flex flex-col gap-8">
-      <Demo title="远程画面" description="点击画面后可拖动、滚轮、键盘输入;移动约 30 次/秒节流,拖动时带按住的键;右键菜单不弹。">
+      <Demo title="远程画面" description="支持点击拖动、滚轮、键盘及断线遮罩。">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <RemoteScreen frame={FRAME} viewport={VIEWPORT} label="网关浏览器画面" onPointer={log.push} onWheel={log.push} onKey={log.push} overlay={overlay} testId="gallery-remote-screen" />
           <div className="flex flex-col gap-2">
@@ -54,7 +54,7 @@ export default function RemoteScreenPage() {
           </div>
         </div>
       </Demo>
-      <Demo title="等待第一帧" description="还没有画面且没有状态浮层时显示「等待画面…」。">
+      <Demo title="等待画面">
         <div className="max-w-md">
           <RemoteScreen frame={null} viewport={VIEWPORT} testId="gallery-remote-screen-empty" />
         </div>

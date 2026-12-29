@@ -59,22 +59,22 @@ function CreateAction() {
           createAction={{ label: "新建收货地点", onClick: () => setCreated((count) => count + 1) }}
         />
       </Field>
-      <span className="text-caption text-ink-faint">点击「新建收货地点」:关下拉并回调,不选中选项(已点 {created} 次)</span>
+      {created > 0 ? <span className="text-caption text-ink-faint">已新建 {created} 项</span> : null}
     </div>
   );
 }
 
 export function ParentScopeDemo() {
   return (
-    <Demo title="父字段依赖 / 新建入口 / 只读" description="parentValue:父空禁用、换父清空、唯一候选自动选;createAction 取代宿主手写 popupRender;readOnly 是正文色只读展示,不是禁用。">
+    <Demo title="联动、新建与只读">
       <StateGrid columns={2}>
-        <Variant label="parentValue(区域 → 客户)">
+        <Variant label="父字段联动">
           <ParentCustomer />
         </Variant>
-        <Variant label="createAction(下拉底部新建)">
+        <Variant label="下拉底部新建">
           <CreateAction />
         </Variant>
-        <Variant label="readOnly(客户由入口固定)">
+        <Variant label="只读">
           <Field label="客户">
             <FieldSelect testId="readonly-customer" value="c-001" options={[{ value: "c-001", label: "星河物流" }]} readOnly />
           </Field>

@@ -45,8 +45,8 @@ export default function EnterpriseUsageHostTabPage() {
   return (
     <div data-gallery-page="enterprise-usage-host-tab" className="flex flex-col gap-8">
       <Demo
-        title="宿主页签:筛选与周期同一行"
-        description="UsagePeriodHeader 的 filters:宿主的角色 / 人员选择与周期条放进同一个筛选条;useUsagePeriod({ defaultDays: &quot;7&quot; }) 让该页签缺省近 7 天(缺省值不写地址栏)。"
+        title="筛选与周期同行"
+        description="将自定义筛选器与统计周期并排，默认近 7 天。"
       >
         <HostTabHeader />
       </Demo>

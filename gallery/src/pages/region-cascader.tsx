@@ -1,7 +1,7 @@
 "use client";
 
 import { Field } from "@easy-enterprise/ui";
-import { AddressPicker, RegionCascader, chinaRegionPathNames, findChinaCity, findChinaCounty, findChinaProvince, isSingleLevelRegion, type RegionValue } from "@easy-enterprise/ui/antd";
+import { AddressPicker, RegionCascader, findChinaCity, findChinaCounty, findChinaProvince, type RegionValue } from "@easy-enterprise/ui/antd";
 import { useState } from "react";
 
 import { Demo, StateGrid, Variant } from "../demo";
@@ -14,10 +14,6 @@ import { fakeSearch } from "./address-picker-parts";
 
 const search = fakeSearch();
 
-function valueText(value: RegionValue | null): string {
-  return value ? JSON.stringify(value) : "未选择";
-}
-
 /** 所选的区县,没有取市,再没有取省:地址搜索的范围。 */
 function scopeOf(value: RegionValue | null) {
   const region = findChinaCounty(value?.[2]) ?? findChinaCity(value?.[1]) ?? findChinaProvince(value?.[0]);
@@ -27,14 +23,11 @@ function scopeOf(value: RegionValue | null) {
 function BasicDemo() {
   const [value, setValue] = useState<RegionValue | null>(null);
   return (
-    <Demo title="省 → 市" description="选省后城市只列该省的市;换省清掉已选的市;可按名称、简称或代码搜索(试试「内蒙」「南京」)。直辖市、香港、澳门、台湾选省级后城市自动等于它自己并禁用。">
+    <Demo title="省市级联" description="按省筛选城市，支持名称、简称与代码搜索。">
       <div className="ui-stack max-w-md">
         <Field label="所在地区">
           <RegionCascader value={value} onChange={setValue} testId="region-cascader-basic" />
         </Field>
-        <span className="text-caption text-ink-faint" data-test-id="region-cascader-value">
-          {valueText(value)}{value ? ` · ${chinaRegionPathNames(value).join(" / ")}${isSingleLevelRegion(value[0]) ? "(单级地区)" : ""}` : ""}
-        </span>
       </div>
     </Demo>
   );
@@ -44,7 +37,7 @@ function ScopedAddressDemo() {
   const [region, setRegion] = useState<RegionValue | null>(["320000", "320100"]);
   const [address, setAddress] = useState("");
   return (
-    <Demo title="限定地址搜索范围" description="地址选择器的 region 取所选的市(没有市取省),原样交给 search;输入框占位写明范围。下例搜「示例」,换市后建议随之变化。">
+    <Demo title="联动地址搜索" description="将所选省市同步为下方地址搜索范围。">
       <div className="ui-stack max-w-md">
         <Field label="所在地区">
           <RegionCascader value={region} onChange={(next) => { setRegion(next); setAddress(""); }} nameStyle="short" testId="region-cascader-scoped" />
@@ -60,14 +53,11 @@ function ScopedAddressDemo() {
 function WaybillDemo() {
   const [value, setValue] = useState<RegionValue | null>(["310000", "310000", "310115"]);
   return (
-    <Demo title="三级:省 → 市 → 区县(levels=3)" description="区县选填,数据在单独的模块里,用到时才加载。直辖市的区就是第三级(上海 → 浦东新区);东莞、中山等不设区的市和省直辖县级没有区县可选。">
+    <Demo title="省市区三级" description="支持三级区县选择，直辖市自动跳过市级。">
       <div className="ui-stack max-w-xl">
         <Field label="运单目的地">
           <RegionCascader levels={3} value={value} onChange={setValue} testId="region-cascader-levels3" />
         </Field>
-        <span className="text-caption text-ink-faint" data-test-id="region-cascader-levels3-value">
-          {valueText(value)}{value ? ` · ${chinaRegionPathNames(value).join(" / ")}` : ""}
-        </span>
       </div>
     </Demo>
   );
@@ -77,16 +67,16 @@ function StatesDemo() {
   return (
     <Demo title="状态">
       <StateGrid columns={2}>
-        <Variant label="已选(省 + 市)">
+        <Variant label="已选省市">
           <RegionCascader value={["320000", "320100"]} testId="region-cascader-filled" />
         </Variant>
-        <Variant label="直辖市(城市自动等于省级,禁用)">
+        <Variant label="直辖市">
           <RegionCascader value={["310000"]} testId="region-cascader-municipality" />
         </Variant>
-        <Variant label="省直辖县级(济源市在河南省下)">
+        <Variant label="省直辖县级">
           <RegionCascader value={["410000", "419001"]} testId="region-cascader-county-city" />
         </Variant>
-        <Variant label="三级:不设区的市(东莞,区县禁用)">
+        <Variant label="不设区的市">
           <RegionCascader levels={3} value={["440000", "441900"]} testId="region-cascader-no-county" />
         </Variant>
         <Variant label="禁用">
@@ -97,7 +87,7 @@ function StatesDemo() {
             <RegionCascader testId="region-cascader-error" />
           </Field>
         </Variant>
-        <Variant label="英文">
+        <Variant label="English">
           <RegionCascader locale="en" testId="region-cascader-en" />
         </Variant>
       </StateGrid>

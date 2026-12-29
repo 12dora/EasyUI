@@ -94,7 +94,7 @@ function FullDemo() {
   const attachments = useAttachmentStore();
   const labelId = useId();
   return (
-    <Demo title="完整工具条" description="标题、列表、引用、代码、链接、图片(粘贴 / 拖入 / 按钮上传)、表格。">
+    <Demo title="完整工具条">
       <div className="flex flex-col gap-4 ws-xl:flex-row">
         <div className="min-w-0 flex-1">
           <span id={labelId} className="sr-only">
@@ -130,7 +130,7 @@ function BasicDemo() {
   const [value, setValue] = useState(NOTE);
   const id = useId();
   return (
-    <Demo title="精简工具条" description="业务表单用 RICH_TEXT_BASIC_CONTROLS_HIDDEN 去掉行内代码、代码块、表格、分隔线。">
+    <Demo title="精简工具条" description="隐藏代码与表格按钮，适合表单备注。">
       <div className="max-w-2xl">
         <Field label="跟进备注" htmlFor={id} hint="支持加粗、列表与链接。">
           <RichMarkdownEditor
@@ -154,7 +154,7 @@ function ReadOnlyDemo() {
   const [readOnly, setReadOnly] = useState(true);
   const [value, setValue] = useState(MINUTES);
   return (
-    <Demo title="只读阅读态" description="提交后的内容以文档样式展示:无工具条、无边框,高度随内容;可在运行时切换。">
+    <Demo title="只读阅读态">
       <div className="flex flex-col gap-3">
         <Switch checked={readOnly} onChange={setReadOnly} label="只读" data-test-id="rte-readonly-toggle" />
         <RichMarkdownEditor value={value} onChange={setValue} labels={LABELS} readOnly={readOnly} aria-label="会议纪要" testId="rte-readonly" />
@@ -169,13 +169,13 @@ function StateDemo() {
   return (
     <Demo title="状态">
       <StateGrid columns={3}>
-        <Variant label="空(占位文字)">
+        <Variant label="空状态">
           <RichMarkdownEditor value={empty} onChange={setEmpty} labels={LABELS} placeholder="输入审批意见" minHeight="8rem" hiddenControls={RICH_TEXT_BASIC_CONTROLS_HIDDEN} aria-label="审批意见" testId="rte-empty" />
         </Variant>
         <Variant label="禁用">
           <RichMarkdownEditor value={NOTE} onChange={() => undefined} labels={LABELS} disabled minHeight="8rem" hiddenControls={RICH_TEXT_BASIC_CONTROLS_HIDDEN} aria-label="跟进备注" testId="rte-disabled" />
         </Variant>
-        <Variant label="长内容(maxHeight 滚动)">
+        <Variant label="长内容滚动">
           <RichMarkdownEditor value={long} onChange={setLong} labels={LABELS} minHeight="8rem" maxHeight="12rem" hiddenControls={RICH_TEXT_BASIC_CONTROLS_HIDDEN} aria-label="跟进事项" testId="rte-long" />
         </Variant>
       </StateGrid>
@@ -186,7 +186,7 @@ function StateDemo() {
 function FillDemo() {
   const [value, setValue] = useState(NOTE);
   return (
-    <Demo title="撑满容器" description={'height="fill":编辑器吃掉父级 flex 列的剩余高度,适合弹窗与详情页正文。'}>
+    <Demo title="撑满容器">
       <div className="flex h-80 max-w-2xl flex-col gap-2 border border-ink/10 p-3">
         <span className="text-caption text-ink-soft">工作日志正文</span>
         <RichMarkdownEditor

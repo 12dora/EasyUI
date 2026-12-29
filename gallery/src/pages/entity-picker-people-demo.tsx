@@ -31,7 +31,7 @@ const loadPeople: EntityLoad<Person> = async (query) => {
 export function PersonPickerDemo() {
   const [value, setValue] = useState<string | null>(null);
   return (
-    <Demo title="人员选择预设" description="PERSON_PICKER_DISPLAY:试试「wxm」(首字母)、「zhang」(全拼)、「明」。">
+    <Demo title="人员选择预设" description="支持姓名、全拼和首字母搜索，并展示所属团队。">
       <div className="ui-stack max-w-md">
         <Field label="人员">
           <EntityPicker<Person> testId="person-picker" {...PERSON_PICKER_DISPLAY} load={loadPeople} value={value} onChange={(next) => setValue(next)} labels={LABELS} />

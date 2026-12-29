@@ -77,7 +77,7 @@ export default function InlineEditCellPage() {
     <div data-gallery-page="inline-edit-cell" className="flex flex-col gap-8">
       <Demo
         title="格子就地编辑"
-        description="InlineEditCell:读态是值 + 行尾「修改」;编辑态在同一位置换成 24px 输入框,「修改」原位换成「保存」「取消」,行高不跳。Enter 保存,Esc 只取消这一格,失焦不保存;保存失败留在编辑态,错误挂在输入框上(悬停 / 聚焦看原文)。放进 InlineEditScope 时一张表同一时间只有一格在编辑。别人生成的行(第 3 行)只读。"
+        description="在表格内直接修改，回车保存。"
         testId="inline-edit-cell"
       >
         <Card flush>

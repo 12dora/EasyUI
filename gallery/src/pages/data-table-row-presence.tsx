@@ -56,7 +56,7 @@ export function RowMotionDemo() {
   return (
     <Demo
       title="行动画"
-      description="rowMotion:移出的行原位淡出后再移除,其余行平移补位;新加的行淡入(首屏、翻页不播);flash 让状态变了的行闪一次。缺省关闭。"
+      description="新增、移出和状态变化时有动效提示。"
       testId="data-table-row-presence"
     >
       <StateGrid columns={2}>
@@ -67,7 +67,7 @@ export function RowMotionDemo() {
             </CardBody>
           </Card>
         </Variant>
-        <Variant label="卡片(紧凑版式)">
+        <Variant label="手机卡片">
           <div className="max-w-sm">
             <CompactLayoutProvider compact>
               <PresenceTable testId="contracts-presence-cards" />

@@ -16,7 +16,7 @@ const CASES: { status: FreshnessStatus; label: string; at: string; hint?: string
 export default function FreshnessBadgePage() {
   return (
     <div data-gallery-page="freshness-badge" className="flex flex-col gap-8">
-      <Demo title="状态" description="相对时间在屏幕上，绝对时间在说明浮层。实时状态默认不显示时间。">
+      <Demo title="状态" description="展示相对时间，悬停查看绝对时间与说明。">
         <StateGrid columns={4}>
           {CASES.map((item) => (
             <Variant key={item.status} label={item.label}>
@@ -25,10 +25,10 @@ export default function FreshnessBadgePage() {
           ))}
         </StateGrid>
       </Demo>
-      <Demo title="English">
+      <Demo title="英文文案">
         <StateGrid columns={4}>
           {CASES.map((item) => (
-            <Variant key={item.status} label={item.status}>
+            <Variant key={item.status} label={item.label}>
               <FreshnessBadge status={item.status} at={item.at} now={NOW} locale="en" />
             </Variant>
           ))}

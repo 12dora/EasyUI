@@ -20,22 +20,22 @@ function WorkspaceDemo() {
   const [viewer] = useState(() => createAuthorizationAdapter());
   const [failing] = useState(() => createAuthorizationAdapter({ failLoad: true }));
   return (
-    <Demo title="授权工作台" description="管理员看到完整目录、用户授权与密钥;非管理员只看业务状态。">
+    <Demo title="授权工作台">
       <div className="flex flex-col gap-8">
-        <Variant label="管理员 · 全部">
+        <Variant label="管理员">
           <EnterpriseAuthorizationWorkspace adapter={manager} labels={LABELS} locale="zh-CN" timeZone="Asia/Shanghai" />
         </Variant>
         <StateGrid columns={2}>
-          <Variant label="非管理员 · 仅权限服务">
+          <Variant label="只读成员">
             <EnterpriseAuthorizationWorkspace adapter={viewer} labels={LABELS} locale="zh-CN" canManage={false} section="authorization" />
           </Variant>
-          <Variant label="仅工作账号身份">
+          <Variant label="仅工作账号">
             <EnterpriseAuthorizationWorkspace adapter={viewer} labels={LABELS} locale="zh-CN" section="identity" />
           </Variant>
-          <Variant label="加载失败 · 内联">
+          <Variant label="加载失败内联">
             <EnterpriseAuthorizationWorkspace adapter={failing} labels={LABELS} locale="zh-CN" />
           </Variant>
-          <Variant label="加载失败 · toast 模式">
+          <Variant label="加载失败浮层">
             <EnterpriseAuthorizationWorkspace adapter={failing} labels={LABELS} locale="zh-CN" feedbackMode="toast" />
           </Variant>
         </StateGrid>
@@ -53,7 +53,7 @@ const KEYS: readonly EnterpriseDescriptorKey[] = [
 function DescriptorKeysDemo() {
   const [items, setItems] = useState<readonly EnterpriseDescriptorKey[]>(KEYS);
   return (
-    <Demo title="应用信息密钥表" description="停用 / 删除就地生效;窄屏横向滚动,不撑破页面。">
+    <Demo title="应用信息密钥表">
       <StateGrid columns={2}>
         <Variant label="有数据">
           <EnterpriseDescriptorKeysTable
@@ -63,7 +63,7 @@ function DescriptorKeysDemo() {
             onDelete={(item) => setItems((current) => current.filter((key) => key.id !== item.id))}
           />
         </Variant>
-        <Variant label="空">
+        <Variant label="暂无数据">
           <EnterpriseDescriptorKeysTable items={[]} labels={LABELS} onToggle={() => undefined} onDelete={() => undefined} />
         </Variant>
       </StateGrid>
@@ -75,7 +75,7 @@ export default function EnterpriseAuthzPage() {
   return (
     <div data-gallery-page="enterprise-authz" className="flex flex-col gap-8">
       <WorkspaceDemo />
-      <Demo title="工作台骨架" description="首帧占位,高度与工作台首屏一致。">
+      <Demo title="工作台加载占位">
         <EnterpriseAuthorizationWorkspaceSkeleton />
       </Demo>
       <DescriptorKeysDemo />

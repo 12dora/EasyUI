@@ -11,7 +11,7 @@ export function OverlayMotionDemo() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
   return (
-    <Demo title="浮层" description="对话框、弹层、提示跟随档位;关闭档关闭即卸载,轻量档时长缩短。">
+    <Demo title="浮层动效">
       <div className="flex flex-wrap items-start gap-2">
         <Button size="xs" variant="ghost" testId="motion-dialog-open" onClick={() => setDialogOpen(true)}>
           对话框

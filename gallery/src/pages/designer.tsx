@@ -113,7 +113,7 @@ function Inspector({ demo }: { demo: ReturnType<typeof useDesignerDemo> }) {
         </Field>
       </InspectorSection>
       <InspectorSection title="高级" collapsible defaultOpen={false} testId="designer-demo-advanced">
-        <p className="text-caption text-ink-faint">提交后可撤回、允许代填等开关放在这里。</p>
+        <p className="text-caption text-ink-faint">支持提交后撤回与指定代填人。</p>
       </InspectorSection>
     </>
   );
@@ -128,7 +128,7 @@ function Preview({ title, fields }: { title: string; fields: readonly DemoField[
           <FormGrid>
             {fields.map((field) => (
               <Field key={field.key} label={field.label || "（未命名字段）"}>
-                <Input placeholder="填写人在这里输入" />
+                <Input placeholder="请输入" />
               </Field>
             ))}
           </FormGrid>
@@ -203,7 +203,7 @@ export default function DesignerPage() {
     <div data-gallery-page="designer" className="flex flex-col gap-8">
       <Demo
         title="全屏设计器"
-        description="盖住外壳并让外壳不可交互(模态层，读屏名取 aria-label);Esc 不关闭。先加载，再进三栏；「预览」切到单栏，返回编辑时画布与属性状态保留。点「N 个问题」跳到第一个问题，有问题的属性分组不能折上。"
+        description="含加载、失败重试、三栏编辑与单栏预览切换。"
         testId="designer-open"
       >
         <div className="flex gap-2">
@@ -216,16 +216,16 @@ export default function DesignerPage() {
         </div>
         {open ? <DesignerDemo failFirst={open === "fail"} onClose={() => setOpen(null)} /> : null}
       </Demo>
-      <Demo title="属性分组" description="普通小标题、可折叠、强制展开。" testId="designer-sections">
+      <Demo title="属性分组" testId="designer-sections">
         <Card flush className="max-w-[22rem]">
           <InspectorSection title="基本">
-            <p className="text-body text-ink">始终展开</p>
+            <p className="text-body text-ink">字段名称：采购金额</p>
           </InspectorSection>
           <InspectorSection title="显示规则" collapsible defaultOpen={false}>
-            <p className="text-body text-ink">点标题展开 / 收起</p>
+            <p className="text-body text-ink">金额大于 10,000 时显示审批说明</p>
           </InspectorSection>
           <InspectorSection title="校验" collapsible defaultOpen={false} forceOpen>
-            <p className="text-body text-[rgb(var(--signal-ink))]">有问题时强制展开</p>
+            <p className="text-body text-[rgb(var(--signal-ink))]">请填写字段名称</p>
           </InspectorSection>
         </Card>
       </Demo>

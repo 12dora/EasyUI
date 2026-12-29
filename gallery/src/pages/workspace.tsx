@@ -28,7 +28,7 @@ function FillBody() {
       <div className="min-h-0 flex-1 overflow-y-auto bg-paper-deep p-4">
         <Card>
           <CardBody>
-            <p className="text-body text-ink">锁一屏:页面自己安排顶部条与滚动区,外框不滚动。</p>
+            <p className="text-body text-ink">以下哪项属于企业内部控制的基本要素？请选择最符合的一项。</p>
           </CardBody>
         </Card>
       </div>
@@ -40,7 +40,7 @@ function PrintBody() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-3 p-6">
       <div className="border border-hairline bg-paper p-6">
-        <p className="text-body text-ink">按内容增高,画布底色;打印时去掉最小高度与底色。</p>
+        <p className="text-body text-ink">2026 年第三季度合同履约汇总表 · 华东大区，共计 18 份。</p>
       </div>
     </div>
   );
@@ -49,19 +49,16 @@ function PrintBody() {
 export default function WorkspacePage() {
   return (
     <div className="flex flex-col gap-10">
-      <Demo
-        title="WorkspaceFrame"
-        description="没有侧栏 / 顶栏 / 页脚的已认证页面。身份门与 antd Provider 留在宿主外层;独立页面里根 main 登记为工作区所有者;嵌在外壳 / 预览舞台里降级为 div。"
-      >
+      <Demo title="无外框工作区" description="提供全屏填充与打印预览两种无外框页面模式。">
         <StateGrid columns={2}>
-          <Variant label='kind="fill"(答题、全屏编辑)'>
+          <Variant label="全屏填充">
             <Stage testId="workspace-fill-stage">
               <WorkspaceFrame kind="fill" testId="workspace-fill">
                 <FillBody />
               </WorkspaceFrame>
             </Stage>
           </Variant>
-          <Variant label='kind="print"(打印预览,动效缺省 none)'>
+          <Variant label="打印预览">
             <Stage testId="workspace-print-stage">
               <WorkspaceFrame kind="print" testId="workspace-print">
                 <PrintBody />
@@ -70,16 +67,16 @@ export default function WorkspacePage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="手机宽度(390)" description="外框不加边距、不改断点;顶部条与滚动区随页面收窄。">
+      <Demo title="手机宽度">
         <StateGrid columns={2}>
-          <Variant label='kind="fill" · 390'>
+          <Variant label="全屏填充">
             <Stage testId="workspace-fill-phone-stage" className="max-w-[390px]">
               <WorkspaceFrame kind="fill" testId="workspace-fill-phone">
                 <FillBody />
               </WorkspaceFrame>
             </Stage>
           </Variant>
-          <Variant label='kind="print" · 390'>
+          <Variant label="打印预览">
             <Stage testId="workspace-print-phone-stage" className="max-w-[390px]">
               <WorkspaceFrame kind="print" testId="workspace-print-phone">
                 <PrintBody />

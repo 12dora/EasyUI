@@ -122,7 +122,7 @@ function ToggleActionsDemo() {
   };
   return (
     <div className="flex flex-col gap-2">
-      <Checkbox label="显示导航条(奇数条有「定位」)" checked={shown} onChange={(event) => setShown(event.target.checked)} testId="record-navigator-toggle-toggle" />
+      <Checkbox label="显示动态导航条" checked={shown} onChange={(event) => setShown(event.target.checked)} testId="record-navigator-toggle-toggle" />
       <div className="flex gap-2">
         <Button size="sm" onClick={switchQueue} testId="record-navigator-toggle-switch">
           换队列
@@ -190,24 +190,18 @@ function CompactDemo({ locale }: { locale: "zh-CN" | "en" }) {
 
 function BasicDemo() {
   const sequence = useSequence(RECORDS.length);
-  const [returned, setReturned] = useState(0);
   return (
-    <div className="flex flex-col gap-2">
-      <RecordNavigator
-        placement="inline"
-        testId="record-navigator-basic"
-        counter={`${sequence.index + 1} / ${RECORDS.length}`}
-        position={positionOf(sequence.index)}
-        label="待处理合同"
-        caption={RECORDS[sequence.index]}
-        onPrev={sequence.onPrev}
-        onNext={sequence.onNext}
-        onReturn={() => setReturned(returned + 1)}
-      />
-      <p className="text-caption text-ink-faint" data-test-id="record-navigator-returned">
-        返回次数:{returned}
-      </p>
-    </div>
+    <RecordNavigator
+      placement="inline"
+      testId="record-navigator-basic"
+      counter={`${sequence.index + 1} / ${RECORDS.length}`}
+      position={positionOf(sequence.index)}
+      label="待处理合同"
+      caption={RECORDS[sequence.index]}
+      onPrev={sequence.onPrev}
+      onNext={sequence.onNext}
+      onReturn={() => undefined}
+    />
   );
 }
 
@@ -220,8 +214,8 @@ function LongTextDemo() {
       testId="record-navigator-long"
       counter={`${sequence.index + 1} / 412`}
       position={`第 ${Math.floor(sequence.index / 20) + 1} 页第 ${(sequence.index % 20) + 1} 个`}
-      label="一个名称很长的待处理队列名称"
-      caption={sequence.index % 2 === 0 ? LONG_NAME : "短名称"}
+      label="华东区待复核重点采购合同队列"
+      caption={sequence.index % 2 === 0 ? LONG_NAME : "采购单"}
       onPrev={sequence.onPrev}
       onNext={sequence.onNext}
       onReturn={() => undefined}
@@ -262,7 +256,7 @@ function CardFooterDemo() {
   const sequence = useSequence(RECORDS.length);
   return (
     <div className="flex flex-col gap-3">
-      <Checkbox label="显示悬浮导航条(滚到页面最底看让位)" checked={shown} onChange={(event) => setShown(event.target.checked)} />
+      <Checkbox label="显示悬浮导航条" checked={shown} onChange={(event) => setShown(event.target.checked)} />
       <Card testId="record-navigator-card">
         <div className="flex flex-col gap-2">
           <p className="text-body font-semibold text-ink">客户资料(编辑中)</p>
@@ -295,12 +289,12 @@ function CardFooterDemo() {
 export default function RecordNavigatorPage() {
   return (
     <div data-gallery-page="record-navigator" className="flex flex-col gap-8">
-      <Demo title="逐条导航条" description="按钮在最左,换记录时位置不变;← / → 键翻动(焦点在输入框、弹层或模态层里时不响应);第一条 / 最后一条时对应按钮置灰。" testId="record-navigator">
-        <Variant label="原位(inline)">
+      <Demo title="基础导航" description="支持按钮与方向键切换上一条和下一条。" testId="record-navigator">
+        <Variant label="原位嵌入">
           <BasicDemo />
         </Variant>
       </Demo>
-      <Demo title="紧凑档(单行)" description="size=&quot;compact&quot;:只有按钮、计数与位置一行时用,宽度随内容、上限更窄;位置用 RecordNavigatorPosition 分段呈现,数字突出、词弱化、段间一个小间隔点。" testId="record-navigator-compact-demo">
+      <Demo title="紧凑单行" testId="record-navigator-compact-demo">
         <div className="flex flex-col gap-3">
           <Variant label="中文">
             <CompactDemo locale="zh-CN" />
@@ -310,36 +304,32 @@ export default function RecordNavigatorPage() {
           </Variant>
         </div>
       </Demo>
-      <Demo title="长文本与动作槽" description="计数、位置、记录名长短变化时宽度与按钮都不动(计数 / 位置按总数位数占位,记录名定宽槽);记录名与队列名超出就截断,悬停看全文。" testId="record-navigator-long-demo">
+      <Demo title="长文本与操作" description="切换记录时宽度与按钮位置保持稳定。" testId="record-navigator-long-demo">
         <LongTextDemo />
       </Demo>
-      <Demo
-        title="行数:自动 / 始终一行 / 始终两行"
-        description="layout=&quot;auto&quot;(缺省)放得下一行、放不下副组整组换行;single 始终一行,窄时依次收队列名、位置、截断记录名;stacked 始终两行。"
-        testId="record-navigator-layout-demo"
-      >
+      <Demo title="单行与双行布局" testId="record-navigator-layout-demo">
         <div className="flex flex-col gap-3">
-          <Variant label="single">
+          <Variant label="始终单行">
             <QueueBar testId="record-navigator-single" layout="single" placement="inline" />
           </Variant>
-          <Variant label="stacked">
+          <Variant label="始终双行">
             <QueueBar testId="record-navigator-stacked" layout="stacked" placement="inline" />
           </Variant>
         </div>
       </Demo>
-      <Demo title="核对条(悬浮,紧凑档)" description="上一家 / 下一家 + 计数 + 第 N 页 · 第 M 条 + 收起:一行放下,手机上位置收进读屏文字(计数悬停可见)。" testId="record-navigator-review-demo">
+      <Demo title="悬浮核对条" testId="record-navigator-review-demo">
         <ReviewDemo />
       </Demo>
-      <Demo title="队列条(悬浮,标准档)" description="主组在第 1 行最左;长说明 · 队列名 · 定位 · 返回列表作为一组,放不下时整组换到第 2 行。" testId="record-navigator-queue-demo">
+      <Demo title="悬浮队列条" testId="record-navigator-queue-demo">
         <QueueDemo />
       </Demo>
-      <Demo title="动作时有时无 + 换队列(悬浮)" description="同一队列里翻记录,排版只单向增长(变两行后翻回来不变回一行、宽度不缩);换队列或改变视口宽度时从头排版。" testId="record-navigator-toggle-demo">
+      <Demo title="切换队列" description="切换记录时，按钮位置保持不变。" testId="record-navigator-toggle-demo">
         <ToggleActionsDemo />
       </Demo>
-      <Demo title="悬浮" description="固定在视口底部居中,层级低于模态层;手机上按视口宽度收窄。第 1 行最右的「收起」把它滑到视口右边缘成小标签,点标签还原;收起状态换记录、换页面都保持。" testId="record-navigator-floating-demo">
+      <Demo title="悬浮停靠" description="固定在底部居中，可收起停靠到右侧边缘。" testId="record-navigator-floating-demo">
         <FloatingDemo />
       </Demo>
-      <Demo title="悬浮 + 卡片吸底页脚" description="导航条按几何让开吸底栏:页脚吸附在视口底时抬到它之上;滚到页面最底、页脚脱离吸附停在版权页脚之上时,同样停在「取消 / 保存」之上 1rem。" testId="record-navigator-card-demo">
+      <Demo title="避让吸底页脚" testId="record-navigator-card-demo">
         <CardFooterDemo />
       </Demo>
     </div>

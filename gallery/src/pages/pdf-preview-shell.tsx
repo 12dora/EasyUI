@@ -24,10 +24,7 @@ export function ShellFillDemo({ pdfjs }: { pdfjs: PdfjsLike }) {
   const model = useMemo(() => buildNavModel("/contracts"), []);
   const fill = tab === "pdf";
   return (
-    <Demo
-      title="外壳内全高阅读 · 页脚"
-      description="DetailPageTemplate fill + PdfPreview fill:PDF 占满页头与页脚之间的高度,外壳内容区不滚动、不越过页脚;视口过矮时模板根自身滚动,页脚仍在底边。"
-    >
+    <Demo title="外壳全高阅读" description="占满页头与页脚之间的全部高度。">
       <div className="h-[36rem] min-w-0 overflow-hidden border border-hairline [&>div]:h-full" data-test-id="pdf-shell-frame">
         <AppShell
           testId="pdf-shell"

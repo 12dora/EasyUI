@@ -56,13 +56,17 @@ const ZERO_PARTS = PARTS_A.map((s) => ({ ...s, value: 0 }));
 export default function CompositionBarsPage() {
   return (
     <div data-gallery-page="composition-bars" className="flex flex-col gap-8">
-      <Demo title="构成条" description="首帧即最终比例;刷新只过渡宽度。0 值不进轨道,图例照常列出。">
+      <Demo title="构成条" description="展示各部分占比，点击刷新查看变化。">
         <RefreshingComposition />
       </Demo>
-      <Demo title="尺寸" description="两条共用 xs / sm / md;xs 适合表格单元格。">
+      <Demo title="尺寸">
         <StateGrid columns={3}>
-          {(["xs", "sm", "md"] as const).map((size) => (
-            <Variant key={size} label={size}>
+          {([
+            { value: "xs", label: "超小" },
+            { value: "sm", label: "小号" },
+            { value: "md", label: "中号" },
+          ] as const).map(({ value: size, label }) => (
+            <Variant key={size} label={label}>
               <div className="flex flex-col gap-3">
                 <CompositionBar size={size} segments={PARTS_A} testId={`composition-size-${size}`} />
                 <CountSegmentBar size={size} segments={JOBS} legend={false} testId={`count-segment-size-${size}`} />
@@ -71,12 +75,12 @@ export default function CompositionBarsPage() {
           ))}
         </StateGrid>
       </Demo>
-      <Demo title="无动效与全 0" description={'motion="none" 直接到位;全 0 只显示中性轨道。'}>
+      <Demo title="无动效与全零">
         <StateGrid columns={3}>
-          <Variant label="motion none">
+          <Variant label="关闭动效">
             <CompositionBar segments={PARTS_A} motion="none" legend testId="composition-motion-none" />
           </Variant>
-          <Variant label="构成条全 0">
+          <Variant label="构成条全零">
             <CompositionBar segments={ZERO_PARTS} legend testId="composition-empty" />
           </Variant>
           <Variant label="手机宽度">
@@ -86,15 +90,15 @@ export default function CompositionBarsPage() {
           </Variant>
         </StateGrid>
       </Demo>
-      <Demo title="互斥计数条" description="按计数分配宽度,0 值省略;全为 0 时显示中性轨道,默认图例换成空文案,自定义图例照常显示。">
+      <Demo title="状态计数条" description="按各状态数量显示占比。">
         <StateGrid columns={3}>
           <Variant label="有计数">
             <CountSegmentBar segments={JOBS} testId="count-segment-default" />
           </Variant>
-          <Variant label="全为 0">
+          <Variant label="全为零">
             <CountSegmentBar segments={JOBS.map((s) => ({ ...s, value: 0 }))} testId="count-segment-empty" />
           </Variant>
-          <Variant label="全为 0 · 自定义图例">
+          <Variant label="全零自定义图例">
             <CountSegmentBar
               segments={JOBS.map((s) => ({ ...s, value: 0 }))}
               legend={(all) => <span className="text-caption text-ink-soft">{all.map((s) => `${s.label} ${s.value}`).join(" · ")}</span>}
