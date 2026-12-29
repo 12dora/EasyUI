@@ -1,0 +1,886 @@
+/* ==========================================================================
+   EasyUI table — antd Table companion styles
+   --------------------------------------------------------------------------
+   Import once from the host's global stylesheet, next to theme.css:
+
+     @import "@easy-enterprise/ui/table.css";
+
+   Only rules that antd's theme tokens cannot express belong here. Each rule
+   must note: (1) the antd version it targets, (2) why a token cannot express
+   it, (3) the condition under which it can be removed.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Table headers never wrap
+   1. antd version: ≥ 6.5;
+   2. not expressible as a token: there is no theme token for the header's
+      `white-space`, and a header carrying a filter/sort icon (both live in the
+      same <th> as the title) gets squeezed onto two lines;
+   3. remove when antd exposes a header-wrapping option.
+   The selector carries one class more than antd's own
+   `.ant-table-wrapper .ant-table .ant-table-thead >tr>th`, so it wins no matter
+   in which order the runtime-injected styles land. Column widths stay each
+   table's own business.
+   -------------------------------------------------------------------------- */
+.ant-table-wrapper .ant-table .ant-table-thead > tr > th.ant-table-cell {
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Pagination keeps the page numbers beside the jump ellipsis on tablets
+   1. antd version: ≥ 6.5 (verified on 6.5.2, `pagination/style` media rule on
+      `token.screenLG`). Since EasyUI aligned the antd screen tokens with
+      Tailwind (`ANTD_SCREEN_TOKEN`, screenLG = 1024) the rule hides
+      `-item-after-jump-prev` / `-item-before-jump-next` up to and including
+      1024px, so an iPad in landscape loses the page numbers next to the
+      ellipsis;
+   2. not expressible as a token: the 1024 comes from the very screen token that
+      keeps antd's breakpoints equal to Tailwind's, and antd has no option to
+      keep these items; moving `screenLG` back to 992 would undo that alignment
+      for every other antd rule that reads it (Grid, Form, List…);
+   3. remove when antd offers a Pagination prop / token for the narrow-viewport
+      item hiding, or no longer hides these items at `screenLG`.
+   Scoped to the library's own table root (`.eui-table`, DataTableShell /
+   DataTable / ClientTable); a host's raw antd Table keeps antd's behaviour.
+   From the `md` breakpoint (48rem) up: below it (phones) the
+   pagination stays compact, and DataTable shows cards there anyway. Wider than
+   1024 antd already shows these items, so the rule only changes 768–1024.
+   -------------------------------------------------------------------------- */
+@media (min-width: 48rem) {
+  .eui-table .ant-table-wrapper .ant-pagination .ant-pagination-item-after-jump-prev,
+  .eui-table .ant-table-wrapper .ant-pagination .ant-pagination-item-before-jump-next {
+    display: inline-block;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   ListPagination (card / result lists) gets the same tablet page numbers
+   1. antd version: ≥ 6.5 (same `pagination/style` media rule as above);
+   2. not expressible as a token: same reason as the table rule above;
+   3. remove when the table rule above can be removed.
+   Scoped to the `eui-list-pagination` root `ListPagination` renders.
+   -------------------------------------------------------------------------- */
+@media (min-width: 48rem) {
+  .eui-list-pagination .ant-pagination .ant-pagination-item-after-jump-prev,
+  .eui-list-pagination .ant-pagination .ant-pagination-item-before-jump-next {
+    display: inline-block;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Row motion (enter / exit / reorder / flash) for DensityTable / DataTable /
+   ClientTable / TableCards rows (pairs with src/table/row-motion.ts)
+   1. antd version: ≥ 6.5;
+   2. not expressible as a token: antd unmounts a removed <tr> at once — there
+      is no exit hook. useRowMotion keeps the removed row in the dataSource,
+      tags it `eui-row-exit` and drops it when the animation ends (or its
+      fallback timer fires); the rows below then glide up (FLIP, transform
+      only — see use-flip-layout.ts);
+   3. remove when antd ships row exit motion.
+   Cells animate on tables (transforms on <tr> are unreliable); phone cards
+   (`li`) animate themselves. Timing vars come inline from useMotion("exit").
+   An exiting row takes its open `expandedRowRender` detail row along (the
+   adjacent sibling; tree child rows get the exit class from the hook).
+   -------------------------------------------------------------------------- */
+@keyframes eui-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--easy-motion-distance, 4px) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes eui-row-exit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--easy-motion-distance, 4px) * -1));
+  }
+}
+
+/* Row-motion vars reach the cells. useRowMotion writes --easy-motion-*
+   inline on the <tr>, but the animations run on its <td>s, and theme.css
+   registers those properties with `inherits: false`. Explicit `inherit`
+   works for non-inheriting registered properties. Phone cards (`li`) carry
+   the vars themselves and are not listed. */
+.eui-row-enter > td,
+.eui-row-exit > td,
+.eui-row-flash > td {
+  --easy-motion-duration: inherit;
+  --easy-motion-distance: inherit;
+  --easy-motion-ease: inherit;
+  --easy-motion-delay: inherit;
+}
+
+.eui-row-exit {
+  pointer-events: none;
+}
+
+.eui-row-exit > td,
+li.eui-row-exit {
+  animation: eui-row-exit var(--easy-motion-duration, var(--duration-base))
+    var(--easy-motion-ease, var(--ease-press)) forwards;
+}
+
+tr.eui-row-exit + tr.ant-table-expanded-row {
+  pointer-events: none;
+}
+
+/* The detail row is a sibling, so it cannot inherit the exit row's inline
+   vars: useRowMotion writes the same exit spec onto the container as
+   --eui-row-exit-* (one source with the JS fallback timer). */
+tr.eui-row-exit + tr.ant-table-expanded-row > td {
+  --easy-motion-distance: var(--eui-row-exit-distance, 4px);
+  animation: eui-row-exit var(--eui-row-exit-duration, var(--duration-base))
+    var(--eui-row-exit-ease, var(--ease-press)) forwards;
+}
+
+/* Row enter (RowMotionOptions.enter): rows added to a list that
+   already had rows. `backwards` only, so no transform lingers on the cells.
+   Timing vars come inline from useMotion("enter"); the hook drops the class
+   on animationend (or its fallback timer). */
+.eui-row-enter > td,
+li.eui-row-enter {
+  animation: eui-row-enter var(--easy-motion-duration, var(--duration-base))
+    var(--easy-motion-ease, var(--ease-out-paper)) backwards;
+}
+
+/* State flash (RowMotionOptions.flash): a row whose state signature changed
+   lights up in the info wash once and fades back to its own background (the
+   cell's computed colour — selected / current / hover rules still apply).
+   Timing vars come inline from useMotion("state") (held longer to be seen). */
+@keyframes eui-row-flash {
+  from {
+    background-color: rgb(var(--amber-soft));
+  }
+}
+
+.eui-row-flash > td,
+li.eui-row-flash {
+  animation: eui-row-flash var(--easy-motion-duration, var(--duration-slow))
+    var(--easy-motion-ease, var(--ease-out-paper));
+}
+
+/* Row locate (`highlightRowKey` / `locateTableRow`): coming back to a list from
+   a record page, the row that was just viewed is scrolled into view and holds
+   the info wash for a moment, then fades back to its own background. The row
+   carries `data-row-locate` (set from the DOM, not through rowClassName, so
+   row motion / current-row / selection are untouched); JS drops the attribute
+   after ROW_LOCATE_MS, a little longer than this animation. Reduced motion /
+   motion level none: no animation, the wash is simply held until the attribute
+   goes away. */
+@keyframes eui-row-locate {
+  0%,
+  55% {
+    background-color: rgb(var(--amber-soft));
+  }
+}
+
+tr[data-row-locate] > td,
+li[data-row-locate] {
+  animation: eui-row-locate calc(var(--duration-slow) * 5) var(--ease-out-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  tr[data-row-locate] > td,
+  li[data-row-locate] {
+    animation: none;
+    background-color: rgb(var(--amber-soft));
+  }
+}
+
+[data-easy-motion="none"] tr[data-row-locate] > td,
+[data-easy-motion="none"] li[data-row-locate] {
+  background-color: rgb(var(--amber-soft));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eui-row-enter > td,
+  li.eui-row-enter,
+  .eui-row-flash > td,
+  li.eui-row-flash,
+  .eui-row-exit > td,
+  li.eui-row-exit,
+  tr.eui-row-exit + tr.ant-table-expanded-row > td {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Horizontal scroll edge fade + sticky-column edges (EasyUI table root only)
+   1. antd version: ≥ 6.5. rc-table toggles `.ant-table-fix-start-shadow-show`
+      / `.ant-table-fix-end-shadow-show` on `.ant-table` (from its own scroll
+      and resize handling) and `.ant-table-cell-fix-start|end-shadow-show` on
+      the edge sticky cells; antd's fixed.js draws the shadow from them. We
+      only restyle those states — no measuring, no listeners of our own;
+   2. not expressible as a token: antd's edge shadow is a fixed `colorSplit`
+      hairline that is barely visible on a white page, and there is no token
+      for its strength;
+   3. remove when antd exposes a token for the scroll shadow.
+   Scope: only under `.eui-table` (DataTableShell / DataTable / ClientTable
+   root), never a host's other antd tables. `scrollShadow={false}` adds
+   `.eui-table--flat-edges`, which switches the container fade off (sticky
+   column edges stay: they separate pinned columns from scrolled content).
+   Layer `components`: after `@layer antd` (wins over antd without
+   `!important`), before `utilities` (a host's `rowClassName` utilities still
+   win). Colours come from theme vars only.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .eui-table {
+    --eui-table-edge-shadow: rgb(var(--ink) / 0.12);
+  }
+
+  .eui-table .ant-table-container::before,
+  .eui-table .ant-table-container::after {
+    transition: box-shadow var(--duration-base, 0.2s) var(--ease-out-paper, ease-out);
+  }
+
+  /* Scroll fade: only on the side where content is hidden. A side with a
+     pinned column has its own edge (below); antd hides the container
+     pseudo there anyway (`has-fix-start|end`). */
+  .eui-table .ant-table-fix-start-shadow-show:not(.ant-table-has-fix-start) .ant-table-container::before {
+    box-shadow: inset 12px 0 10px -10px var(--eui-table-edge-shadow);
+  }
+
+  .eui-table .ant-table-fix-end-shadow-show:not(.ant-table-has-fix-end) .ant-table-container::after {
+    box-shadow: inset -12px 0 10px -10px var(--eui-table-edge-shadow);
+  }
+
+  .eui-table.eui-table--flat-edges .ant-table-container::before,
+  .eui-table.eui-table--flat-edges .ant-table-container::after {
+    box-shadow: none;
+  }
+
+  /* Sticky cells: antd already paints them with the table background
+     (`tableBg`) and the sort tint; we only make them follow the row state so
+     scrolled content never shows through (hover → selected → selected+hover),
+     and keep the sort tint on a pinned sorted column. */
+  .eui-table .ant-table-tbody > tr > td.ant-table-column-sort.ant-table-cell-fix {
+    background-color: var(--ant-table-body-sort-bg, rgb(var(--paper-deep)));
+  }
+
+  .eui-table .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix {
+    background-color: var(--ant-table-row-hover-bg, rgb(var(--paper-deep)));
+  }
+
+  /* Current row (DensityTable `currentRowKey`: drill-down / "the row being
+     viewed"), distinct from checkbox selection. Order: hover < current <
+     selected (+hover). Sticky cells follow so pinned columns match. */
+  .eui-table .ant-table-tbody > tr.eui-row-current > td,
+  .eui-table .ant-table-tbody > tr.eui-row-current:hover > td,
+  .eui-table .ant-table-tbody > tr.eui-row-current:hover > td.ant-table-cell-fix,
+  .eui-table .ant-table-tbody > tr.eui-row-current > td.ant-table-column-sort.ant-table-cell-fix {
+    background-color: rgb(var(--action-soft));
+  }
+
+  .eui-table .ant-table-tbody > tr.eui-row-current.ant-table-row-selected > td,
+  .eui-table .ant-table-tbody > tr.eui-row-current.ant-table-row-selected:hover > td.ant-table-cell-fix,
+  .eui-table .ant-table-tbody > tr.eui-row-current.ant-table-row-selected > td.ant-table-column-sort.ant-table-cell-fix {
+    background-color: var(--ant-table-row-selected-bg, rgb(var(--row-selected)));
+  }
+
+  .eui-table .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix {
+    background-color: var(--ant-table-row-selected-bg, rgb(var(--row-selected)));
+  }
+
+  .eui-table .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix {
+    background-color: var(--ant-table-row-selected-hover-bg, rgb(var(--row-selected)));
+  }
+
+  /* Edge of the last start-pinned / first end-pinned column while content is
+     scrolled underneath it. */
+  .eui-table .ant-table-cell-fix-start-shadow-show::after {
+    box-shadow: inset 10px 0 8px -8px var(--eui-table-edge-shadow);
+  }
+
+  .eui-table .ant-table-cell-fix-end-shadow-show::after {
+    box-shadow: inset -10px 0 8px -8px var(--eui-table-edge-shadow);
+  }
+
+  /* Width-budget overflow (`OVERFLOW_TABLE_CLASS` in table-scroll.ts, set by
+     useWidthBudget when column widths exceed the table root):
+     1. antd version: ≥ 6.5 (@rc-component/table only toggles
+        `ant-table-fix-end-shadow-show` from its own resize/scroll observer,
+        which can lag first paint or stay off in static captures, and browsers
+        hide overlay scrollbars until hover);
+     2. not expressible as a token: no token forces the horizontal scrollbar
+        affordance or the pinned-right column's left edge shadow on overflow;
+     3. remove when antd surfaces a persistent overflow indicator token. */
+  .eui-table.eui-table-overflow-x .ant-table-content,
+  .eui-table.eui-table-overflow-x .ant-table-body {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--ink) / 0.24) rgb(var(--ink) / 0.06);
+  }
+
+  .eui-table.eui-table-overflow-x:not(.eui-table--flat-edges) .ant-table:not(.ant-table-has-fix-end) .ant-table-container::after {
+    box-shadow: inset -12px 0 10px -10px var(--eui-table-edge-shadow);
+  }
+
+  .eui-table.eui-table-overflow-x .ant-table-cell-fix-end-first::after,
+  .eui-table.eui-table-overflow-x .ant-table-cell-fix-right-first::after {
+    box-shadow: inset -10px 0 8px -8px var(--eui-table-edge-shadow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eui-table .ant-table-container::before,
+    .eui-table .ant-table-container::after,
+    .eui-table .ant-table-cell-fix::after {
+      transition: none;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Editable-table body cells align to the top
+   1. antd version: ≥ 6.5 (antd's reset.css sets `td { vertical-align: middle }`);
+   2. not expressible as a token: cell alignment has no theme token. It matters
+      for EditableTable, where one cell can grow (a `hint` / error under its
+      input) and middle alignment would drop the sibling inputs of that row to
+      the row's centre, so inputs of one row no longer share a top edge;
+   3. remove when antd lets a Table choose the cell alignment.
+   Body cells only (`tbody`), and only inside EditableTable (`.eui-editable-table`):
+   read-only tables keep antd's middle alignment so text and row actions stay on
+   one centre line; header cells keep antd's alignment too.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .eui-editable-table .eui-table .ant-table-tbody > tr > td {
+    vertical-align: top;
+  }
+  /* Cell mode (every row always shows inputs): the 24px drag handle sits in the
+     first 32px control line (centred with the row's inputs) instead of at the top
+     edge of the cell: (32 − 24) / 2 above and below; block-level so the margins do
+     not depend on the line box. Read-only values and row actions get the same line
+     in editable-table-cells.tsx. Row mode keeps its read-only row height. */
+  .eui-editable-table[data-editable-mode="cell"] .eui-table .ant-table-tbody > tr > td[data-part="sort-column"] > button {
+    display: flex;
+    margin: calc((2rem - 1.5rem) / 2) auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Editable-table cell controls never widen their column
+   1. antd version: ≥ 6.5 (Input renders a native `<input size=20>` whose intrinsic
+      width, plus an affix such as 元 / 千克, sets the cell's min-content width;
+      InputNumber / Select / DatePicker are inline-flex boxes with their own minimum);
+   2. not expressible as a token: no token or prop caps a control's intrinsic width;
+      with `table-layout: fixed` (fixed-width columns, see table-scroll.ts) a control
+      wider than its column would overflow the cell instead of the table growing;
+   3. remove when antd inputs size to their container by default.
+   Every control root inside a cell's field control (except switch / checkbox / radio group) fills the column and may shrink
+   to zero; the native input inside it may shrink too.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .eui-editable-table [data-part="editable-cell"] [data-part="field-control"] > :not(.ant-switch, .ant-checkbox-wrapper, .ant-radio-group),
+  .eui-editable-table [data-part="editable-cell"] .ant-input,
+  .eui-editable-table [data-part="editable-cell"] .ant-input-affix-wrapper,
+  .eui-editable-table [data-part="editable-cell"] .ant-input-number,
+  .eui-editable-table [data-part="editable-cell"] .ant-input-number-affix-wrapper,
+  .eui-editable-table [data-part="editable-cell"] .ant-select,
+  .eui-editable-table [data-part="editable-cell"] .ant-picker {
+    width: 100%;
+    min-width: 0;
+  }
+  .eui-editable-table [data-part="editable-cell"] input,
+  .eui-editable-table [data-part="editable-cell"] textarea {
+    min-width: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Dedicated expand column (`expandPlacement="column"`, pairs with
+   src/table/data-table-expand-column.tsx)
+   1. antd version: ≥ 6.5. The column is an ordinary column EasyUI inserts in
+      front of the first data column; rc-table renders the tree indent span
+      (indentSize 0) and the EasyUI chevron into it. The chevron uses the
+      `variant="column"` geometry (no float, no end margin), so the 24px
+      toggle + 2 × 4px padding = 32px, the width of antd's non-bordered
+      selection column (its 16px chevron and 16px checkbox share one centre);
+   2. not expressible as a token: antd's cell padding depends on `size`
+      (16px on large) and would leave no room in a 32px column;
+   3. the whole cell is the click target (`onCell` in data-table-expand-column),
+      so the cell shows the pointer cursor wherever a toggle is drawn;
+   4. remove when antd exposes a dedicated tree-toggle column.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .eui-table .ant-table-thead > tr > th.eui-expand-column,
+  .eui-table .ant-table-tbody > tr > td.eui-expand-column {
+    padding-inline: 4px;
+  }
+  .eui-table .ant-table-tbody > tr > td.eui-expand-column:has([data-part="expand-toggle"]) {
+    cursor: pointer;
+  }
+}
+
+/* antd's own expand column (a raw antd `Table` with `expandedRowRender`;
+   DataTable / ClientTable / DataTableShell draw the EasyUI chevron inside the
+   first data cell instead, see data-table-expand-row.tsx): an EasyUI
+   chevron handed in with the inline geometry (standalone antd Table cannot know
+   that the host spreads a detail renderer on top) takes the column geometry
+   here — no float, no end gap, an inline box on the line — so it sits on the
+   cell's line box like DataTable's default chevron (otherwise the floated box
+   is 3px shorter than the line and lands 1.5px low). Unlayered on purpose:
+   it must beat the Tailwind utilities that carry the inline geometry. */
+.eui-table td.ant-table-row-expand-icon-cell > [data-part="expand-toggle"],
+.eui-table td.ant-table-row-expand-icon-cell > [data-part="expand-placeholder"] {
+  float: none;
+  margin-inline-end: 0;
+  vertical-align: top;
+}
+
+.eui-table td.ant-table-row-expand-icon-cell > [data-part="expand-placeholder"] {
+  display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   Content-fit measuring (`FIT_MEASURING_CLASS` in table-column-layout.tsx, on the
+   table root only for the duration of one synchronous measurement of the
+   `fit` cells, `[data-fit-col]`): no wrapping and start alignment, so the
+   measured text run is the cell's single-line natural width whatever the
+   current column width, alignment (text-align / flex justify-content) or a
+   host `white-space: normal` child. Left-to-right only (RTL unsupported).
+   1. antd version: ≥ 6.5 (cells are `<td>`, virtual body cells `<div>`);
+   2. not expressible as a token: a measurement state, never painted (the
+      class is removed before the browser paints);
+   3. remove when list tables stop measuring cell content.
+   -------------------------------------------------------------------------- */
+.eui-fit-measuring [data-fit-col],
+.eui-fit-measuring [data-fit-col] * {
+  white-space: nowrap !important;
+  text-align: start !important;
+  justify-content: flex-start !important;
+}
+
+/* --------------------------------------------------------------------------
+   Row actions aligned across the rows of one table (`actionsColumn`,
+   `[data-actions-grid]`; EditableTable action bars do not carry the mark)
+   The k-th action counted from the right sits in the same track in every row, so
+   a lone action takes the right-most track. Track widths are measured once per
+   table together with the column width (row-actions-grid.ts) and written on the
+   table root as `--eui-actions-1` (right-most) … `--eui-actions-4` and their sum
+   `--eui-actions-block`; without them each action keeps its own width. The block
+   is centred in the cell by the column's `text-align`, so the centred header
+   title sits over it. Phone cards have no `[data-cell]` and keep a plain row.
+   A busy action shows its spinner over its own label: its width, and with it
+   every other row, stays put.
+   Unlayered: has to win over the utilities `min-w-fit` / `justify-center-safe`.
+   1. antd version: ≥ 6.5;
+   2. not expressible as a token: antd has no action column;
+   3. remove when every supported browser can share grid tracks across table cells.
+   -------------------------------------------------------------------------- */
+[data-part="table-root"] {
+  /* a nested table never inherits the tracks of the table around it */
+  --eui-actions-block: initial;
+  --eui-actions-1: initial;
+  --eui-actions-2: initial;
+  --eui-actions-3: initial;
+  --eui-actions-4: initial;
+}
+[data-cell="actions"] > [data-actions-grid] {
+  justify-content: safe flex-end;
+  min-width: min(var(--eui-actions-block, 0px), 100%);
+}
+[data-cell="actions"] > [data-actions-grid] > :nth-last-child(1) {
+  --eui-actions-slot: var(--eui-actions-1);
+}
+[data-cell="actions"] > [data-actions-grid] > :nth-last-child(2) {
+  --eui-actions-slot: var(--eui-actions-2);
+}
+[data-cell="actions"] > [data-actions-grid] > :nth-last-child(3) {
+  --eui-actions-slot: var(--eui-actions-3);
+}
+[data-cell="actions"] > [data-actions-grid] > :nth-last-child(4) {
+  --eui-actions-slot: var(--eui-actions-4);
+}
+[data-cell="actions"] > [data-actions-grid] > *,
+[data-cell="actions"] > [data-actions-grid] > .contents > * {
+  flex: none;
+  justify-content: center;
+  min-width: var(--eui-actions-slot, 0px);
+}
+[data-cell="actions"] > [data-actions-grid] > [aria-busy="true"] > [data-part="spinner"] {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+[data-cell="actions"] > [data-actions-grid] > [aria-busy="true"] > :not([data-part="spinner"]) {
+  opacity: 0;
+}
+/* natural widths while measuring */
+.eui-fit-measuring [data-actions-grid],
+.eui-fit-measuring [data-actions-grid] > *,
+.eui-fit-measuring [data-actions-grid] > .contents > * {
+  min-width: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Sized tables (user column widths): draw at the sum of the stored widths
+   (`SIZED_TABLE_CLASS` in table-scroll.ts, set on the table root).
+   1. antd version: ≥ 6.5 (@rc-component/table 1.x writes an inline
+      `min-width: 100%` on the content table, the split header table under
+      `scroll.y` / `sticky`, and the body table);
+   2. not expressible as a token: no token or prop turns that inline style off;
+      when the widths sum to less than the container, the browser spreads the
+      slack over every column, so the drawn width ≠ the stored width, and a
+      header table left at 100% drifts away from the body columns;
+   3. remove when rc-table stops hard-coding the minimum.
+   Tables nested inside an expanded row keep their 100% minimum.
+   -------------------------------------------------------------------------- */
+.eui-table-sized .ant-table-content > table,
+.eui-table-sized .ant-table-header > table,
+.eui-table-sized .ant-table-body > table {
+  min-width: 0 !important;
+}
+.eui-table-sized .ant-table-expanded-row .ant-table-content > table,
+.eui-table-sized .ant-table-expanded-row .ant-table-header > table,
+.eui-table-sized .ant-table-expanded-row .ant-table-body > table {
+  min-width: 100% !important;
+}
+
+/* --------------------------------------------------------------------------
+   Table edge gutters: first data cell starts / last cell ends `--eui-table-edge`
+   from the edge — 12px on a compact (`small`) table, 16px otherwise.
+   1. antd version ≥ 6.5: `cellPaddingInlineSM` / `MD` (8px) apply to every cell;
+   2. not expressible as a token: raising the tokens widens every inner gap and
+      the 32px selection / expand / drag columns, which keep 8px;
+   3. remove when antd offers an edge-cell padding token.
+   Data rows only; the header's last data cell is the one before the scrollbar gutter.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .eui-table .ant-table {
+    --eui-table-edge: 16px;
+  }
+  .eui-table .ant-table.ant-table-small {
+    --eui-table-edge: 12px;
+  }
+
+  /* `cellPaddingInline`(0.87):密集矩阵收窄中间单元格,根节点带 `eui-table--cell-pad` 与 `--eui-cell-pad`。
+     只在有修饰类时生效 —— 不给属性的表格仍是 antd 的 8px,渲染不变。勾选 / 展开 / 拖动 / 排序窄列不动;
+     首 / 末数据列由下面的边距规则(选择器更具体)改回 `--eui-table-edge`,表格两侧的边距始终保留。
+     展开行里的格子(明细格、嵌套子表)不跟外层收窄:嵌套子表只有自己也给了 `cellPaddingInline` 才收窄。
+     `:where()` 不加特异性,两条都低于边距规则。 */
+  .eui-table--cell-pad .ant-table-cell:not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"], .ant-table-cell-scrollbar):not(:where(.ant-table-expanded-row .ant-table-cell)),
+  :where(.ant-table-expanded-row) .eui-table--cell-pad .ant-table-cell:not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"], .ant-table-cell-scrollbar) {
+    padding-inline: var(--eui-cell-pad, 8px);
+  }
+
+  .eui-table :is(.ant-table-thead, .ant-table-summary) > tr > :first-child:not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]),
+  .eui-table .ant-table-tbody > tr.ant-table-row > :first-child:not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]),
+  .eui-table .ant-table-tbody-virtual .ant-table-row > :first-child:not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]),
+  .eui-table :is(.ant-table-thead, .ant-table-summary) > tr > :is(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]) + :not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]),
+  .eui-table .ant-table-tbody > tr.ant-table-row > :is(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]) + :not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]),
+  .eui-table .ant-table-tbody-virtual .ant-table-row > :is(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]) + :not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]) {
+    padding-inline-start: var(--eui-table-edge, 16px);
+  }
+
+  .eui-table :is(.ant-table-thead, .ant-table-summary) > tr > :last-child:not(.ant-table-cell-scrollbar, .ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]),
+  .eui-table .ant-table-tbody > tr.ant-table-row > :last-child:not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]),
+  .eui-table .ant-table-tbody-virtual .ant-table-row > :last-child:not(.ant-table-selection-column, .ant-table-row-expand-icon-cell, .eui-expand-column, [data-part="sort-column"]),
+  .eui-table .ant-table-thead > tr > :has(+ .ant-table-cell-scrollbar:last-child) {
+    padding-inline-end: var(--eui-table-edge, 16px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Table dividers (0.87): `rowDivider` draws a thicker row line above a row
+   (`.eui-row-divider`, e.g. before each Monday in a calendar matrix); the
+   column option `divider: "start" | "end"` draws a vertical line on that side
+   of header / body / summary cells (`.eui-col-divider-start|end`).
+   1. antd version: ≥ 6.5 (cells draw a 1px `border-bottom` row line; no
+      vertical lines in a non-bordered table);
+   2. not expressible as a token: antd has one row-line colour / width for
+      every row and no per-row or per-column line token;
+   3. remove when antd offers per-row / per-column divider styling.
+   The line = `--eui-table-divider-width` (2px) in `--eui-table-divider-color`
+   (`--hairline-strong`: one neutral step darker than the row line, light and
+   dark themes each). Layout never moves: the row line above a divided row is
+   the previous row's existing 1px border (recoloured) plus a (width − 1px)
+   inset shadow at the top of the divided row; vertical lines are inset
+   shadows. Inset shadows paint over cell backgrounds, so hover / selected /
+   pinned-cell backgrounds do not hide them. Padding (and the edge gutter) is
+   untouched. LTR: start = left.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .eui-table {
+    --eui-table-divider-width: 2px;
+    --eui-table-divider-color: rgb(var(--hairline-strong));
+  }
+
+  .eui-table .ant-table-cell {
+    --eui-divider-top: 0 0 transparent;
+    --eui-divider-start: 0 0 transparent;
+    --eui-divider-end: 0 0 transparent;
+  }
+
+  /* Row above the divided one: its existing bottom line takes the divider colour.
+     A collapsed detail row (rc-table keeps it as `tr.ant-table-expanded-row` with
+     `display: none`) between them is skipped, so the visible row above still gets it. */
+  .eui-table .ant-table-tbody > tr:has(+ tr.eui-row-divider) > td,
+  .eui-table .ant-table-tbody > tr:has(+ tr.ant-table-expanded-row[style*="display: none"] + tr.eui-row-divider) > td,
+  .eui-table .ant-table-tbody-virtual .ant-table-row:has(+ .ant-table-row.eui-row-divider) > .ant-table-cell {
+    border-bottom-color: var(--eui-table-divider-color);
+  }
+
+  .eui-table .ant-table-tbody > tr.eui-row-divider > td,
+  .eui-table .ant-table-tbody-virtual .ant-table-row.eui-row-divider > .ant-table-cell {
+    --eui-divider-top: inset 0 calc(var(--eui-table-divider-width, 2px) - 1px) 0 var(--eui-table-divider-color);
+  }
+
+  .eui-table .eui-col-divider-start {
+    --eui-divider-start: inset var(--eui-table-divider-width, 2px) 0 0 var(--eui-table-divider-color);
+  }
+
+  .eui-table .eui-col-divider-end {
+    --eui-divider-end: inset calc(-1 * var(--eui-table-divider-width, 2px)) 0 0 var(--eui-table-divider-color);
+  }
+
+  /* 分割线与框选的单元格阴影只在这里声明一次(0.90.1;表格编辑态的聚焦 / 校验环另有规则):分割线(行 / 列)与框选外轮廓(`.easy-range-cell`,见文件末尾)
+     都是同一个 `box-shadow` 上的图层变量,叠加而不是互相覆盖。以前分割线规则(特异度 0,3,2)
+     与 `.easy-range-cell` 各写一个 `box-shadow`,周一行(`eui-row-divider`)里的选中格被分割线整个盖掉,
+     既没有淡底也没有描边,用户以为周一「选不中」。再有新的单元格阴影层,同样加成一个变量放进这里,不要另写 `box-shadow`。
+     图层顺序:框选在上(描边与淡底盖在分割线上,淡底半透明,分割线仍透出来),分割线在下。 */
+  .eui-table .ant-table-tbody > tr.eui-row-divider > td,
+  .eui-table .ant-table-tbody-virtual .ant-table-row.eui-row-divider > .ant-table-cell,
+  .eui-table .eui-col-divider-start,
+  .eui-table .eui-col-divider-end,
+  .easy-range-cell {
+    /* Fallbacks: a host summary `<td>` without `.ant-table-cell` never gets the initial values;
+       one unset var would invalidate the whole declaration. */
+    box-shadow: var(--easy-range-shadow, 0 0 transparent), var(--eui-divider-top, 0 0 transparent), var(--eui-divider-start, 0 0 transparent), var(--eui-divider-end, 0 0 transparent);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Header title + icon flex layout and body cell clipping
+   1. antd version: ≥ 6.5 (antd's `table/style/sorter.js` gives
+      `.ant-table-column-title` `flex: 1; min-width: 0` with `overflow: visible`
+      unless `ellipsis` is set on the column, so in a narrow header the title
+      shrinks to 0px and paints directly underneath the sort / filter icons;
+      body `<td>` cells likewise default to `overflow: visible`, letting long
+      codes or multi-part inline content paint across the neighbouring column);
+   2. not expressible as a token: antd has no token for header title overflow,
+      icon flex shrinking, or body cell overflow clipping;
+   3. remove when antd clips `.ant-table-column-title` and body cells by default.
+   Sticky-edge cells (`.ant-table-cell-fix-start|end-shadow`, `-last`, `-first`)
+   keep `overflow: visible` on the outer `<th>`/`<td>` so their `::after` edge
+   shadow outside the cell box is not clipped; their inner wrapper
+   (`.ant-table-column-title`, `[data-part="header-title"]`, `.ant-table-cell-content`)
+   still clips the text.
+   Action content is never clipped (0.46). The library marks cells on the `<td>`
+   (`data-cell`, see cell-controls.ts) instead of searching every cell with `:has()`,
+   so filtering / sorting a long table does not re-run a descendant query per cell:
+   `actions` (actionsColumn, the `actions` prop, EditableTable row actions) and
+   `editable` (EditableTable editor cells) keep the cell `overflow: visible`;
+   editor cells also leave their direct content alone. The action bar wrapper
+   (`[data-part="row-actions"]`), the compact sort buttons (`[data-part="sort-move"]`)
+   and their buttons are never clipped. Host button groups are marked with
+   `withControls` (`controls`): nothing in that cell is clipped. A single
+   text-bearing button / HoverCard trigger is clipped like text and ellipsizes its
+   own label; a column too narrow for its controls shows up in the
+   `table-cell-overflow` audit instead of silently hiding a control.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .eui-table .ant-table-thead > tr > th.ant-table-cell .ant-table-column-sorters,
+  .eui-table .ant-table-thead > tr > th.ant-table-cell .ant-table-filter-column {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .eui-table .ant-table-thead > tr > th.ant-table-cell .ant-table-column-title {
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .eui-table .ant-table-thead > tr > th.ant-table-cell .ant-table-column-sorter,
+  .eui-table .ant-table-thead > tr > th.ant-table-cell .ant-table-filter-trigger {
+    flex: 0 0 auto;
+    margin-inline: 0;
+  }
+
+  .eui-table .ant-table-thead > tr > th.ant-table-cell:not(
+    .ant-table-cell-fix-start-shadow,
+    .ant-table-cell-fix-end-shadow,
+    .ant-table-cell-fix-start-last,
+    .ant-table-cell-fix-end-first,
+    .ant-table-cell-fix-left-last,
+    .ant-table-cell-fix-right-first
+  ) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eui-table .ant-table-tbody > tr.ant-table-row > td.ant-table-cell:not(
+    .ant-table-cell-fix-start-shadow,
+    .ant-table-cell-fix-end-shadow,
+    .ant-table-cell-fix-start-last,
+    .ant-table-cell-fix-end-first,
+    .ant-table-cell-fix-left-last,
+    .ant-table-cell-fix-right-first,
+    .ant-table-selection-column,
+    .ant-table-row-expand-icon-cell,
+    .eui-expand-column,
+    [data-part="sort-column"],
+    [data-cell]
+  ) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eui-table .ant-table-tbody > tr.ant-table-row > td.ant-table-cell .ant-table-cell-content,
+  .eui-table .ant-table-tbody > tr.ant-table-row > td.ant-table-cell:not([data-cell="editable"], [data-cell="controls"]) > :not(button, [role="button"], [data-part="expand-toggle"], [data-part="expand-placeholder"], .ant-table-row-indent, [data-part="row-actions"], [data-part="field-stack"], [data-part="sort-move"]),
+  .eui-table .ant-table-tbody > tr.ant-table-row > td.ant-table-cell:not([data-cell="editable"], [data-cell="controls"]) .whitespace-nowrap:not([data-part="row-actions"], [data-part="sort-move"]) {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* A single text-bearing button / HoverCard trigger (contract-number link button, long name) clips and ellipsizes its own label; buttons in `withControls` cells / action bars / compact sort buttons / antd `Space` groups (antd puts each child in an item, splits sit between items, so `:not(:last-child)` is the old "has a later item") or after another control, switches, icon-only buttons and help (ⓘ / ?) triggers are left alone (antd's click wave paints inside the button). */
+  .eui-table .ant-table-tbody > tr.ant-table-row > td.ant-table-cell:not([data-cell="controls"]) :is(button, [role="button"]):not([data-part="expand-toggle"], [data-part="row-actions"] *, [data-part="sort-move"] *, [role="switch"], .ant-switch, .ant-btn-icon-only, [data-part="help-trigger"], :is(button, [role="button"], a[href]) ~ *, .ant-space-item:not(:last-child) *, .ant-space-item ~ .ant-space-item *),
+  .eui-table .ant-table-tbody > tr.ant-table-row > td.ant-table-cell:not([data-cell="controls"]) :is(button, [role="button"]):not([data-part="expand-toggle"], [data-part="row-actions"] *, [data-part="sort-move"] *, [role="switch"], .ant-switch, .ant-btn-icon-only, [data-part="help-trigger"], :is(button, [role="button"], a[href]) ~ *, .ant-space-item:not(:last-child) *, .ant-space-item ~ .ant-space-item *) > span {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   EditableTable spreadsheet look (`variant="sheet"`, pairs with
+   src/table/editable-table-grid.tsx) and summary / repeat rows (any variant)
+   1. antd version ≥ 6.5. Controls in desktop cells are antd `variant="borderless"`
+      (ConfigProvider in editable-table-slots), so the cell itself draws the grid,
+      the focus ring (inset 2px link colour) and the error mark (inset 1px danger);
+   2. not expressible as a token: antd tables have no per-cell vertical rule or
+      focus-within token, and the editable cells must lose their padding so the
+      borderless control fills the cell (row height = control height);
+   3. remove when antd ships a spreadsheet-style editable table.
+   Read-only values, summary cells and display slots take the antd text inset
+   (`--eui-sheet-text-inset`, set on the root from CONTROL_TEXT_INSET_PX, the same
+   source ControlText uses) so text lines up with the borderless editors.
+   Every rule ends in `:not([data-editable-variant="default"] *)`: a default
+   EditableTable nested inside a sheet cell keeps its own look. Action / drag
+   cells lose their block padding too, so a row is exactly one control high.
+   Editors in right / centre aligned columns (`data-align`, numeric kinds default
+   right) align their input text the same way, so values line up with the
+   header and the summary cells.
+   Row actions and the drag handle fade in on row hover / focus-within (pointer
+   devices only; opacity keeps them focusable for keyboard users).
+   Summary rows (`data-row-kind="summary"`): muted background, semibold, no drag
+   handle. Repeat cells (`data-repeat="same"`, column `repeat: false`) are
+   transparent at rest and show on row hover / focus-within (no remount).
+   -------------------------------------------------------------------------- */
+@layer components {
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table .ant-table-container:not([data-editable-variant="default"] *) {
+    border: 1px solid rgb(var(--hairline));
+    border-radius: 0;
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table :is(.ant-table-thead > tr > th, .ant-table-tbody > tr > td):not(:last-child):not([data-editable-variant="default"] *) {
+    border-inline-end: 1px solid rgb(var(--hairline));
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table .ant-table-tbody > tr.ant-table-row > td[data-cell="editable"]:not([data-editable-variant="default"] *) {
+    padding: 0;
+    vertical-align: middle;
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table .ant-table-tbody > tr.ant-table-row > td:is([data-cell="actions"], [data-part="sort-column"]):not([data-editable-variant="default"] *) {
+    padding-block: 0;
+    vertical-align: middle;
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table .ant-table-tbody > tr.ant-table-row > td[data-cell="editable"] :is([data-part="editable-cell-value"], [data-part="editable-summary-cell"], [data-part="editable-cell"] > [data-part="cell-text"], [data-part="editable-slot"][data-cell-display]):not([data-editable-variant="default"] *) {
+    padding-inline: var(--eui-sheet-text-inset, 12px);
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table .ant-table-tbody > tr.ant-table-row > td[data-cell="editable"]:has(> [data-part="editable-cell"] [aria-invalid="true"]):not([data-editable-variant="default"] *) {
+    box-shadow: inset 0 0 0 1px rgb(var(--signal));
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table .ant-table-tbody > tr.ant-table-row > td[data-cell="editable"]:focus-within:not([data-editable-variant="default"] *) {
+    box-shadow: inset 0 0 0 2px rgb(var(--amber));
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table [data-part="editable-cell"]:is([data-align="right"], [data-align="center"]) :is(input, textarea):not([data-editable-variant="default"] *) {
+    text-align: inherit;
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table [data-part="editable-cell"][data-align="right"]:not([data-editable-variant="default"] *) {
+    text-align: right;
+  }
+  .eui-editable-table[data-editable-variant="sheet"] .eui-table [data-part="editable-cell"][data-align="center"]:not([data-editable-variant="default"] *) {
+    text-align: center;
+  }
+  @media (hover: hover) {
+    .eui-editable-table[data-editable-variant="sheet"] .eui-table .ant-table-tbody > tr.ant-table-row:not(:hover, :focus-within) > td:is([data-cell="actions"], [data-part="sort-column"]) > *:not([data-editable-variant="default"] *) {
+      opacity: 0;
+    }
+  }
+
+  .eui-editable-table .eui-table .ant-table-tbody > tr[data-row-kind="summary"] > td {
+    background: rgb(var(--paper-subtle));
+    font-weight: 600;
+  }
+  .eui-editable-table .eui-table .ant-table-tbody > tr[data-row-kind="summary"] > td[data-part="sort-column"] > * {
+    visibility: hidden;
+  }
+  .eui-editable-table .eui-table .ant-table-tbody > tr.ant-table-row:not(:hover, :focus-within) [data-repeat="same"] {
+    opacity: 0;
+  }
+}
+
+/* Range selection outline: antd ≥ 6.5, host <td> via rangeSelectionCellProps; edges depend on
+   neighbours so not a token; remove when antd ships range selection. Rationale: docs/DESIGN-SPEC.md. */
+@layer components {
+  .easy-range-cell {
+    --easy-range-top: 0px;
+    --easy-range-right: 0px;
+    --easy-range-bottom: 0px;
+    --easy-range-left: 0px;
+    --easy-range-color: rgb(var(--easy-range-selection, var(--amber)));
+    --easy-range-tint: rgb(var(--easy-range-selection, var(--amber)) / 0.1);
+    /* 只给图层变量,不写 `box-shadow`:真正的声明在上面「分割线」那一块,和分割线合成一条(见那里的说明)。 */
+    --easy-range-shadow:
+      inset 0 var(--easy-range-top) 0 0 var(--easy-range-color),
+      inset calc(var(--easy-range-right) * -1) 0 0 0 var(--easy-range-color),
+      inset 0 calc(var(--easy-range-bottom) * -1) 0 0 var(--easy-range-color),
+      inset var(--easy-range-left) 0 0 0 var(--easy-range-color),
+      inset 0 0 0 100vmax var(--easy-range-tint);
+  }
+  .easy-range-cell[data-range-edges~="top"] {
+    --easy-range-top: 2px;
+  }
+  .easy-range-cell[data-range-edges~="right"] {
+    --easy-range-right: 2px;
+  }
+  .easy-range-cell[data-range-edges~="bottom"] {
+    --easy-range-bottom: 2px;
+  }
+  .easy-range-cell[data-range-edges~="left"] {
+    --easy-range-left: 2px;
+  }
+  /* Forced colors strips shadows and gradients: real borders on an overlay (sticky cells already position it). */
+  @media (forced-colors: active) {
+    .easy-range-cell:not(.ant-table-cell-fix) {
+      position: relative;
+    }
+    .easy-range-cell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      pointer-events: none;
+      border: solid Highlight;
+      border-width: var(--easy-range-top) var(--easy-range-right) var(--easy-range-bottom) var(--easy-range-left);
+    }
+  }
+}
+
+/* 框选图层变量不继承:选中格里嵌套的表格 / 带分割线的元素不得沿用外层格子的淡底与描边。 */
+@property --easy-range-shadow { syntax: "*"; inherits: false; }

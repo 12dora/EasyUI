@@ -1,0 +1,16 @@
+/* ==========================================================================
+   EasyUI — 级联层顺序声明(cascade layer order)
+   --------------------------------------------------------------------------
+   宿主 globals.css 的**第一行**,必须在 `@import "tailwindcss";` 之前:
+
+     @import "@easy-enterprise/ui/layers.css";
+     @import "tailwindcss";
+     @import "@easy-enterprise/ui/theme.css";
+
+   为什么必须在最前:层的先后由「第一次出现」决定。Tailwind 自己声明
+   `theme, base, components, utilities`;若这里没先声明,EasyAntdProvider 运行时注入的
+   `@layer antd` 会被追加到最后,反而压过 utilities。先声明后,antd 排在 base 之后、
+   components / utilities 之前:工具类不用 `!` 就能覆盖 antd,antd 仍盖得住元素级 reset。
+   本文件只放这一行声明,不放任何规则。
+   ========================================================================== */
+@layer theme, base, antd, components, utilities;

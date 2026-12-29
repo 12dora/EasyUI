@@ -1,0 +1,102 @@
+/* ===== PDF TEXT LAYER — PdfPreview 文本层与查找高亮(`textLayer` / `find`,见 docs/PDF.md;由 pdf-text-layer.tsx 引入,不进 theme.css) =====
+   文本层由宿主注入的 pdf.js `TextLayer` 画:每个文字项一个透明 `<span>`,按 `--scale-factor` 等变量与画布逐字对齐,
+   可选中、复制。这里只收 pdf.js `pdf_viewer.css` 里文本层定位必需的几条(4.x 用 `--scale-factor`,5.x 用 `--total-scale-factor`,
+   PdfPreview 两个都写在容器上),宿主不必再引 pdf_viewer.css。查找命中 `.easy-pdf-hit` 包在文字项里,当前处带 `data-active`。 */
+.easy-pdf-text-layer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 0;
+}
+.easy-pdf-text-layer :is(span, br) {
+  color: transparent;
+}
+/* 命中 `.easy-pdf-hit` 是文字项里的行内片段,留在文字流里(同 pdf.js `.highlight.appended` 的 position: initial),只有文字项本身绝对定位。 */
+.easy-pdf-text-layer :is(span, br):not(.easy-pdf-hit) {
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.easy-pdf-text-layer > :not(.markedContent),
+.easy-pdf-text-layer .markedContent span:not(.markedContent):not(.easy-pdf-hit) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.easy-pdf-text-layer .markedContent {
+  display: contents;
+}
+.easy-pdf-text-layer span[role="img"] {
+  user-select: none;
+  cursor: default;
+}
+/* 选区:文字本身是透明的、字形画在画布上。UA 默认的 ::selection 会把前景改成 HighlightText,选中的透明字变成实色,
+   叠在画布字形上就是「选中文字出现两份」(重影)。所以前景保持透明,只画半透明底色(同 pdf.js 5.x viewer 的取值,颜色走主题令牌)。
+   ::-moz-selection 另起一条规则:选择器列表里有浏览器不认识的伪元素会让整条规则作废。 */
+.easy-pdf-text-layer ::selection {
+  color: transparent;
+  background: rgb(var(--amber) / 0.25);
+}
+.easy-pdf-text-layer ::-moz-selection {
+  color: transparent;
+  background: rgb(var(--amber) / 0.25);
+}
+.easy-pdf-text-layer br::selection {
+  background: transparent;
+}
+.easy-pdf-text-layer br::-moz-selection {
+  background: transparent;
+}
+.easy-pdf-text-layer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+.easy-pdf-text-layer .easy-pdf-hit {
+  color: transparent;
+  margin: -1px;
+  padding: 1px;
+  border-radius: 3px;
+  background-color: rgb(var(--amber) / 0.25);
+}
+.easy-pdf-text-layer .easy-pdf-hit[data-active] {
+  background-color: rgb(var(--amber) / 0.5);
+  outline: 1px solid rgb(var(--amber));
+}
+@media (forced-colors: active) {
+  .easy-pdf-text-layer .easy-pdf-hit {
+    background-color: transparent;
+    outline: 1px solid Highlight;
+  }
+  .easy-pdf-text-layer .easy-pdf-hit[data-active] {
+    outline: 2px solid Highlight;
+  }
+}
+/* pdf.js `TextLayer` 量字宽时往 document.body 末尾挂一块 `<canvas class="hiddenCanvasElement">`(按语言各一块,直到
+   `TextLayer.cleanup()` 才摘)。pdf_viewer.css 把它藏起来;不藏时它按默认 300×150 排在外壳之后,整页能向下滚过页脚。 */
+.hiddenCanvasElement {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  display: none;
+}
+/* ===== /PDF TEXT LAYER ===== */

@@ -1,0 +1,257 @@
+/* ==========================================================================
+   EasyUI print — A4 打印文档框架(PrintDocument / PrintToolbar 的配套样式)
+   --------------------------------------------------------------------------
+   宿主全局样式表引入一次(放在 theme.css 之后):
+
+     @import "@easy-enterprise/ui/print.css";
+
+   范围:只有「框架」——具名页、打印页画布(`.eui-print-page`)、A4 白纸(竖 / 横)、打印时隐藏的元素。
+   纸面内的业务排版(试题、选项框、证书内容等)留在宿主,类名不要用 `eui-print-` 前缀;
+   宿主不再自写 `@page`、纸张尺寸与 `!important` 打印复位。
+
+   具名页(PrintDocument 按 `variant` × `orientation` 选择,挂在 `.eui-print-doc` 的 data 属性上):
+     document × portrait  → export-doc             A4 竖,页边距 16mm 14mm,页眉标题 + 页脚页码
+     document × landscape → export-doc-landscape   A4 横,同上
+     sheet × portrait     → print-sheet            A4 竖,页边距 0,无页眉页脚,只印一页
+     sheet × landscape    → print-sheet-landscape  A4 横,同上(证书、奖状)
+
+   黑白纸面规则(仅 document 形态;sheet 形态的配色归内容,按原色打印):含义不靠颜色——正文纯黑、弱化文字不浅于 #333(`.eui-print-muted`)、
+   线条 #000 / #444 且 ≥ 0.5pt;不用底色与彩色字。纸面固定白底黑字、不读主题令牌,
+   深色主题下屏幕预览与打印一致。纸面之外的普通页面打印时由 theme.css 的
+   `@media print` 把配色打回浅色,这里不重复。
+
+   不分层(unlayered):纸面强制黑字要压过 Tailwind 工具类(utilities 层)里的 text-ink 等。
+   `!important` 只用于 `[data-print-hide]`。sheet 形态不强制黑字,内容的工具类配色照常生效。
+
+   页边框降级:不支持 @page margin box 的浏览器(Firefox、Safari、Chromium < 131)整条
+   @top-left / @bottom-right 被忽略,正文与边距不受影响;不要为此把页眉复制进 DOM。
+   页眉标题与页码模板读 :root 上的 `--print-doc-title` / `--print-doc-pages`
+   (PrintDocument 写入、卸载还原);读不到时页眉为空、页脚为「n / m」。
+   ========================================================================== */
+
+@page export-doc {
+  size: A4 portrait;
+  margin: 16mm 14mm;
+
+  @top-left {
+    content: var(--print-doc-title, "");
+    font-size: 8pt;
+    color: #333;
+  }
+
+  @bottom-right {
+    content: var(--print-doc-pages, counter(page) " / " counter(pages));
+    font-size: 8pt;
+    color: #333;
+  }
+}
+
+@page export-doc-landscape {
+  size: A4 landscape;
+  margin: 16mm 14mm;
+
+  @top-left {
+    content: var(--print-doc-title, "");
+    font-size: 8pt;
+    color: #333;
+  }
+
+  @bottom-right {
+    content: var(--print-doc-pages, counter(page) " / " counter(pages));
+    font-size: 8pt;
+    color: #333;
+  }
+}
+
+/* 整张纸面:页边距 0,不设页边框(无页眉页脚);内容自己留白。 */
+@page print-sheet {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@page print-sheet-landscape {
+  size: A4 landscape;
+  margin: 0;
+}
+
+/* 打印时隐藏:工具栏、屏幕说明等。 */
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+}
+
+/* 打印页画布(唯一来源):屏幕上整屏高、画布底色;打印时去掉最小高度与底色。
+   挂在打印页外框上(`WorkspaceFrame kind="print"` 的根 main);PrintDocument 自己不再画画布。 */
+.eui-print-page {
+  min-height: 100dvh;
+  background: rgb(var(--paper-deep));
+}
+
+.eui-print-canvas {
+  padding: 32px 16px;
+}
+
+.eui-print-sheet {
+  box-sizing: border-box;
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 16mm 14mm;
+  background: #fff;
+  color: #000;
+  font-size: 10.5pt;
+  line-height: 1.65;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 18px 40px -20px rgb(15 23 42 / 0.35);
+}
+
+/* 文档形态:白纸上一律黑字(深色主题下文字令牌是浅色,不能沿用);弱化文字 #333。 */
+.eui-print-doc[data-variant="document"] .eui-print-sheet,
+.eui-print-doc[data-variant="document"] .eui-print-sheet * {
+  color: #000;
+}
+
+.eui-print-doc[data-variant="document"] .eui-print-sheet .eui-print-muted {
+  color: #333;
+}
+
+.eui-print-doc[data-orientation="landscape"] .eui-print-sheet {
+  width: 297mm;
+}
+
+/* 屏幕提示(PrintDocument `notice`):工具栏与纸面之间,与纸面同宽,打印时随 data-print-hide 隐藏。 */
+.eui-print-notice {
+  box-sizing: content-box;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+}
+
+.eui-print-doc[data-orientation="landscape"] .eui-print-notice {
+  max-width: 297mm;
+}
+
+/* 整张纸面:屏幕上按纸张比例画满一张(竖 210×297 / 横 297×210),不随窄屏重排——
+   放不下时 PrintDocument 量出缩放比(`data-fit="scaled"`),整张纸等比缩小、占位高度同步缩小,不横向滚动;打印不缩放。 */
+.eui-print-doc[data-variant="sheet"] .eui-print-sheet {
+  max-width: none;
+  aspect-ratio: 210 / 297;
+  padding: 0;
+  overflow: hidden;
+  color: #000;
+}
+
+.eui-print-doc[data-variant="sheet"][data-orientation="landscape"] .eui-print-sheet {
+  aspect-ratio: 297 / 210;
+}
+
+.eui-print-head {
+  margin-bottom: 14pt;
+  padding-bottom: 8pt;
+  border-bottom: 1pt solid #000;
+}
+
+.eui-print-title {
+  font-size: 16pt;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.eui-print-subtitle {
+  margin-top: 4pt;
+  font-size: 9pt;
+}
+
+.eui-print-sheet img {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media screen {
+  .eui-print-fit[data-fit="scaled"] {
+    width: var(--print-fit-width);
+    height: var(--print-fit-height);
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  .eui-print-fit[data-fit="scaled"] > .eui-print-sheet {
+    margin: 0;
+    transform: scale(var(--print-fit-scale));
+    transform-origin: top left;
+  }
+}
+
+@media not all and (min-width: 48rem) {
+  .eui-print-canvas {
+    padding: 16px 0;
+  }
+
+  /* 整张纸面缩放后留出与页面一致的 16px 边距。 */
+  .eui-print-doc[data-variant="sheet"] .eui-print-canvas {
+    padding-inline: 16px;
+  }
+
+  .eui-print-sheet {
+    padding: 20px 16px;
+  }
+}
+
+@media print {
+  .eui-print-page {
+    min-height: 0;
+    background: none;
+  }
+
+  .eui-print-doc {
+    page: export-doc;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
+  }
+
+  .eui-print-doc[data-orientation="landscape"] {
+    page: export-doc-landscape;
+  }
+
+  /* 整张纸面按原色印(底图、底色、彩色字),不走省墨。 */
+  .eui-print-doc[data-variant="sheet"] {
+    page: print-sheet;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .eui-print-doc[data-variant="sheet"][data-orientation="landscape"] {
+    page: print-sheet-landscape;
+  }
+
+  .eui-print-canvas {
+    padding: 0;
+  }
+
+  .eui-print-sheet {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* 横版文档的屏幕纸宽(297mm)在打印时让位给页边距内的版心。 */
+  .eui-print-doc[data-orientation="landscape"] .eui-print-sheet {
+    width: auto;
+  }
+
+  /* 恰好一页:纸面即整张纸,超出裁掉,不会多出空白第二页。 */
+  .eui-print-doc[data-variant="sheet"] .eui-print-sheet {
+    width: 210mm;
+    height: 297mm;
+    aspect-ratio: auto;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .eui-print-doc[data-variant="sheet"][data-orientation="landscape"] .eui-print-sheet {
+    width: 297mm;
+    height: 210mm;
+  }
+}

@@ -1,0 +1,64 @@
+name: gates
+
+# 门禁在本地运行,发版前必须通过 `pnpm gates`;本工作流仅支持手动触发。
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "CHANGELOG 门禁比对基线(ref 或标签;留空则取最近 v* 标签)"
+        required: false
+        default: ""
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      # fetch-depth: 0:CHANGELOG 门禁要用 `base...HEAD` 求合并基点,浅克隆会取不到。
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # 不写 version:action-setup 会读 package.json 的 packageManager 字段,于是 CI 装的
+      # 就是本地开发用的那一版 pnpm(而不是 "11" 里最新的任意补丁版),lockfile 不会因为
+      # 两边版本漂移而对不上。要升级 pnpm 只改 package.json 一处。
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: lint (code smells ratchet)
+        run: pnpm lint
+      - name: 测试写法 (test-lint 基线只减不增)
+        run: pnpm test:lint
+      - name: 公共 API 快照
+        run: pnpm api:check
+      - name: typecheck
+        run: pnpm typecheck
+      - name: 包体积与禁止依赖
+        run: pnpm bundle:check
+      - name: CHANGELOG 门禁
+        env:
+          INPUT_BASE: ${{ inputs.base }}
+        run: |
+          base="$INPUT_BASE"
+          if [ -z "$base" ]; then
+            base=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null || true)
+          fi
+          if [ -z "$base" ]; then
+            echo "没有 v* 标签,也没提供 base 输入:跳过 CHANGELOG 门禁(没有可比对的基线)。"
+          else
+            echo "CHANGELOG 门禁基线:$base"
+            pnpm changelog:check --base "$base"
+          fi
+      # 对真实 tarball 验收:该进的进了、测试 / gallery / docs 没进、相对引用都能解析、体积在预算内。
+      - name: 发布包内容 (pack:check)
+        run: pnpm pack:check
+      - name: unit tests
+        run: pnpm vitest run
+      - name: gallery 几何套件
+        run: |
+          pnpm --dir gallery exec playwright install --with-deps chromium
+          pnpm gallery:build
+          # 只跑 alignment 项目:截图对比(screenshot)只在本地跑 —— CI runner 的字体与本地不同,
+          # 像素基线必然漂移,放进 CI 只会制造噪音。
+          pnpm --dir gallery exec playwright test --project=alignment

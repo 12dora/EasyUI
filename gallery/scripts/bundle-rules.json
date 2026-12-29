@@ -1,0 +1,344 @@
+{
+  "_comment": "入口依赖规则(体积预算在同目录 bundle-budgets.json)。通配符导出(如有)按文件展开为深层入口,只做禁用依赖检查、不查体积,未被任何 forbidden 规则覆盖的不打包。allow 按入口登记 {pkg, importer?, reason},importer 为 metafile 中该包的直接引入文件,经其它文件牵连进来的同包仍算违规。forbiddenModules 按入口登记源码路径前缀(以 `!` 开头的是例外白名单,如 codec/ 里只有 constants.ts、style.ts 允许进首屏),对着首屏静态图(import-statement 边,动态 import() 的 chunk 不计)断言,解码侧只能经动态 import 进入。",
+  "forbidden": [
+    {
+      "reason": "富文本(tiptap)只能经 ./rich-text 入口进入,其余入口不得牵连",
+      "packages": [
+        "@tiptap/*"
+      ],
+      "entries": [
+        ".",
+        "./primitives",
+        "./shell",
+        "./motion",
+        "./motion-policy",
+        "./toast",
+        "./format",
+        "./clock",
+        "./url",
+        "./usage",
+        "./errors",
+        "./dingtalk",
+        "./public-zone",
+        "./compact",
+        "./workspace",
+        "./print",
+        "./permission",
+        "./search",
+        "./search-ui",
+        "./upload",
+        "./demo",
+        "./export",
+        "./export-ui",
+        "./pdf",
+        "./reader",
+        "./control-tokens",
+        "./chart-theme",
+        "./charts",
+        "./data",
+        "./templates",
+        "./icons",
+        "./tokens",
+        "./primitives/*",
+        "./table/query",
+        "./table/value-columns",
+        "./enterprise-calendar",
+        "./enterprise/labels",
+        "./enterprise-local-accounts/labels",
+        "./enterprise-usage/labels",
+        "./ai-assistant/labels",
+        "./enterprise-calendar/labels",
+        "./table/columns",
+        "./table/inline-edit-cell",
+        "./table/column-defaults",
+        "./enterprise/session",
+        "./antd/china-regions"
+      ]
+    },
+    {
+      "reason": "快捷键(react-hotkeys-hook)只能经 ./hotkeys 入口进入,其余入口不得牵连",
+      "packages": [
+        "react-hotkeys-hook"
+      ],
+      "entries": [
+        ".",
+        "./primitives",
+        "./primitives/*",
+        "./enterprise",
+        "./shell",
+        "./workspace"
+      ]
+    },
+    {
+      "reason": "图片裁剪(react-easy-crop)只能经 ImageCropDialog 的按需分包(src/upload/image-crop-stage.tsx)进入;除 . / ./enterprise / ./upload(allow 豁免)外的入口不得牵连",
+      "packages": [
+        "react-easy-crop"
+      ],
+      "entries": [
+        ".",
+        "./primitives",
+        "./primitives/*",
+        "./shell",
+        "./workspace",
+        "./upload",
+        "./upload/preview",
+        "./enterprise",
+        "./antd",
+        "./table"
+      ]
+    },
+    {
+      "reason": "antd/dayjs 只能经 ./antd、./table、./enterprise-local-accounts、./enterprise/authorization 等专用入口进入;根入口与 ./enterprise 不得牵连",
+      "packages": [
+        "antd",
+        "@ant-design/*",
+        "@rc-component/*",
+        "dayjs"
+      ],
+      "entries": [
+        ".",
+        "./enterprise",
+        "./enterprise-calendar",
+        "./primitives",
+        "./shell",
+        "./motion",
+        "./motion-policy",
+        "./toast",
+        "./format",
+        "./clock",
+        "./url",
+        "./usage",
+        "./errors",
+        "./dingtalk",
+        "./public-zone",
+        "./compact",
+        "./workspace",
+        "./print",
+        "./permission",
+        "./search",
+        "./search-ui",
+        "./upload",
+        "./demo",
+        "./export",
+        "./export-ui",
+        "./pdf",
+        "./reader",
+        "./control-tokens",
+        "./chart-theme",
+        "./charts",
+        "./data",
+        "./templates",
+        "./icons",
+        "./tokens",
+        "./primitives/*",
+        "./watermark",
+        "./watermark/decoder",
+        "./hotkeys",
+        "./table/query",
+        "./table/value-columns",
+        "./enterprise/labels",
+        "./enterprise-local-accounts/labels",
+        "./enterprise-usage/labels",
+        "./ai-assistant/labels",
+        "./enterprise-calendar/labels",
+        "./table/columns",
+        "./table/inline-edit-cell",
+        "./table/column-defaults",
+        "./enterprise/session",
+        "./antd/china-regions"
+      ]
+    },
+    {
+      "reason": "./charts 是无图表库依赖的自绘 SVG 入口,不得引入 recharts / d3 / chart.js 等图表库(宿主自备 recharts 时只用其中的 useChartMountAnimation)",
+      "packages": [
+        "recharts",
+        "d3",
+        "d3-scale",
+        "d3-shape",
+        "victory",
+        "chart.js"
+      ],
+      "entries": [
+        "./charts"
+      ]
+    },
+    {
+      "reason": "next 只能经 ./next 适配入口进入;根入口与其它入口不得牵连(next 是可选 peer,Vite 等非 Next 宿主也要能用)",
+      "packages": [
+        "next"
+      ],
+      "entries": [
+        ".",
+        "./motion",
+        "./motion-policy",
+        "./toast",
+        "./control-tokens",
+        "./tokens",
+        "./chart-theme",
+        "./charts",
+        "./format",
+        "./clock",
+        "./url",
+        "./usage",
+        "./router",
+        "./errors",
+        "./dingtalk",
+        "./public-zone",
+        "./compact",
+        "./workspace",
+        "./print",
+        "./permission",
+        "./search",
+        "./search-ui",
+        "./upload",
+        "./upload/preview",
+        "./demo",
+        "./export",
+        "./export-ui",
+        "./pdf",
+        "./reader",
+        "./testing",
+        "./data",
+        "./templates",
+        "./icons",
+        "./primitives",
+        "./primitives/*",
+        "./rich-text",
+        "./shell",
+        "./table",
+        "./antd",
+        "./antd/*",
+        "./enterprise",
+        "./enterprise/*",
+        "./enterprise-local-accounts",
+        "./enterprise-usage",
+        "./ai-assistant",
+        "./enterprise-calendar",
+        "./watermark/settings",
+        "./table/query",
+        "./table/value-columns",
+        "./enterprise-local-accounts/labels",
+        "./enterprise-usage/labels",
+        "./ai-assistant/labels",
+        "./enterprise-calendar/labels",
+        "./table/columns",
+        "./table/inline-edit-cell",
+        "./table/column-defaults",
+        "./table/data-table"
+      ]
+    },
+    {
+      "reason": "./pdf 不依赖 pdf.js:宿主经 loadPdfjs 注入(可用 legacy 构建),库只按 PdfjsLike 结构调用",
+      "packages": [
+        "pdfjs-dist"
+      ],
+      "entries": [
+        "./pdf"
+      ]
+    },
+    {
+      "reason": "二维码(qrcode)只能经安全设置身份验证器的按需分包(src/enterprise/security-totp.tsx,lazyPart 动态 import)进入;首屏不得牵连",
+      "packages": [
+        "qrcode"
+      ],
+      "entries": [
+        ".",
+        "./enterprise",
+        "./primitives",
+        "./primitives/*",
+        "./shell",
+        "./workspace",
+        "./core",
+        "./format"
+      ]
+    }
+  ],
+  "forbiddenModules": {
+    "./watermark": [
+      "src/watermark/decoder/",
+      "src/watermark/codec/",
+      "!src/watermark/codec/constants.ts",
+      "!src/watermark/codec/style.ts"
+    ],
+    "./watermark/settings": [
+      "src/watermark/decoder/",
+      "src/watermark/codec/",
+      "!src/watermark/codec/constants.ts",
+      "!src/watermark/codec/style.ts"
+    ],
+    "./watermark/react": [
+      "src/watermark/decoder/",
+      "src/watermark/codec/",
+      "!src/watermark/codec/constants.ts",
+      "!src/watermark/codec/style.ts",
+      "src/watermark/visible-mark.tsx"
+    ],
+    ".": [
+      "src/enterprise/security-totp.tsx",
+      "src/enterprise/security-passkeys.tsx",
+      "src/motion-runtime.tsx"
+    ],
+    "./enterprise": [
+      "src/enterprise/security-totp.tsx",
+      "src/enterprise/security-passkeys.tsx",
+      "src/motion-runtime.tsx"
+    ],
+    "./shell": [
+      "src/motion-runtime.tsx"
+    ],
+    "./core": [
+      "src/motion-runtime.tsx"
+    ],
+    "./motion-policy": [
+      "src/motion-runtime.tsx"
+    ],
+    "./antd/config": [
+      "src/motion-runtime.tsx"
+    ],
+    "./antd/provider-zh": [
+      "src/motion-runtime.tsx"
+    ],
+    "./antd/provider-en": [
+      "src/motion-runtime.tsx"
+    ],
+    "./primitives/toaster": [
+      "src/motion-runtime.tsx"
+    ],
+    "./primitives": [
+      "src/motion-runtime.tsx"
+    ]
+  },
+  "allow": {
+    ".": [
+      {
+        "pkg": "react-easy-crop",
+        "importer": "src/upload/image-crop-stage.tsx",
+        "reason": "ImageCropDialog 的裁剪舞台经 lazyPart 动态 import,react-easy-crop 只在按需分包里"
+      },
+      {
+        "pkg": "qrcode",
+        "importer": "src/enterprise/security-totp.tsx",
+        "reason": "安全设置的身份验证器经 lazyPart 动态 import,qrcode 只在按需分包里"
+      }
+    ],
+    "./enterprise": [
+      {
+        "pkg": "react-easy-crop",
+        "importer": "src/upload/image-crop-stage.tsx",
+        "reason": "ImageCropDialog 的裁剪舞台经 lazyPart 动态 import,react-easy-crop 只在按需分包里"
+      },
+      {
+        "pkg": "qrcode",
+        "importer": "src/enterprise/security-totp.tsx",
+        "reason": "安全设置的身份验证器经 lazyPart 动态 import,qrcode 只在按需分包里"
+      }
+    ],
+    "./upload": [
+      {
+        "pkg": "react-easy-crop",
+        "importer": "src/upload/image-crop-stage.tsx",
+        "reason": "ImageCropDialog 的裁剪舞台经 lazyPart 动态 import,react-easy-crop 只在按需分包里"
+      }
+    ]
+  }
+}

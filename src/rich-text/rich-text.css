@@ -1,0 +1,195 @@
+/* ==========================================================================
+   EasyUI RichMarkdownEditor — field chrome + prose styles.
+   Imported by rich-markdown-editor.tsx; colours come from theme.css tokens so
+   dark mode follows the host theme. Chrome matches the native Textarea:
+   2px radius, paper-soft fill, ink/15 border, ink/30 hover, --amber focus.
+   整份放进 @layer components:宿主的 Tailwind 工具类(@layer utilities)能直接覆盖,
+   不必再写 [&_.easy-rte-scroll]:… 之类的穿透选择器。
+   ========================================================================== */
+
+@layer components {
+  .easy-rte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid rgb(var(--ink) / 0.15);
+    border-radius: 2px;
+    background: rgb(var(--paper-soft));
+    color: rgb(var(--ink));
+    transition: border-color var(--duration-fast) var(--ease-out-paper);
+  }
+  .easy-rte:hover { border-color: rgb(var(--ink) / 0.3); }
+  .easy-rte:focus-within { border-color: rgb(var(--amber)); }
+  .easy-rte[data-invalid="true"] { border-color: rgb(var(--signal)); }
+  .easy-rte[data-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .easy-rte[data-disabled="true"]:hover { border-color: rgb(var(--ink) / 0.15); }
+  /* Read-only: reads like a document — no field chrome, same typography. */
+  .easy-rte[data-readonly="true"],
+  .easy-rte[data-readonly="true"]:hover,
+  .easy-rte[data-readonly="true"]:focus-within { border-color: transparent; background: transparent; }
+  .easy-rte[data-readonly="true"] .easy-rte-content { padding: 0; outline: none; cursor: auto; }
+  .easy-rte[data-readonly="true"] .easy-rte-content p.is-editor-empty:first-child::before { content: none; }
+
+  .easy-rte-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-bottom: 1px solid rgb(var(--ink) / 0.1);
+    background: rgb(var(--paper-deep));
+    border-radius: 2px 2px 0 0;
+  }
+
+  .easy-rte-tablebar {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin-top: 2px;
+    padding-top: 4px;
+    border-top: 1px solid rgb(var(--ink) / 0.1);
+  }
+
+  .easy-rte-linkbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-bottom: 1px solid rgb(var(--ink) / 0.1);
+  }
+
+  .easy-rte-scroll {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .easy-rte-surface { display: flex; flex: 1 1 auto; flex-direction: column; }
+
+  /* height="fill":撑满父级 flex 列,滚动区吃掉剩余高度(父级需有确定高度)。 */
+  .easy-rte[data-height="fill"] { flex: 1 1 auto; min-height: 0; align-self: stretch; }
+  .easy-rte[data-height="fill"] .easy-rte-scroll { flex: 1 1 auto; min-height: 0; }
+
+  /* ---- Content (ProseMirror root) ---------------------------------------- */
+  .easy-rte-content {
+    flex: 1 1 auto;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    outline: none;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .easy-rte-content[contenteditable="false"] { cursor: not-allowed; }
+  .easy-rte-content > * + * { margin-top: 0.75em; }
+  /* Enter 新起的段落只靠行高分行(与 Shift-Enter 的软换行同距);段落与列表 / 引用 / 表格等块之间仍留 0.75em。 */
+  .easy-rte-content > p + p { margin-top: 0; }
+
+  .easy-rte-content p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: rgb(var(--ink-faint));
+    pointer-events: none;
+  }
+
+  .easy-rte-content h1,
+  .easy-rte-content h2,
+  .easy-rte-content h3,
+  .easy-rte-content h4 { font-weight: 600; line-height: 1.35; margin-top: 1.1em; }
+  .easy-rte-content h1 { font-size: 1.375rem; }
+  .easy-rte-content h2 { font-size: 1.2rem; }
+  .easy-rte-content h3 { font-size: 1.05rem; }
+  .easy-rte-content h4 { font-size: 1rem; }
+  .easy-rte-content > :first-child { margin-top: 0; }
+
+  .easy-rte-content ul,
+  .easy-rte-content ol { padding-left: 1.5em; }
+  .easy-rte-content ul { list-style: disc; }
+  .easy-rte-content ol { list-style: decimal; }
+  .easy-rte-content li > p { margin: 0; }
+  .easy-rte-content li + li { margin-top: 0.25em; }
+
+  .easy-rte-content blockquote {
+    border-left: 3px solid rgb(var(--ink) / 0.2);
+    padding-left: 0.9em;
+    color: rgb(var(--ink-soft));
+  }
+
+  .easy-rte-content a { color: rgb(var(--amber)); text-decoration: underline; text-underline-offset: 2px; }
+
+  .easy-rte-content code {
+    padding: 0.1em 0.35em;
+    border-radius: 2px;
+    background: rgb(var(--ink) / 0.06);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  .easy-rte-content pre {
+    padding: 0.75em 1em;
+    border-radius: 2px;
+    background: rgb(var(--ink) / 0.06);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .easy-rte-content pre code { padding: 0; background: none; font-size: 0.85em; }
+
+  .easy-rte-content hr {
+    border: none;
+    border-top: 1px solid rgb(var(--ink) / 0.15);
+    margin: 1.25em 0;
+  }
+  .easy-rte-content hr.ProseMirror-selectednode { border-top-color: rgb(var(--amber)); }
+
+  .easy-rte-content table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    overflow: hidden;
+  }
+  .easy-rte-content th,
+  .easy-rte-content td {
+    border: 1px solid rgb(var(--ink) / 0.15);
+    padding: 4px 8px;
+    vertical-align: top;
+    text-align: left;
+  }
+  .easy-rte-content th { background: rgb(var(--paper-deep)); font-weight: 600; }
+  .easy-rte-content th > p,
+  .easy-rte-content td > p { margin: 0; }
+  .easy-rte-content .selectedCell { background: rgb(var(--amber) / 0.12); }
+
+  /* ---- Images (node view) ------------------------------------------------- */
+  .easy-rte-image { display: block; line-height: 0; }
+  .easy-rte-image img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 2px;
+  }
+  .easy-rte-image[data-selected="true"] img,
+  .easy-rte-image[data-selected="true"] .easy-rte-image-placeholder {
+    outline: 2px solid rgb(var(--amber));
+    outline-offset: 2px;
+  }
+  .easy-rte-image-placeholder {
+    display: inline-block;
+    width: min(100%, 240px);
+    aspect-ratio: 4 / 3;
+    border-radius: 2px;
+    background: rgb(var(--ink) / 0.06);
+  }
+
+  .easy-rte-content .ProseMirror-gapcursor::after { border-top-color: rgb(var(--ink)); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .easy-rte { transition: none; }
+  }
+}

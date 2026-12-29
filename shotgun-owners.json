@@ -1,0 +1,38 @@
+{
+  "exclude": ["/gallery/"],
+  "rules": [
+    {"name": "取消错误名", "owner": "src/enterprise/user-cancel.ts::CANCEL_NAMES", "desc": "用户主动取消 / abort 的错误名(AbortError、CanceledError);错误信息的「已中止」判定也读这里。"},
+    {"name": "取消错误码", "owner": "src/enterprise/user-cancel.ts::CANCEL_CODES", "desc": "用户主动取消 / abort 的错误码(ABORT_ERR、ERR_CANCELED);错误信息的「已中止」判定也读这里。"},
+    {"name": "英文月份缩写", "owner": "src/calendar-names.ts::EN_MONTHS_SHORT", "desc": "图表月份刻度与各日历部件的英文月份缩写只在日历名称表里写。"},
+    {"name": "英文月份全称", "owner": "src/calendar-names.ts::EN_MONTHS_LONG", "desc": "日期日历与数据截至文案的英文月份全称只在日历名称表里写。"},
+    {"name": "界面语言", "owner": "src/label-locale.ts::UI_LOCALES", "desc": "库内支持的界面语言(zh-CN、en);通用设置与登出读这里。"},
+    {"name": "动效档位", "owner": "src/motion-dom-level.ts::MOTION_DOM_LEVELS", "desc": "动效档位名(default、subtle、none);预设保留名与浮层动效读这里。"},
+    {"name": "表格工具列键", "owner": "src/table/column-state.ts::TOOL_COLUMN_KEYS", "desc": "表格自己加的拖拽排序列与展开列的列键;拖柄与列状态读这里。"},
+    {"name": "数字类值类型", "owner": "src/value-kind.ts::NUMERIC_VALUE_KINDS", "desc": "数量 / 金额 / 百分比 / 数字四类:编辑器右对齐、粘贴按数字收。"},
+    {"name": "输入目标标签", "owner": "src/primitives/typing-target.ts::TYPING_TAGS", "desc": "输入框 / 多行框 / 下拉:按键让给它们自己,判定用 isTypingTarget。"},
+    {"name": "菜单导航键", "owner": "src/primitives/action-menu-keys.ts::MENU_NAV_KEYS", "desc": "菜单方向键漫游的按键集合,顶栏菜单与操作菜单共用。"},
+    {"name": "多选形态", "owner": "src/antd/field-select-meta.ts::isMultipleMode", "desc": "选择器的 multiple / tags 都是多选,判定用 isMultipleMode。"},
+    {"name": "链接允许协议", "owner": "src/rich-text/markdown-safety.ts::LINK_PROTOCOLS", "forbid": {"ignore": ["http:", "https:", "mailto:"]}, "desc": "富文本链接允许的协议集合;Markdown 导入的绝对网址判断也读这里。"},
+    {"name": "行内文本块", "owner": "src/rich-text/markdown-safety.ts::isInlineTextblock", "desc": "段落与标题是内容为行内节点的文本块;图片拆块与策略过滤共用这一判定。"},
+    {"name": "末端固定侧", "owner": "src/table/width-budget.ts::isEndFixed", "desc": "列固定在末端(right / end)的判定,列宽预算与列状态共用。"},
+    {"name": "激活键", "owner": "src/primitives/activation-key.ts::isActivationKey", "desc": "Enter / 空格的激活语义,按钮式触发点、拖柄、可点击块共用。"},
+    {"name": "十六进制色值拆通道", "owner": "src/appearance/color-math.ts::hexChannels", "desc": "6 位十六进制色值拆成三个通道,令牌与颜色计算共用。"},
+    {"name": "确定性伪随机", "owner": "src/watermark/codec/prng.ts::mulberry32", "desc": "同一种子同一序列的伪随机数;水印编解码与演示数据共用。"},
+    {"name": "峰值亚格点插值", "owner": "src/watermark/codec/fft.ts::parabola", "desc": "水印谱同步与配准共用的三点抛物线峰值插值。"},
+    {"name": "合计分行", "owner": "src/table/table-totals.tsx::totalsRows", "desc": "合计画一行「合计」还是「本页合计」「全部合计」两行;桌面合计行与手机合计卡共用。"},
+    {"name": "重量换算提示", "owner": "src/format.ts::formatReadableWeight", "desc": "重量的吨 / 万吨量级提示(档位、「≈」判定、中文限定)只在这里算;Quantity 与数量列调用它,不另写换算。"},
+    {"name": "换算显示开关判定", "owner": "src/display-scale-gate.tsx::DisplayScaleGate", "forbid": {
+      "regex": [
+        "useContext\\((Amount|Weight)ScaleOnContext\\)"
+      ]
+    }, "desc": "万/亿、重量换算的「账号开着且是中文界面」判定只在这里写;金额与重量各自的 Gate 只传各自的开关上下文。"},
+    {"name": "文本是否被截断", "owner": "src/primitives/truncated-text.tsx::useTruncated", "desc": "文本节点是否真被截断;截断文本与表格钳位单元格共用。"},
+    {"name": "输入法组字按键", "owner": "src/primitives/ime.ts::isImeKeyEvent", "forbid": {"values": [229]}, "desc": "组字中的按键(isComposing 或 keyCode 229);回车提交、快捷键、按键转发都调用它。"},
+    {"name": "文件大小写法", "owner": "src/file-size.ts", "desc": "字节数按 1024 进制换算到 PB、保留一位小数;文件管理、附件与智能识别共用,缺值占位由调用方传。"},
+    {"name": "头像地址校验", "owner": "src/primitives/avatar.tsx::INLINE_IMAGE_PREFIXES", "desc": "头像 / 实体图片允许的地址形式与加载失败回退;三种头像组件共用。"},
+    {"name": "不安全地址形状", "owner": "src/errors/scrub.ts::hasUnsafeUrlShape", "desc": "控制字符、反斜杠、协议相对 // 一律拒绝;页脚外链与头像地址共用。"},
+    {"name": "剪贴板写入", "owner": "src/primitives/copy-text.ts::copyText", "forbid": {"calls": ["writeText"]}, "desc": "复制文本(含钉钉 WebView、非安全上下文的兼容路径)只走 copyText。"},
+    {"name": "悬浮条右边缘停靠", "owner": "src/primitives/edge-dock.tsx::useEdgeDock", "desc": "悬浮条收起状态(受控 / 存储)、焦点交接、动效与右滑停靠只走 useEdgeDock;RecordNavigator 与 FloatingBar 共用。"},
+    {"name": "可展开行点击切换判定", "owner": "src/table/row-toggle.ts::withRowToggle", "forbid": {"regex": ["toggleOnRowClick\\s*(===|!==|\\?\\?)"]}, "desc": "五张表格与手机卡片的「缺省点行切换展开 / 行动作让位 / 显式 toggleOnRowClick 优先」判定集中在 row-toggle.ts。"}
+  ]
+}

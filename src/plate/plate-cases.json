@@ -1,0 +1,341 @@
+{
+  "_about": "车牌规范写法与格式的共用用例:EasyUI src/plate/plate.test.ts 与宿主后端均可直接读本文件逐条跑。改规则时 EasyUI plate.ts 与后端正则一起改,用例只在这里加。normalised 为规范写法(空为 null)。",
+  "message": "车牌格式不正确",
+  "cases": [
+    {
+      "note": "普通蓝牌:大小写、空白、全角都先规范",
+      "plate": "浙A12345",
+      "valid": true,
+      "normalised": "浙A12345"
+    },
+    {
+      "plate": "浙a 12345",
+      "valid": true,
+      "normalised": "浙A12345"
+    },
+    {
+      "plate": "浙Ａ１２３４５",
+      "valid": true,
+      "normalised": "浙A12345"
+    },
+    {
+      "plate": "鲁A12345",
+      "valid": true,
+      "normalised": "鲁A12345"
+    },
+    {
+      "plate": "豫p012ab",
+      "valid": true,
+      "normalised": "豫P012AB"
+    },
+    {
+      "note": "末位 挂 / 学 / 警 / 港 / 澳",
+      "plate": "浙B1234挂",
+      "valid": true,
+      "normalised": "浙B1234挂"
+    },
+    {
+      "plate": "粤Z1234港",
+      "valid": true,
+      "normalised": "粤Z1234港"
+    },
+    {
+      "plate": "粤Z1234澳",
+      "valid": true,
+      "normalised": "粤Z1234澳"
+    },
+    {
+      "plate": "京A1234学",
+      "valid": true,
+      "normalised": "京A1234学"
+    },
+    {
+      "plate": "京A1234警",
+      "valid": true,
+      "normalised": "京A1234警"
+    },
+    {
+      "note": "新能源 8 位:小型 D / F 开头,大型 D / F 结尾",
+      "plate": "浙AD12345",
+      "valid": true,
+      "normalised": "浙AD12345"
+    },
+    {
+      "plate": "浙AF12345",
+      "valid": true,
+      "normalised": "浙AF12345"
+    },
+    {
+      "plate": "浙A12345D",
+      "valid": true,
+      "normalised": "浙A12345D"
+    },
+    {
+      "plate": "京ADB1234",
+      "valid": true,
+      "normalised": "京ADB1234"
+    },
+    {
+      "note": "手写的间隔点 / 连字符 / 句点先去掉",
+      "plate": "浙A·12345",
+      "valid": true,
+      "normalised": "浙A12345"
+    },
+    {
+      "plate": "沪A-12345",
+      "valid": true,
+      "normalised": "沪A12345"
+    },
+    {
+      "plate": "沪A.12345",
+      "valid": true,
+      "normalised": "沪A12345"
+    },
+    {
+      "plate": "沪A・12345",
+      "valid": true,
+      "normalised": "沪A12345"
+    },
+    {
+      "plate": "沪a-12345",
+      "valid": true,
+      "normalised": "沪A12345"
+    },
+    {
+      "note": "粘贴带来的 BOM(U+FEFF)与信息分隔符(\\x1c,Python str.split 认作空白)一并去掉",
+      "plate": "﻿浙A12345",
+      "valid": true,
+      "normalised": "浙A12345"
+    },
+    {
+      "plate": "浙A12345",
+      "valid": true,
+      "normalised": "浙A12345"
+    },
+    {
+      "plate": "浙A\u001c12345",
+      "valid": true,
+      "normalised": "浙A12345"
+    },
+    {
+      "note": "空 = 没填,不算问题",
+      "plate": "",
+      "valid": true,
+      "normalised": null
+    },
+    {
+      "plate": "  ",
+      "valid": true,
+      "normalised": null
+    },
+    {
+      "note": "新能源小型:第 3 位可是 A–H / J / K",
+      "plate": "浙ACA1234",
+      "valid": true,
+      "normalised": "浙ACA1234"
+    },
+    {
+      "plate": "苏AB10001",
+      "valid": true,
+      "normalised": "苏AB10001"
+    },
+    {
+      "plate": "浙ACK1111",
+      "valid": true,
+      "normalised": "浙ACK1111"
+    },
+    {
+      "plate": "浙BAU1000",
+      "valid": true,
+      "normalised": "浙BAU1000"
+    },
+    {
+      "plate": "苏CA10203",
+      "valid": true,
+      "normalised": "苏CA10203"
+    },
+    {
+      "plate": "浙AE01020",
+      "valid": true,
+      "normalised": "浙AE01020"
+    },
+    {
+      "plate": "浙CA20304",
+      "valid": true,
+      "normalised": "浙CA20304"
+    },
+    {
+      "plate": "浙AAG2468",
+      "valid": true,
+      "normalised": "浙AAG2468"
+    },
+    {
+      "note": "牵引车 + 一块以 挂 / 超 结尾的挂车,/ 或直接相连",
+      "plate": "沪A12345/沪AA123挂",
+      "valid": true,
+      "normalised": "沪A12345/沪AA123挂"
+    },
+    {
+      "plate": "粤A12345/粤AA111挂",
+      "valid": true,
+      "normalised": "粤A12345/粤AA111挂"
+    },
+    {
+      "plate": "京A01234D/京AA123挂",
+      "valid": true,
+      "normalised": "京A01234D/京AA123挂"
+    },
+    {
+      "plate": "沪AB1234沪AA012挂",
+      "valid": true,
+      "normalised": "沪AB1234沪AA012挂"
+    },
+    {
+      "plate": "鲁A123AB  鲁AA12A挂",
+      "valid": true,
+      "normalised": "鲁A123AB鲁AA12A挂"
+    },
+    {
+      "plate": "苏A12345 苏AA123挂",
+      "valid": true,
+      "normalised": "苏A12345苏AA123挂"
+    },
+    {
+      "plate": "鲁A12345   鲁AA123挂",
+      "valid": true,
+      "normalised": "鲁A12345鲁AA123挂"
+    },
+    {
+      "plate": "湘A12345 辽A1234超",
+      "valid": true,
+      "normalised": "湘A12345辽A1234超"
+    },
+    {
+      "note": "牵引车 + 挂车(至多 19 个字)",
+      "plate": "沪A00123/沪AA345挂",
+      "valid": true,
+      "normalised": "沪A00123/沪AA345挂"
+    },
+    {
+      "plate": "鲁A123AB 鲁AA45B挂",
+      "valid": true,
+      "normalised": "鲁A123AB鲁AA45B挂"
+    },
+    {
+      "plate": "辽A1234超",
+      "valid": true,
+      "normalised": "辽A1234超"
+    },
+    {
+      "note": "挂车须以 挂 结尾、只能跟一块",
+      "plate": "沪A12345/沪AA123",
+      "valid": false,
+      "normalised": "沪A12345/沪AA123"
+    },
+    {
+      "plate": "沪A12345/沪A12346",
+      "valid": false,
+      "normalised": "沪A12345/沪A12346"
+    },
+    {
+      "plate": "沪A12345/沪AA123挂/沪AA124挂",
+      "valid": false,
+      "normalised": "沪A12345/沪AA123挂/沪AA124挂"
+    },
+    {
+      "plate": "沪A12345,沪AA123挂",
+      "valid": false,
+      "normalised": "沪A12345,沪AA123挂"
+    },
+    {
+      "note": "残缺写法与错格式",
+      "plate": "京",
+      "valid": false,
+      "normalised": "京"
+    },
+    {
+      "plate": "1234",
+      "valid": false,
+      "normalised": "1234"
+    },
+    {
+      "plate": "12345",
+      "valid": false,
+      "normalised": "12345"
+    },
+    {
+      "plate": "浙A",
+      "valid": false,
+      "normalised": "浙A"
+    },
+    {
+      "plate": "浙A1234",
+      "valid": false,
+      "normalised": "浙A1234"
+    },
+    {
+      "plate": "浙A123456789",
+      "valid": false,
+      "normalised": "浙A123456789"
+    },
+    {
+      "plate": "AB12345",
+      "valid": false,
+      "normalised": "AB12345"
+    },
+    {
+      "plate": "浙12345",
+      "valid": false,
+      "normalised": "浙12345"
+    },
+    {
+      "plate": "浙A12345挂挂",
+      "valid": false,
+      "normalised": "浙A12345挂挂"
+    },
+    {
+      "plate": "浙A1234挂5",
+      "valid": false,
+      "normalised": "浙A1234挂5"
+    },
+    {
+      "plate": "浙AX12345",
+      "valid": false,
+      "normalised": "浙AX12345"
+    },
+    {
+      "plate": "师傅",
+      "valid": false,
+      "normalised": "师傅"
+    },
+    {
+      "plate": "京A1234",
+      "valid": false,
+      "normalised": "京A1234"
+    },
+    {
+      "plate": "京AZX1234",
+      "valid": false,
+      "normalised": "京AZX1234"
+    },
+    {
+      "plate": "客户自提",
+      "valid": false,
+      "normalised": "客户自提"
+    }
+  ],
+  "trailers_about": "牵引车 + 挂车的拆分(EasyUI splitTrailer):合格的两块才拆,tractor / trailer 为规范写法(不含 /),kind 为挂车末位;单块与不合格写法 trailer、kind 为空、tractor 为整串规范写法。",
+  "trailers": [
+    { "plate": "沪A00123/沪AA345挂", "tractor": "沪A00123", "trailer": "沪AA345挂", "kind": "挂" },
+    { "plate": "鲁A123AB 鲁AA45B挂", "tractor": "鲁A123AB", "trailer": "鲁AA45B挂", "kind": "挂" },
+    { "plate": "京A01234D/京AA123挂", "tractor": "京A01234D", "trailer": "京AA123挂", "kind": "挂" },
+    { "plate": "沪AB1234沪AA012挂", "tractor": "沪AB1234", "trailer": "沪AA012挂", "kind": "挂" },
+    { "plate": "湘A12345 辽A1234超", "tractor": "湘A12345", "trailer": "辽A1234超", "kind": "超" },
+    { "plate": "京AD12345/京A1234挂", "tractor": "京AD12345", "trailer": "京A1234挂", "kind": "挂" },
+    { "plate": "京A1A23B", "tractor": "京A1A23B", "trailer": "", "kind": "" },
+    { "plate": "沪B1234挂", "tractor": "沪B1234挂", "trailer": "", "kind": "" },
+    { "plate": "沪A12345/沪AA123", "tractor": "沪A12345/沪AA123", "trailer": "", "kind": "" },
+    { "plate": "客户自提", "tractor": "客户自提", "trailer": "", "kind": "" },
+    { "plate": "", "tractor": "", "trailer": "", "kind": "" }
+  ]
+}

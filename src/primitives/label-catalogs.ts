@@ -1,0 +1,23 @@
+/** 组件中英默认文案目录(纯数据,服务端可直接 import);只列 ./primitives 入口上的组件,走独立子路径的组件(日历、附件字段、已存筛选、设计器工作区)不在此再导出。单独成文件,不挤占 primitives 入口的规模。 */
+export { TIMELINE_LABEL_CATALOG } from "./timeline-labels";
+export { CHART_CARD_LABEL_CATALOG } from "./chart-card-labels";
+export { CHOICE_LIST_LABEL_CATALOG } from "./choice-list-labels";
+export { FORM_SECTION_LABEL_CATALOG } from "./form-grid-section-labels";
+export { CONFIRM_ACTION_LABEL_CATALOG } from "./confirm-action-labels";
+export { DATA_AS_OF_LABEL_CATALOG } from "./data-as-of-labels";
+export { COPY_BUTTON_LABEL_CATALOG } from "./copy-button-labels";
+export { STEPPER_LABEL_CATALOG } from "./stepper-labels";
+export { TAB_LIST_LABEL_CATALOG } from "./tab-list-labels";
+export { REMOVABLE_PILL_LABEL_CATALOG, type RemovablePillLabels } from "./removable-pill-labels";
+export { FILTER_BAR_LABEL_CATALOG, type FilterBarLabels } from "./filter-bar-labels";
+export { SLIDE_OVER_LABEL_CATALOG, type SlideOverLabels } from "./slide-over-labels";
+export { DIALOG_LABEL_CATALOG, type DialogLabels } from "./dialog-labels";
+export { TOASTER_LABEL_CATALOG, type ToasterLabels } from "./toaster-labels";
+export { FIELD_LABEL_CATALOG, type FieldLabels } from "./field-labels";
+export { STAR_RATING_LABEL_CATALOG } from "./star-rating-labels";
+export { DIFF_ROWS_LABEL_CATALOG } from "./diff-rows-labels";
+export { REPEATABLE_ROWS_LABEL_CATALOG } from "./repeatable-rows-labels";
+export { DESIGNER_ISSUE_LABEL_CATALOG } from "./designer-labels";
+export { VIEWPORT_PANEL_LABEL_CATALOG } from "./viewport-panel-labels";
+export { FLOATING_BAR_LABEL_CATALOG, type FloatingBarLabels } from "./floating-bar-labels";
+export { EXPANDABLE_LIST_LABEL_CATALOG, type ExpandableListLabels } from "./expandable-list-labels";

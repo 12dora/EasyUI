@@ -1,0 +1,4 @@
+// 设计器类原语(检视分区、问题列表、视口浮动面板)的出口,从 index 拆出以控制入口文件体量。
+export { InspectorSection, type InspectorSectionProps } from "./inspector-section";
+export { IssueList, firstIssue, issueAt, issuesUnder, type DesignerIssueLabels, type IssueListProps, type PathIssue } from "./issue-list";
+export { ViewportPanel, useViewportPanel, readMainBounds, panelBounds, clampPoint, pointOf, snapTo, nudgeDock, parseDock, serializeDock, DEFAULT_DOCK, PANEL_EDGE_GAP, BOTTOM_SNAP_PX, NUDGE_PX, type Bounds as ViewportPanelBounds, type Dock, type DockX, type PanelBoundsInput, type Point as ViewportPanelPoint, type Size as ViewportPanelSize, type ViewportPanelHandleProps, type ViewportPanelLabels, type ViewportPanelLayout, type ViewportPanelOptions, type ViewportPanelProps, type ViewportPanelState } from "./viewport-panel";

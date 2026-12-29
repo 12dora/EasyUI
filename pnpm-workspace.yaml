@@ -1,0 +1,6 @@
+packages:
+  - "."
+  - "gallery"
+allowBuilds:
+  esbuild: true
+  sharp: false

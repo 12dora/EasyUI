@@ -1,0 +1,63 @@
+/* ==========================================================================
+   EasyUI — 动效档位(MotionPolicy 的 CSS 一半)
+   --------------------------------------------------------------------------
+   <MotionPolicy level> 在 `display: contents` 包裹上写 `data-easy-motion="default|subtle|none"`,
+   最外层 Policy 再镜像到 <html>;body 下的 portal 浮层(Dialog / Toast / 抽屉 / 弹层)把解析后的
+   档位写在自己的根节点上。JS 计时(退出卸载)由 useMotion() 决定:null = 立即卸载。
+
+   - none:不播放任何 CSS 动画 / 过渡(含无限循环的脉冲、闪烁骨架、旋转),直接显示终态。
+     无层 + !important,压过 EasyUI 动效类与宿主工具类(与系统「减少动态」兜底同一口径)。
+     已知限制:none 区域里再嵌 default 不会重新打开 CSS 动效(CSS 无法表达「就近者优先」);JS 动效仍按就近。
+   - subtle:--duration-* 缩到 ×0.6(MOTION_SUBTLE_FACTOR);写死的毫秒数不缩放。
+     数值与 theme.css :root 的 --duration-* 同步,motion-levels.test.ts 校验。
+   - default:嵌在 subtle 里的 default 恢复原值。
+   ========================================================================== */
+
+[data-easy-motion="none"],
+[data-easy-motion="none"] *,
+[data-easy-motion="none"] *::before,
+[data-easy-motion="none"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* 关掉关键帧后靠终态显示的类:与 theme.css 的减少动态兜底同一组。 */
+[data-easy-motion="none"] .easy-success-check-circle,
+[data-easy-motion="none"] .easy-success-check-mark {
+  stroke-dashoffset: 0 !important;
+}
+[data-easy-motion="none"] .easy-lift:hover,
+[data-easy-motion="none"] .easy-lift:focus-visible {
+  transform: none !important;
+}
+[data-easy-motion="none"] .easy-async-state-out,
+[data-easy-motion="none"] .easy-async-state-in,
+[data-easy-motion="none"] .easy-async-state-steady,
+[data-easy-motion="none"] .easy-value-swap-out,
+[data-easy-motion="none"] .easy-value-swap-in,
+[data-easy-motion="none"] .easy-value-swap-steady {
+  opacity: 1 !important;
+}
+/* 关掉过渡后退场层不该再占画面:直接隐藏(JS 在 none 下本就不留退场层,这里兜住嵌套 default 的情况)。 */
+[data-easy-motion="none"] .easy-keyed-crossfade-exit {
+  visibility: hidden !important;
+}
+
+/* html[...] 比 theme.css 的 :root 多一级特异性,镜像到 <html> 时也能盖过默认值。 */
+html[data-easy-motion="subtle"],
+[data-easy-motion="subtle"] {
+  --duration-fast: 0.096s;
+  --duration-base: 0.12s;
+  --duration-dialog: 0.168s;
+  --duration-page: 0.18s;
+  --duration-slow: 0.24s;
+}
+
+[data-easy-motion="subtle"] [data-easy-motion="default"] {
+  --duration-fast: 0.16s;
+  --duration-base: 0.2s;
+  --duration-dialog: 0.28s;
+  --duration-page: 0.3s;
+  --duration-slow: 0.4s;
+}

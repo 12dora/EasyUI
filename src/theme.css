@@ -1,0 +1,3641 @@
+/* ==========================================================================
+   EasyUI — Design tokens & base styling
+   --------------------------------------------------------------------------
+   Portable theme for the EasyUI kit. Import this AFTER `@import "tailwindcss";`
+   (Tailwind v4 required — it consumes the `@theme inline` block below).
+   层序声明 `layers.css` 必须排在最前(在 tailwindcss 之前),否则 EasyAntdProvider 注入的
+   `@layer antd` 会排到 utilities 之后、反过来压住工具类(详见 layers.css):
+
+     @import "@easy-enterprise/ui/layers.css";
+     @import "tailwindcss";
+     @import "@easy-enterprise/ui/theme.css";
+
+   本文件不能自己 @import layers.css:它排在 tailwindcss 之后,那时 theme / base /
+   components / utilities 的先后已经定了,再声明只会把 antd 追加到最后。
+
+   级联层归属(层的先后:theme < base < antd < components < utilities < 无层):
+   - `@layer base`:元素级 reset(html/body)。antd 与工具类都能盖过它。原生 input/select/textarea 的
+     reset 保持无层(见该块注释),但排除 antd 控件。
+   - `@layer components`:可复用的表面类(.paper-card / .eyebrow)与
+     .ui-stack 行距(:where() 零特异性,子元素的 mt-* 或 data-stack-exempt 可以覆盖),
+     工具类不用 `!` 就能覆盖(如 Dialog 的 shadow-overlay、StatCard 的悬停阴影)。
+   - 无层(其余全部):token、@theme / @custom-variant / @keyframes(不受层影响或必须在顶层),
+     以及**有意压过工具类**的规则 —— 键盘焦点环(否则 `focus:outline-none` 会吃掉它)、
+     侧栏宽度状态机、减少动态的 !important 兜底、
+     动效类。各块旁有注明。
+
+   Everything here is intentionally app-agnostic: colors, surfaces, motion
+   easings, typography, base resets and the animation utilities that EasyUI
+   primitives + shell rely on. Drop it into any project to get the same look.
+   ========================================================================== */
+
+/* 动效档位(MotionPolicy 的 data-easy-motion = none / subtle)。@import 必须排在所有规则之前。 */
+@import "./motion-levels.css";
+
+:root {
+  /* Vertical space taken by shell chrome (page header, padding) above a SplitPane; hosts may override. */
+  --easy-shell-chrome: 12rem;
+
+  /* 颜色令牌 = 默认预设 navy(海军蓝)浅色。源头是 src/appearance/,
+     src/appearance/theme-css.test.ts 锁定这里与 resolvePalette("navy", "light", null) 逐项相等,
+     src/appearance/contrast.test.ts 对全部预设 × 明暗 × 主色核对 WCAG AA。改色值先改 TS。 */
+
+  /* Surfaces — canvas (paper-deep) < card (paper); paper-subtle = table header / hover / inset panel;
+     paper-soft = native input fill. */
+  --paper: 255 255 255;          /* #FFFFFF  card / dialog */
+  --paper-deep: 244 245 247;     /* #F4F5F7  workspace canvas */
+  --paper-soft: 255 255 255;     /* #FFFFFF  input fill */
+  --paper-subtle: 247 248 250;   /* #F7F8FA  table header, hover, inset panel */
+
+  /* Text — all three carry information and clear AA 4.5:1 on paper and paper-deep. */
+  --ink: 31 35 41;               /* #1F2329  primary */
+  --ink-soft: 78 89 105;         /* #4E5969  secondary */
+  --ink-faint: 100 106 115;      /* #646A73  tertiary — do not lighten */
+
+  /* Borders */
+  --hairline: 227 230 235 / 1;
+  --hairline-strong: 205 210 217 / 1;
+  --hairline-soft: 238 240 243 / 1;
+
+  /* Link / focus colour. The historical name `--amber` stays; it is the accent pulled 25% toward
+     navy: links, focus rings, ::selection, info status. Never a fill except the info wash `--amber-soft`. */
+  --amber: 27 76 202;            /* #1B4CCA  link / focus */
+  --amber-soft: 235 241 255;     /* #EBF1FF  info wash */
+  --amber-active: 23 64 170;     /* #1740AA  link pressed */
+  /* 表格框选外轮廓(.easy-range-cell)的颜色,RGB 三元组;缺省跟链接 / 焦点色,随主题与强调色走 */
+  --easy-range-selection: var(--amber);
+
+  /* Action family (「深色统一」): the accent's deep variant. Primary buttons, switch on, checkbox / radio,
+     progress, nav current item, tab underline, segmented active, selected chips, pager current,
+     calendar selected day, table selected row, stepper current. */
+  --action: 15 23 42;            /* #0F172A  fill */
+  --action-hover: 28 38 57;      /* #1C2639  fill hover */
+  --action-soft: 238 239 240;    /* #EEEFF0  selected wash */
+  --action-ink: 15 23 42;        /* #0F172A  text on the wash */
+  --on-action: 255 255 255;      /* #FFFFFF  text on the fill */
+  --row-selected: 245 246 246;   /* #F5F6F6  table selected row / selected card (lighter than action-soft: weak text stays AA) */
+  --nav-active: 27 76 202;         /* #1B4CCA  nav current item: indicator bar, text, icon (= link tier) */
+  --nav-active-soft: 237 241 251;  /* #EDF1FB  nav current item wash (8% over paper, solid) */
+  --secondary-fill: 232 237 250;   /* #E8EDFA  secondary button wash (link tier 10% over paper) */
+  --secondary-fill-hover: 219 226 247; /* #DBE2F7  secondary button hover (16%) */
+  --secondary-ink: 27 76 202;      /* #1B4CCA  secondary button label (= link tier) */
+  /* Aliases kept for older call sites: hover = action hover, active = pressed action. */
+  --ink-hover: 28 38 57;         /* #1C2639 */
+  --ink-active: 11 16 29;        /* #0B101D */
+
+  /* Semantic colours (shared by every preset). Fill tokens for surfaces / icons; `-ink` whenever the colour
+     carries words — every `-ink` clears AA on paper, paper-deep and on its solid `-soft` wash. Notices / badges
+     use the solid `-soft` washes: an 8–12% alpha wash over the grey canvas drops the text below AA. */
+  --signal: 229 72 77;           /* #E5484D  danger fill */
+  --signal-ink: 203 38 52;       /* #CB2634  danger text */
+  --signal-soft: 253 236 238;    /* #FDECEE  danger wash (solid) */
+  --bond: 79 70 229;             /* #4F46E5  indigo — secondary, fills *and* text */
+  --evergreen: 22 163 74;        /* #16A34A  success fill */
+  --evergreen-ink: 11 122 69;    /* #0B7A45  success text */
+  --evergreen-soft: 231 246 238; /* #E7F6EE  success wash (solid) */
+  --plum: 192 38 211;            /* #C026D3  categorical fill */
+  --plum-ink: 162 28 175;        /* #A21CAF  categorical text */
+
+  /* Status tones */
+  --status-draft: 131 139 151;   /* #838B97  non-text only (dots / tracks), ≥ 3:1 on paper and paper-deep; never text */
+  --status-pending: 232 146 12;  /* #E8920C  warning fill */
+  --status-pending-ink: 163 92 0; /* #A35C00  warning text */
+  --status-pending-soft: 255 243 224; /* #FFF3E0  warning wash (solid) */
+  --status-active: 22 163 74;    /* #16A34A */
+  --status-stop: 229 72 77;      /* #E5484D */
+  --status-archive: 78 89 105;   /* #4E5969 */
+
+  /* Chart colours — an independent system generated from the accent's link tier (src/appearance/chart-palette.ts).
+     Two tiers per categorical slot, same hue: --chart-N (fill: bars, pie / donut slices, areas, composition segments;
+     comfortable, only >= 1.5:1 on paper) and --chart-N-strong (thin marks: lines, dots, small markers, series-coloured text;
+     >= 3:1 on paper). Slot 1 strong = the link tier. No status colours here (success / warning / danger series use
+     --evergreen / --status-pending / --signal), plus solid washes, a sequential ramp (accent hue) and a diverging ramp
+     (negative coral, positive accent / cool). Consumed through CHART_TOKENS in chart-theme.ts. */
+  --chart-1: 100 148 250; /* #6494FA  fill 1 = accent hue */
+  --chart-2: 247 144 64; /* #F79040 */
+  --chart-3: 89 190 184; /* #59BEB8 */
+  --chart-4: 232 191 66; /* #E8BF42 */
+  --chart-5: 177 131 223; /* #B183DF */
+  --chart-6: 153 166 184; /* #99A6B8 */
+  --chart-7: 234 107 96; /* #EA6B60 */
+  --chart-8: 136 202 245; /* #88CAF5 */
+  --chart-9: 235 144 185; /* #EB90B9 */
+  --chart-10: 108 191 100; /* #6CBF64 */
+  --chart-1-strong: 27 76 202; /* #1B4CCA  strong 1 = link tier */
+  --chart-2-strong: 211 111 17; /* #D36F11 */
+  --chart-3-strong: 45 152 147; /* #2D9893 */
+  --chart-4-strong: 184 128 0; /* #B88000 */
+  --chart-5-strong: 163 117 208; /* #A375D0 */
+  --chart-6-strong: 126 138 156; /* #7E8A9C */
+  --chart-7-strong: 225 99 89; /* #E16359 */
+  --chart-8-strong: 80 145 186; /* #5091BA */
+  --chart-9-strong: 198 110 151; /* #C66E97 */
+  --chart-10-strong: 73 156 66; /* #499C42 */
+  --chart-1-soft: 236 242 254; /* #ECF2FE */
+  --chart-2-soft: 254 242 232; /* #FEF2E8 */
+  --chart-3-soft: 235 247 246; /* #EBF7F6 */
+  --chart-4-soft: 252 247 232; /* #FCF7E8 */
+  --chart-5-soft: 246 240 251; /* #F6F0FB */
+  --chart-6-soft: 243 244 246; /* #F3F4F6 */
+  --chart-7-soft: 252 237 236; /* #FCEDEC */
+  --chart-8-soft: 241 249 254; /* #F1F9FE */
+  --chart-9-soft: 253 242 247; /* #FDF2F7 */
+  --chart-10-soft: 237 247 236; /* #EDF7EC */
+  --chart-seq-1: 232 239 252; /* #E8EFFC  sequential: light → dark */
+  --chart-seq-2: 206 222 255; /* #CEDEFF */
+  --chart-seq-3: 172 199 255; /* #ACC7FF */
+  --chart-seq-4: 130 171 255; /* #82ABFF */
+  --chart-seq-5: 92 138 240; /* #5C8AF0 */
+  --chart-seq-6: 60 106 211; /* #3C6AD3 */
+  --chart-seq-7: 37 75 164; /* #254BA4 */
+  --chart-div-neg-3: 222 79 70; /* #DE4F46  diverging: negative (coral) → mid → positive */
+  --chart-div-neg-2: 247 149 138; /* #F7958A */
+  --chart-div-neg-1: 255 200 193; /* #FFC8C1 */
+  --chart-div-mid: 234 235 238; /* #EAEBEE */
+  --chart-div-pos-1: 196 216 255; /* #C4D8FF */
+  --chart-div-pos-2: 142 179 255; /* #8EB3FF */
+  --chart-div-pos-3: 76 127 241; /* #4C7FF1 */
+
+  /* EntityAvatar categorical colours — a FIXED set: never follows the accent, not shared with charts.
+     `--avatar-N` = text (AA on its wash), `--avatar-N-soft` = solid wash. Light and dark each have their own values. */
+  --avatar-1: 153 57 59;           /* #99393B  avatar text */
+  --avatar-2: 137 77 0;            /* #894D00 */
+  --avatar-3: 103 96 0;            /* #676000 */
+  --avatar-4: 6 113 50;            /* #067132 */
+  --avatar-5: 0 108 108;           /* #006C6C */
+  --avatar-6: 12 96 163;           /* #0C60A3 */
+  --avatar-7: 100 75 158;          /* #644B9E */
+  --avatar-8: 139 59 116;          /* #8B3B74 */
+  --avatar-1-soft: 243 231 231;    /* #F3E7E7  avatar wash (solid) */
+  --avatar-2-soft: 241 234 224;    /* #F1EAE0 */
+  --avatar-3-soft: 237 236 224;    /* #EDECE0 */
+  --avatar-4-soft: 225 238 230;    /* #E1EEE6 */
+  --avatar-5-soft: 224 237 237;    /* #E0EDED */
+  --avatar-6-soft: 226 236 244;    /* #E2ECF4 */
+  --avatar-7-soft: 236 233 243;    /* #ECE9F3 */
+  --avatar-8-soft: 241 231 238;    /* #F1E7EE */
+
+  /* Overlay + shadow ink — always dark. Dark mode must not derive these from `--ink`
+     (which turns light there and would paint a white haze). Use as
+     `rgb(var(--overlay-scrim) / 0.4)`; shadows below are built from `--shadow-ink`. */
+  --overlay-scrim: 31 35 41;     /* #1F2329 */
+  --shadow-ink: 31 35 41;        /* #1F2329 */
+
+  /* Motion — keep in lockstep with `DURATION` / easings in motion.ts.
+     CSS classes MUST use these vars (never raw 0.3s / 0.4s literals). */
+  --duration-fast: 0.16s;
+  --duration-base: 0.2s;
+  --duration-dialog: 0.28s;
+  --duration-page: 0.3s;
+  --duration-slow: 0.4s;
+  --ease-out-paper: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-pop: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Elevation + radius — controls 6px, cards 8px, dialogs / drawers 12px. Card shadow is none in the cloud preset and in dark. */
+  --radius-control: 6px;
+  --radius-surface: 8px;
+  --radius-dialog: 12px;
+  /* Compact line box (control geometry, not density spacing): text / xs link button (and Badge, centred) share one row height. 1.5rem = CONTROL.heightXS (24px) and scales with root font size like the old `h-6`. */
+  --ui-compact-row-h: 1.5rem;
+  --shadow-card: 0 1px 2px rgb(var(--shadow-ink) / 0.05);
+  --shadow-raised: 0 6px 16px -4px rgb(var(--shadow-ink) / 0.10), 0 2px 4px -2px rgb(var(--shadow-ink) / 0.06);
+  --shadow-overlay: 0 18px 40px -12px rgb(var(--shadow-ink) / 0.22);
+
+  /* Vertical rhythm — driven by the account-level 行距 (row spacing) preference.
+     `RowSpacingProvider` publishes the current step onto <html> as
+     `data-ui-density`, and the blocks below (cozy / comfortable) re-point these variables; every
+     form in the app re-spaces itself without a single prop being passed down.
+     Table row height is a SEPARATE account preference (`TableDensityProvider`)
+     and does not touch these variables.
+     The values here are the **compact** ones on purpose: compact is the global
+     default and is also what SSR renders before hydration, so the first paint
+     already has the final rhythm (no reflow flash) when nothing sets the
+     attribute. `compact` is the compact tier (label → control 4px,
+     field rows 4px, card gutter 8px, sections 12px), `cozy` (适中) is the
+     medium tier, and `comfortable` (宽松) is the spacious tier; the surface variables below (card / list row / description list /
+     page header / shell / dialog padding) follow the same switch, so
+     no component takes a density prop. Spacing only — control height / radius live
+     in `CONTROL` (control-tokens.ts) and are pinned to the host antd theme, so
+     native and antd controls keep matching inside one row.
+     Components reference these with a `var(--ui-gap-md,16px)`-style fallback. The
+     fallback only serves hosts that never import this file (so nothing collapses
+     to zero); it is not the density value — this file always defines the variable. */
+  --ui-gap-sm: 4px;         /* tight rows inside one group (ui-stack-sm) */
+  --ui-gap-md: 4px;         /* field → field, rows AND columns of FormGrid */
+  --ui-gap-lg: 8px;         /* card → card, template stacks */
+  --ui-field-gap: 4px;      /* label → control */
+  --ui-section-gap: 12px;   /* section → section */
+  --ui-card-pad: 8px;       /* Card / StatCard md padding */
+  --ui-card-header-pb: 4px; /* CardHeader md bottom padding */
+  --ui-list-row-py: 4px;    /* ListRow md block padding */
+  --ui-desc-row-gap: 4px;   /* DescriptionList md row gap */
+  --ui-desc-col-gap: 12px;  /* DescriptionList md column gap */
+  --ui-page-header-pb: 4px; /* PageHeader bottom padding */
+  --ui-page-header-facts-mt: 4px; /* PageHeader facts row top margin */
+  --ui-shell-pb: 12px;      /* AppShell main bottom padding (md+) */
+  --ui-shell-px: 12px;      /* AppShell main side padding (md) */
+  --ui-shell-px-xl: 16px;   /* AppShell main side padding (xl) */
+  --ui-dialog-px: 16px;     /* Dialog / SlideOver body inline padding */
+  --ui-dialog-py: 12px;     /* Dialog / SlideOver body block padding */
+
+  /* Type families — `--font-geist-*` are optional host-provided font vars
+     (e.g. Next.js next/font). The var() MUST carry a fallback: an undefined
+     custom property without one makes the whole declaration invalid at
+     computed-value time and the browser drops to its default serif
+     (Times New Roman / 宋体). */
+  --font-sans: var(--font-geist-sans, "Geist"), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono, "Geist Mono"), "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  /* --font-display kept for backward compat, maps to same sans */
+  --font-display: var(--font-geist-sans, "Geist"), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+}
+
+/* 外观(主题预设 / 深色 / 强调色):`<html data-theme / data-color-scheme / data-accent>` 重指上面的颜色令牌。
+   源头是 src/appearance/ 的 TS 色板,下面整块由脚本生成,测试核对不许漂移。 */
+/* <easy-appearance:generated> 由 scripts/theme-css.mjs 从 src/appearance/ 生成,勿手改;改色值后运行 `pnpm theme:css`。
+   书写顺序就是优先级(同特异性后者胜):预设(浅色) → 深色基底 → 深色 × 预设 → 主色(浅色) → 预设 × 主色(浅色,
+   只有操作色规则特殊的预设才有) → 深色 × 主色。深色的两组(深色基底 + 深色 × 预设、深色 × 主色)包在 `@media not print` 里:
+   打印时这些规则不存在,走的就是浅色层叠(同预设 × 主色的浅色值)。不带任何属性时只有上面的 :root 生效 = 默认预设 navy 浅色。 */
+
+:root[data-theme="cloud"] {
+  --paper-deep: 255 255 255;
+  --shadow-card: none;
+}
+
+:root[data-theme="gray"] {
+  --paper-deep: 245 245 244;
+  --paper-subtle: 248 248 247;
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --amber: 65 67 79;
+  --amber-soft: 239 239 240;
+  --amber-active: 55 56 66;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+  --nav-active: 65 67 79;
+  --nav-active-soft: 240 240 241;
+  --secondary-fill: 236 236 237;
+  --secondary-fill-hover: 225 225 227;
+  --secondary-ink: 65 67 79;
+  --chart-1: 137 153 181;
+  --chart-6: 96 149 250;
+  --chart-1-strong: 65 67 79;
+  --chart-6-strong: 84 136 236;
+  --chart-1-soft: 241 243 246;
+  --chart-6-soft: 236 242 254;
+  --chart-seq-1: 231 239 252;
+  --chart-seq-2: 215 222 236;
+  --chart-seq-3: 192 200 213;
+  --chart-seq-4: 166 173 185;
+  --chart-seq-5: 137 143 156;
+  --chart-seq-6: 107 114 126;
+  --chart-seq-7: 77 83 94;
+  --chart-div-mid: 233 235 238;
+  --chart-div-pos-1: 186 219 255;
+  --chart-div-pos-2: 118 186 254;
+  --chart-div-pos-3: 0 137 234;
+}
+
+:root[data-theme="corporate"] {
+  --paper-deep: 242 245 249;
+  --paper-subtle: 246 248 251;
+  --ink-hover: 27 53 91;
+  --ink-active: 10 33 66;
+  --amber: 12 80 165;
+  --amber-soft: 233 241 251;
+  --amber-active: 10 67 139;
+  --action: 14 47 94;
+  --action-hover: 27 53 91;
+  --action-soft: 238 240 244;
+  --action-ink: 14 47 94;
+  --row-selected: 245 247 249;
+  --nav-active: 12 80 165;
+  --nav-active-soft: 236 241 248;
+  --secondary-fill: 231 238 246;
+  --secondary-fill-hover: 216 227 241;
+  --secondary-ink: 12 80 165;
+  --chart-1: 88 152 244;
+  --chart-1-strong: 12 80 165;
+  --chart-1-soft: 235 243 254;
+  --chart-seq-1: 230 239 252;
+  --chart-seq-2: 202 224 255;
+  --chart-seq-3: 165 202 255;
+  --chart-seq-4: 118 174 254;
+  --chart-seq-5: 74 142 239;
+  --chart-seq-6: 36 110 210;
+  --chart-seq-7: 11 79 163;
+  --chart-div-mid: 233 235 238;
+  --chart-div-pos-1: 191 218 255;
+  --chart-div-pos-2: 131 182 255;
+  --chart-div-pos-3: 53 131 240;
+}
+
+:root[data-theme="indigo"] {
+  --paper-deep: 244 244 248;
+  --paper-subtle: 248 248 251;
+  --ink-hover: 44 55 92;
+  --ink-active: 28 35 67;
+  --amber: 74 85 168;
+  --amber-soft: 241 242 251;
+  --amber-active: 62 71 141;
+  --action: 40 50 96;
+  --action-hover: 44 55 92;
+  --action-soft: 240 241 244;
+  --action-ink: 40 50 96;
+  --row-selected: 246 247 249;
+  --nav-active: 74 85 168;
+  --nav-active-soft: 241 241 248;
+  --secondary-fill: 237 238 246;
+  --secondary-fill-hover: 226 228 241;
+  --secondary-ink: 74 85 168;
+  --chart-1: 129 144 233;
+  --chart-1-strong: 74 85 168;
+  --chart-1-soft: 240 242 252;
+  --chart-seq-1: 234 238 252;
+  --chart-seq-2: 212 220 255;
+  --chart-seq-3: 182 196 255;
+  --chart-seq-4: 148 165 254;
+  --chart-seq-5: 116 132 239;
+  --chart-seq-6: 87 99 211;
+  --chart-seq-7: 61 69 163;
+  --chart-div-pos-1: 203 213 255;
+  --chart-div-pos-2: 158 174 255;
+  --chart-div-pos-3: 105 119 240;
+}
+
+:root[data-theme="jade"] {
+  --paper-deep: 242 246 245;
+  --paper-subtle: 246 249 248;
+  --ink-hover: 28 59 73;
+  --ink-active: 11 39 46;
+  --amber: 14 99 98;
+  --amber-soft: 233 243 242;
+  --amber-active: 12 83 82;
+  --action: 15 55 66;
+  --action-hover: 28 59 73;
+  --action-soft: 238 241 242;
+  --action-ink: 15 55 66;
+  --row-selected: 245 247 247;
+  --nav-active: 14 99 98;
+  --nav-active-soft: 236 243 242;
+  --secondary-fill: 231 239 239;
+  --secondary-fill-hover: 216 230 230;
+  --secondary-ink: 14 99 98;
+  --chart-1: 58 172 170;
+  --chart-3: 96 149 250;
+  --chart-1-strong: 14 99 98;
+  --chart-3-strong: 84 136 236;
+  --chart-1-soft: 231 245 245;
+  --chart-3-soft: 236 242 254;
+  --chart-seq-1: 224 243 242;
+  --chart-seq-2: 184 233 231;
+  --chart-seq-3: 124 218 216;
+  --chart-seq-4: 0 197 195;
+  --chart-seq-5: 0 164 162;
+  --chart-seq-6: 0 130 129;
+  --chart-seq-7: 0 95 94;
+  --chart-div-mid: 232 236 236;
+  --chart-div-pos-1: 165 230 228;
+  --chart-div-pos-2: 55 204 202;
+  --chart-div-pos-3: 0 154 152;
+}
+
+:root[data-theme="orange"] {
+  --paper-deep: 246 244 241;
+  --paper-subtle: 249 247 245;
+  --ink-hover: 71 47 42;
+  --ink-active: 57 27 13;
+  --amber: 149 55 20;
+  --amber-soft: 250 238 233;
+  --amber-active: 125 46 17;
+  --action: 81 38 19;
+  --action-hover: 71 47 42;
+  --action-soft: 243 240 238;
+  --action-ink: 81 38 19;
+  --row-selected: 248 246 246;
+  --nav-active: 149 55 20;
+  --nav-active-soft: 247 239 236;
+  --secondary-fill: 244 235 232;
+  --secondary-fill-hover: 238 223 217;
+  --secondary-ink: 149 55 20;
+  --chart-1: 221 120 87;
+  --chart-7: 96 149 250;
+  --chart-1-strong: 149 55 20;
+  --chart-7-strong: 84 136 236;
+  --chart-1-soft: 251 239 235;
+  --chart-7-soft: 236 242 254;
+  --chart-seq-1: 251 234 229;
+  --chart-seq-2: 253 212 198;
+  --chart-seq-3: 251 180 156;
+  --chart-seq-4: 242 142 109;
+  --chart-seq-5: 222 102 61;
+  --chart-seq-6: 191 66 13;
+  --chart-seq-7: 143 44 0;
+  --chart-div-mid: 233 235 238;
+  --chart-div-pos-1: 186 219 255;
+  --chart-div-pos-2: 118 186 254;
+  --chart-div-pos-3: 0 137 234;
+}
+
+@media not print {
+  :root[data-color-scheme="dark"] {
+    color-scheme: dark;
+    --paper: 32 34 39;
+    --paper-deep: 13 14 16;
+    --paper-soft: 40 42 48;
+    --paper-subtle: 40 42 48;
+    --ink: 232 234 237;
+    --ink-soft: 168 173 181;
+    --ink-faint: 145 152 161;
+    --ink-hover: 212 224 255;
+    --ink-active: 170 186 224;
+    --hairline: 52 55 62 / 1;
+    --hairline-strong: 67 70 78 / 1;
+    --hairline-soft: 43 45 51 / 1;
+    --amber: 124 162 255;
+    --amber-soft: 43 53 78;
+    --amber-active: 144 176 255;
+    --action: 193 211 255;
+    --action-hover: 212 224 255;
+    --action-soft: 58 62 74;
+    --action-ink: 209 222 255;
+    --on-action: 20 21 24;
+    --row-selected: 42 45 52;
+    --nav-active: 124 162 255;
+    --nav-active-soft: 45 52 69;
+    --secondary-fill: 50 60 82;
+    --secondary-fill-hover: 55 66 93;
+    --secondary-ink: 144 176 255;
+    --signal: 255 107 107;
+    --signal-ink: 255 138 138;
+    --signal-soft: 61 30 33;
+    --bond: 143 152 240;
+    --evergreen: 61 214 140;
+    --evergreen-ink: 91 224 160;
+    --evergreen-soft: 23 52 42;
+    --plum: 217 70 239;
+    --plum-ink: 232 121 249;
+    --status-draft: 107 112 121;
+    --status-pending: 245 179 66;
+    --status-pending-ink: 245 192 102;
+    --status-pending-soft: 58 46 20;
+    --status-active: 61 214 140;
+    --status-stop: 255 107 107;
+    --status-archive: 168 173 181;
+    --chart-1: 131 168 255;
+    --chart-2: 255 165 102;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 124 162 255;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 52 61 82;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 39 46 61;
+    --chart-seq-2: 51 65 99;
+    --chart-seq-3: 67 89 141;
+    --chart-seq-4: 86 116 190;
+    --chart-seq-5: 109 145 235;
+    --chart-seq-6: 145 178 255;
+    --chart-seq-7: 193 212 255;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 45 46 48;
+    --chart-div-pos-1: 75 97 151;
+    --chart-div-pos-2: 100 136 225;
+    --chart-div-pos-3: 145 178 255;
+    --avatar-1: 255 160 156;
+    --avatar-2: 243 173 109;
+    --avatar-3: 201 194 102;
+    --avatar-4: 134 211 150;
+    --avatar-5: 78 213 213;
+    --avatar-6: 137 195 255;
+    --avatar-7: 195 175 255;
+    --avatar-8: 240 160 213;
+    --avatar-1-soft: 77 59 62;
+    --avatar-2-soft: 74 62 53;
+    --avatar-3-soft: 66 66 52;
+    --avatar-4-soft: 52 69 61;
+    --avatar-5-soft: 41 70 74;
+    --avatar-6-soft: 53 66 82;
+    --avatar-7-soft: 65 62 82;
+    --avatar-8-soft: 74 59 74;
+    --overlay-scrim: 0 0 0;
+    --shadow-ink: 0 0 0;
+    --shadow-card: 0 1px 2px rgb(var(--shadow-ink) / 0.40);
+    --shadow-raised: 0 8px 20px -4px rgb(var(--shadow-ink) / 0.45), 0 2px 4px -2px rgb(var(--shadow-ink) / 0.35);
+    --shadow-overlay: 0 20px 48px -12px rgb(var(--shadow-ink) / 0.60);
+  }
+
+  :root[data-color-scheme="dark"][data-theme="gray"] {
+    --ink-hover: 230 230 233;
+    --ink-active: 193 193 196;
+    --amber: 180 180 187;
+    --amber-soft: 55 57 63;
+    --amber-active: 191 191 197;
+    --action: 219 219 223;
+    --action-hover: 230 230 233;
+    --action-soft: 62 64 68;
+    --action-ink: 228 228 231;
+    --row-selected: 43 45 50;
+    --nav-active: 180 180 187;
+    --nav-active-soft: 53 54 60;
+    --secondary-fill: 62 63 69;
+    --secondary-fill-hover: 69 71 76;
+    --secondary-ink: 191 191 197;
+    --chart-1: 156 172 200;
+    --chart-6: 124 170 255;
+    --chart-1-strong: 180 180 187;
+    --chart-6-strong: 124 170 255;
+    --chart-1-soft: 57 62 71;
+    --chart-6-soft: 50 61 82;
+    --chart-seq-1: 40 46 56;
+    --chart-seq-2: 61 67 77;
+    --chart-seq-3: 85 91 102;
+    --chart-seq-4: 113 120 132;
+    --chart-seq-5: 143 150 162;
+    --chart-seq-6: 173 181 193;
+    --chart-seq-7: 205 213 226;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 56 102 149;
+    --chart-div-pos-2: 63 144 221;
+    --chart-div-pos-3: 117 186 255;
+  }
+
+  :root[data-color-scheme="dark"][data-theme="corporate"] {
+    --ink-hover: 211 231 252;
+    --ink-active: 169 194 220;
+    --amber: 123 181 245;
+    --amber-soft: 42 57 76;
+    --amber-active: 143 192 247;
+    --action: 192 220 250;
+    --action-hover: 211 231 252;
+    --action-soft: 58 64 73;
+    --action-ink: 208 229 251;
+    --nav-active: 123 181 245;
+    --nav-active-soft: 45 55 68;
+    --secondary-fill: 50 63 80;
+    --secondary-fill-hover: 55 71 91;
+    --secondary-ink: 143 192 247;
+    --chart-1: 117 175 239;
+    --chart-1-strong: 123 181 245;
+    --chart-1-soft: 49 62 79;
+    --chart-seq-1: 35 47 61;
+    --chart-seq-2: 42 68 97;
+    --chart-seq-3: 50 93 140;
+    --chart-seq-4: 60 122 188;
+    --chart-seq-5: 78 153 232;
+    --chart-seq-6: 121 185 255;
+    --chart-seq-7: 181 216 255;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 58 102 149;
+    --chart-div-pos-2: 68 143 222;
+    --chart-div-pos-3: 121 185 255;
+  }
+
+  :root[data-color-scheme="dark"][data-theme="indigo"] {
+    --ink-hover: 225 228 251;
+    --ink-active: 187 190 219;
+    --amber: 165 173 243;
+    --amber-soft: 52 55 75;
+    --amber-active: 179 185 245;
+    --action: 212 216 249;
+    --action-hover: 225 228 251;
+    --action-soft: 61 63 73;
+    --action-ink: 223 226 251;
+    --row-selected: 43 45 52;
+    --nav-active: 165 173 243;
+    --nav-active-soft: 51 53 68;
+    --secondary-fill: 59 62 80;
+    --secondary-fill-hover: 65 69 90;
+    --secondary-ink: 179 185 245;
+    --chart-1: 157 164 234;
+    --chart-1-strong: 165 173 243;
+    --chart-1-soft: 57 60 78;
+    --chart-seq-1: 42 44 61;
+    --chart-seq-2: 59 63 98;
+    --chart-seq-3: 80 85 140;
+    --chart-seq-4: 105 110 189;
+    --chart-seq-5: 131 138 233;
+    --chart-seq-6: 164 172 255;
+    --chart-seq-7: 202 209 255;
+    --chart-div-pos-1: 88 93 150;
+    --chart-div-pos-2: 123 129 223;
+    --chart-div-pos-3: 164 172 255;
+  }
+
+  :root[data-color-scheme="dark"][data-theme="jade"] {
+    --ink-hover: 203 240 235;
+    --ink-active: 159 205 200;
+    --amber: 99 208 197;
+    --amber-soft: 37 63 65;
+    --amber-active: 122 215 206;
+    --action: 181 233 227;
+    --action-hover: 203 240 235;
+    --action-soft: 56 66 69;
+    --action-ink: 200 239 234;
+    --row-selected: 41 46 50;
+    --nav-active: 99 208 197;
+    --nav-active-soft: 41 58 61;
+    --secondary-fill: 45 69 71;
+    --secondary-fill-hover: 49 78 79;
+    --secondary-ink: 122 215 206;
+    --chart-1: 81 192 181;
+    --chart-3: 124 170 255;
+    --chart-1-strong: 99 208 197;
+    --chart-3-strong: 124 170 255;
+    --chart-1-soft: 42 66 67;
+    --chart-3-soft: 50 61 82;
+    --chart-seq-1: 27 51 48;
+    --chart-seq-2: 16 77 71;
+    --chart-seq-3: 0 105 98;
+    --chart-seq-4: 0 138 129;
+    --chart-seq-5: 0 172 161;
+    --chart-seq-6: 0 207 194;
+    --chart-seq-7: 116 236 224;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 56 102 149;
+    --chart-div-pos-2: 63 144 221;
+    --chart-div-pos-3: 117 186 255;
+  }
+
+  :root[data-color-scheme="dark"][data-theme="orange"] {
+    --ink-hover: 252 226 211;
+    --ink-active: 220 187 169;
+    --amber: 245 167 123;
+    --amber-soft: 70 54 48;
+    --amber-active: 247 180 143;
+    --action: 250 213 192;
+    --action-hover: 252 226 211;
+    --action-soft: 67 63 63;
+    --action-ink: 251 224 208;
+    --row-selected: 45 45 48;
+    --nav-active: 245 167 123;
+    --nav-active-soft: 62 53 51;
+    --secondary-fill: 75 61 56;
+    --secondary-fill-hover: 85 67 60;
+    --secondary-ink: 247 180 143;
+    --chart-1: 226 150 106;
+    --chart-2: 124 170 255;
+    --chart-1-strong: 245 167 123;
+    --chart-2-strong: 124 170 255;
+    --chart-1-soft: 71 57 52;
+    --chart-2-soft: 50 61 82;
+    --chart-seq-1: 58 42 32;
+    --chart-seq-2: 92 56 36;
+    --chart-seq-3: 131 74 41;
+    --chart-seq-4: 174 96 47;
+    --chart-seq-5: 216 120 61;
+    --chart-seq-6: 251 152 93;
+    --chart-seq-7: 255 198 167;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 56 102 149;
+    --chart-div-pos-2: 63 144 221;
+    --chart-div-pos-3: 117 186 255;
+  }
+}
+
+:root[data-accent="sky"] {
+  --amber: 27 76 202;
+  --amber-soft: 235 241 255;
+  --amber-active: 23 64 170;
+  --action: 15 23 42;
+  --action-hover: 28 38 57;
+  --action-soft: 238 239 240;
+  --action-ink: 15 23 42;
+  --on-action: 255 255 255;
+  --row-selected: 245 246 246;
+  --nav-active: 27 76 202;
+  --nav-active-soft: 237 241 251;
+  --secondary-fill: 232 237 250;
+  --secondary-fill-hover: 219 226 247;
+  --secondary-ink: 27 76 202;
+  --ink-hover: 28 38 57;
+  --ink-active: 11 16 29;
+  --chart-1: 100 148 250;
+  --chart-2: 247 144 64;
+  --chart-3: 89 190 184;
+  --chart-4: 232 191 66;
+  --chart-5: 177 131 223;
+  --chart-6: 153 166 184;
+  --chart-7: 234 107 96;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 108 191 100;
+  --chart-1-strong: 27 76 202;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 45 152 147;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 163 117 208;
+  --chart-6-strong: 126 138 156;
+  --chart-7-strong: 225 99 89;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 73 156 66;
+  --chart-1-soft: 236 242 254;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 235 247 246;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 246 240 251;
+  --chart-6-soft: 243 244 246;
+  --chart-7-soft: 252 237 236;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 237 247 236;
+  --chart-seq-1: 232 239 252;
+  --chart-seq-2: 206 222 255;
+  --chart-seq-3: 172 199 255;
+  --chart-seq-4: 130 171 255;
+  --chart-seq-5: 92 138 240;
+  --chart-seq-6: 60 106 211;
+  --chart-seq-7: 37 75 164;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 234 235 238;
+  --chart-div-pos-1: 196 216 255;
+  --chart-div-pos-2: 142 179 255;
+  --chart-div-pos-3: 76 127 241;
+}
+
+:root[data-accent="corporate"] {
+  --amber: 12 80 165;
+  --amber-soft: 233 241 251;
+  --amber-active: 10 67 139;
+  --action: 14 47 94;
+  --action-hover: 27 53 91;
+  --action-soft: 238 240 244;
+  --action-ink: 14 47 94;
+  --on-action: 255 255 255;
+  --row-selected: 245 247 249;
+  --nav-active: 12 80 165;
+  --nav-active-soft: 236 241 248;
+  --secondary-fill: 231 238 246;
+  --secondary-fill-hover: 216 227 241;
+  --secondary-ink: 12 80 165;
+  --ink-hover: 27 53 91;
+  --ink-active: 10 33 66;
+  --chart-1: 88 152 244;
+  --chart-2: 247 144 64;
+  --chart-3: 89 190 184;
+  --chart-4: 232 191 66;
+  --chart-5: 177 131 223;
+  --chart-6: 153 166 184;
+  --chart-7: 234 107 96;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 108 191 100;
+  --chart-1-strong: 12 80 165;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 45 152 147;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 163 117 208;
+  --chart-6-strong: 126 138 156;
+  --chart-7-strong: 225 99 89;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 73 156 66;
+  --chart-1-soft: 235 243 254;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 235 247 246;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 246 240 251;
+  --chart-6-soft: 243 244 246;
+  --chart-7-soft: 252 237 236;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 237 247 236;
+  --chart-seq-1: 230 239 252;
+  --chart-seq-2: 202 224 255;
+  --chart-seq-3: 165 202 255;
+  --chart-seq-4: 118 174 254;
+  --chart-seq-5: 74 142 239;
+  --chart-seq-6: 36 110 210;
+  --chart-seq-7: 11 79 163;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 233 235 238;
+  --chart-div-pos-1: 191 218 255;
+  --chart-div-pos-2: 131 182 255;
+  --chart-div-pos-3: 53 131 240;
+}
+
+:root[data-accent="indigo"] {
+  --amber: 74 85 168;
+  --amber-soft: 241 242 251;
+  --amber-active: 62 71 141;
+  --action: 40 50 96;
+  --action-hover: 44 55 92;
+  --action-soft: 240 241 244;
+  --action-ink: 40 50 96;
+  --on-action: 255 255 255;
+  --row-selected: 246 247 249;
+  --nav-active: 74 85 168;
+  --nav-active-soft: 241 241 248;
+  --secondary-fill: 237 238 246;
+  --secondary-fill-hover: 226 228 241;
+  --secondary-ink: 74 85 168;
+  --ink-hover: 44 55 92;
+  --ink-active: 28 35 67;
+  --chart-1: 129 144 233;
+  --chart-2: 247 144 64;
+  --chart-3: 89 190 184;
+  --chart-4: 232 191 66;
+  --chart-5: 177 131 223;
+  --chart-6: 153 166 184;
+  --chart-7: 234 107 96;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 108 191 100;
+  --chart-1-strong: 74 85 168;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 45 152 147;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 163 117 208;
+  --chart-6-strong: 126 138 156;
+  --chart-7-strong: 225 99 89;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 73 156 66;
+  --chart-1-soft: 240 242 252;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 235 247 246;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 246 240 251;
+  --chart-6-soft: 243 244 246;
+  --chart-7-soft: 252 237 236;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 237 247 236;
+  --chart-seq-1: 234 238 252;
+  --chart-seq-2: 212 220 255;
+  --chart-seq-3: 182 196 255;
+  --chart-seq-4: 148 165 254;
+  --chart-seq-5: 116 132 239;
+  --chart-seq-6: 87 99 211;
+  --chart-seq-7: 61 69 163;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 234 235 238;
+  --chart-div-pos-1: 203 213 255;
+  --chart-div-pos-2: 158 174 255;
+  --chart-div-pos-3: 105 119 240;
+}
+
+:root[data-accent="grape"] {
+  --amber: 97 49 188;
+  --amber-soft: 243 237 253;
+  --amber-active: 81 41 158;
+  --action: 50 34 104;
+  --action-hover: 50 45 97;
+  --action-soft: 241 240 244;
+  --action-ink: 50 34 104;
+  --on-action: 255 255 255;
+  --row-selected: 247 246 249;
+  --nav-active: 97 49 188;
+  --nav-active-soft: 242 239 250;
+  --secondary-fill: 239 234 248;
+  --secondary-fill-hover: 230 222 244;
+  --secondary-ink: 97 49 188;
+  --ink-hover: 50 45 97;
+  --ink-active: 35 24 73;
+  --chart-1: 156 130 241;
+  --chart-2: 247 144 64;
+  --chart-3: 89 190 184;
+  --chart-4: 232 191 66;
+  --chart-5: 96 149 250;
+  --chart-6: 153 166 184;
+  --chart-7: 234 107 96;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 108 191 100;
+  --chart-1-strong: 97 49 188;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 45 152 147;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 84 136 236;
+  --chart-6-strong: 126 138 156;
+  --chart-7-strong: 225 99 89;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 73 156 66;
+  --chart-1-soft: 243 240 253;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 235 247 246;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 236 242 254;
+  --chart-6-soft: 243 244 246;
+  --chart-7-soft: 252 237 236;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 237 247 236;
+  --chart-seq-1: 238 236 251;
+  --chart-seq-2: 222 217 253;
+  --chart-seq-3: 200 189 253;
+  --chart-seq-4: 175 156 247;
+  --chart-seq-5: 147 121 231;
+  --chart-seq-6: 119 88 202;
+  --chart-seq-7: 87 60 156;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 235 235 238;
+  --chart-div-pos-1: 216 208 255;
+  --chart-div-pos-2: 182 166 250;
+  --chart-div-pos-3: 140 107 231;
+}
+
+:root[data-accent="jade"] {
+  --amber: 14 99 98;
+  --amber-soft: 233 243 242;
+  --amber-active: 12 83 82;
+  --action: 15 55 66;
+  --action-hover: 28 59 73;
+  --action-soft: 238 241 242;
+  --action-ink: 15 55 66;
+  --on-action: 255 255 255;
+  --row-selected: 245 247 247;
+  --nav-active: 14 99 98;
+  --nav-active-soft: 236 243 242;
+  --secondary-fill: 231 239 239;
+  --secondary-fill-hover: 216 230 230;
+  --secondary-ink: 14 99 98;
+  --ink-hover: 28 59 73;
+  --ink-active: 11 39 46;
+  --chart-1: 58 172 170;
+  --chart-2: 247 144 64;
+  --chart-3: 96 149 250;
+  --chart-4: 232 191 66;
+  --chart-5: 177 131 223;
+  --chart-6: 153 166 184;
+  --chart-7: 234 107 96;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 108 191 100;
+  --chart-1-strong: 14 99 98;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 84 136 236;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 163 117 208;
+  --chart-6-strong: 126 138 156;
+  --chart-7-strong: 225 99 89;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 73 156 66;
+  --chart-1-soft: 231 245 245;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 236 242 254;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 246 240 251;
+  --chart-6-soft: 243 244 246;
+  --chart-7-soft: 252 237 236;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 237 247 236;
+  --chart-seq-1: 224 243 242;
+  --chart-seq-2: 184 233 231;
+  --chart-seq-3: 124 218 216;
+  --chart-seq-4: 0 197 195;
+  --chart-seq-5: 0 164 162;
+  --chart-seq-6: 0 130 129;
+  --chart-seq-7: 0 95 94;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 232 236 236;
+  --chart-div-pos-1: 165 230 228;
+  --chart-div-pos-2: 55 204 202;
+  --chart-div-pos-3: 0 154 152;
+}
+
+:root[data-accent="forest"] {
+  --amber: 23 101 52;
+  --amber-soft: 234 243 237;
+  --amber-active: 19 85 44;
+  --action: 19 56 46;
+  --action-hover: 30 59 60;
+  --action-soft: 238 241 240;
+  --action-ink: 19 56 46;
+  --on-action: 255 255 255;
+  --row-selected: 246 247 247;
+  --nav-active: 23 101 52;
+  --nav-active-soft: 236 243 239;
+  --secondary-fill: 232 240 235;
+  --secondary-fill-hover: 218 230 223;
+  --secondary-ink: 23 101 52;
+  --ink-hover: 30 59 60;
+  --ink-active: 13 39 32;
+  --chart-1: 98 171 118;
+  --chart-2: 247 144 64;
+  --chart-3: 89 190 184;
+  --chart-4: 232 191 66;
+  --chart-5: 177 131 223;
+  --chart-6: 153 166 184;
+  --chart-7: 234 107 96;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 96 149 250;
+  --chart-1-strong: 23 101 52;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 45 152 147;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 163 117 208;
+  --chart-6-strong: 126 138 156;
+  --chart-7-strong: 225 99 89;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 84 136 236;
+  --chart-1-soft: 236 245 239;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 235 247 246;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 246 240 251;
+  --chart-6-soft: 243 244 246;
+  --chart-7-soft: 252 237 236;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 236 242 254;
+  --chart-seq-1: 229 243 232;
+  --chart-seq-2: 199 232 206;
+  --chart-seq-3: 156 217 170;
+  --chart-seq-4: 104 196 130;
+  --chart-seq-5: 40 170 90;
+  --chart-seq-6: 0 137 65;
+  --chart-seq-7: 0 100 46;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 233 235 238;
+  --chart-div-pos-1: 186 219 255;
+  --chart-div-pos-2: 118 186 254;
+  --chart-div-pos-3: 0 137 234;
+}
+
+:root[data-accent="orange"] {
+  --amber: 149 55 20;
+  --amber-soft: 250 238 233;
+  --amber-active: 125 46 17;
+  --action: 72 36 32;
+  --action-hover: 65 46 51;
+  --action-soft: 242 240 239;
+  --action-ink: 72 36 32;
+  --on-action: 255 255 255;
+  --row-selected: 248 246 246;
+  --nav-active: 149 55 20;
+  --nav-active-soft: 247 239 236;
+  --secondary-fill: 244 235 232;
+  --secondary-fill-hover: 238 223 217;
+  --secondary-ink: 149 55 20;
+  --ink-hover: 65 46 51;
+  --ink-active: 50 25 22;
+  --chart-1: 221 120 87;
+  --chart-2: 247 144 64;
+  --chart-3: 89 190 184;
+  --chart-4: 232 191 66;
+  --chart-5: 177 131 223;
+  --chart-6: 153 166 184;
+  --chart-7: 96 149 250;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 108 191 100;
+  --chart-1-strong: 149 55 20;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 45 152 147;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 163 117 208;
+  --chart-6-strong: 126 138 156;
+  --chart-7-strong: 84 136 236;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 73 156 66;
+  --chart-1-soft: 251 239 235;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 235 247 246;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 246 240 251;
+  --chart-6-soft: 243 244 246;
+  --chart-7-soft: 236 242 254;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 237 247 236;
+  --chart-seq-1: 251 234 229;
+  --chart-seq-2: 253 212 198;
+  --chart-seq-3: 251 180 156;
+  --chart-seq-4: 242 142 109;
+  --chart-seq-5: 222 102 61;
+  --chart-seq-6: 191 66 13;
+  --chart-seq-7: 143 44 0;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 233 235 238;
+  --chart-div-pos-1: 186 219 255;
+  --chart-div-pos-2: 118 186 254;
+  --chart-div-pos-3: 0 137 234;
+}
+
+:root[data-accent="rouge"] {
+  --amber: 149 34 80;
+  --amber-soft: 250 235 240;
+  --amber-active: 125 29 67;
+  --action: 72 27 58;
+  --action-hover: 65 40 67;
+  --action-soft: 242 239 241;
+  --action-ink: 72 27 58;
+  --on-action: 255 255 255;
+  --row-selected: 248 246 247;
+  --nav-active: 149 34 80;
+  --nav-active-soft: 247 237 241;
+  --secondary-fill: 244 233 238;
+  --secondary-fill-hover: 238 220 227;
+  --secondary-ink: 149 34 80;
+  --ink-hover: 65 40 67;
+  --ink-active: 50 19 41;
+  --chart-1: 227 107 145;
+  --chart-2: 247 144 64;
+  --chart-3: 89 190 184;
+  --chart-4: 232 191 66;
+  --chart-5: 177 131 223;
+  --chart-6: 153 166 184;
+  --chart-7: 96 149 250;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 108 191 100;
+  --chart-1-strong: 149 34 80;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 45 152 147;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 163 117 208;
+  --chart-6-strong: 126 138 156;
+  --chart-7-strong: 84 136 236;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 73 156 66;
+  --chart-1-soft: 252 237 242;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 235 247 246;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 246 240 251;
+  --chart-6-soft: 243 244 246;
+  --chart-7-soft: 236 242 254;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 237 247 236;
+  --chart-seq-1: 251 233 237;
+  --chart-seq-2: 252 209 219;
+  --chart-seq-3: 249 175 195;
+  --chart-seq-4: 239 136 166;
+  --chart-seq-5: 219 95 136;
+  --chart-seq-6: 188 58 106;
+  --chart-seq-7: 143 32 77;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 233 235 238;
+  --chart-div-pos-1: 186 219 255;
+  --chart-div-pos-2: 118 186 254;
+  --chart-div-pos-3: 0 137 234;
+}
+
+:root[data-accent="gray"] {
+  --amber: 65 67 79;
+  --amber-soft: 239 239 240;
+  --amber-active: 55 56 66;
+  --action: 36 42 58;
+  --action-hover: 41 50 67;
+  --action-soft: 240 240 241;
+  --action-ink: 36 42 58;
+  --on-action: 255 255 255;
+  --row-selected: 246 246 247;
+  --nav-active: 65 67 79;
+  --nav-active-soft: 240 240 241;
+  --secondary-fill: 236 236 237;
+  --secondary-fill-hover: 225 225 227;
+  --secondary-ink: 65 67 79;
+  --ink-hover: 41 50 67;
+  --ink-active: 25 29 41;
+  --chart-1: 137 153 181;
+  --chart-2: 247 144 64;
+  --chart-3: 89 190 184;
+  --chart-4: 232 191 66;
+  --chart-5: 177 131 223;
+  --chart-6: 96 149 250;
+  --chart-7: 234 107 96;
+  --chart-8: 136 202 245;
+  --chart-9: 235 144 185;
+  --chart-10: 108 191 100;
+  --chart-1-strong: 65 67 79;
+  --chart-2-strong: 211 111 17;
+  --chart-3-strong: 45 152 147;
+  --chart-4-strong: 184 128 0;
+  --chart-5-strong: 163 117 208;
+  --chart-6-strong: 84 136 236;
+  --chart-7-strong: 225 99 89;
+  --chart-8-strong: 80 145 186;
+  --chart-9-strong: 198 110 151;
+  --chart-10-strong: 73 156 66;
+  --chart-1-soft: 241 243 246;
+  --chart-2-soft: 254 242 232;
+  --chart-3-soft: 235 247 246;
+  --chart-4-soft: 252 247 232;
+  --chart-5-soft: 246 240 251;
+  --chart-6-soft: 236 242 254;
+  --chart-7-soft: 252 237 236;
+  --chart-8-soft: 241 249 254;
+  --chart-9-soft: 253 242 247;
+  --chart-10-soft: 237 247 236;
+  --chart-seq-1: 231 239 252;
+  --chart-seq-2: 215 222 236;
+  --chart-seq-3: 192 200 213;
+  --chart-seq-4: 166 173 185;
+  --chart-seq-5: 137 143 156;
+  --chart-seq-6: 107 114 126;
+  --chart-seq-7: 77 83 94;
+  --chart-div-neg-3: 222 79 70;
+  --chart-div-neg-2: 247 149 138;
+  --chart-div-neg-1: 255 200 193;
+  --chart-div-mid: 233 235 238;
+  --chart-div-pos-1: 186 219 255;
+  --chart-div-pos-2: 118 186 254;
+  --chart-div-pos-3: 0 137 234;
+}
+
+:root[data-theme="gray"][data-accent="corporate"] {
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+}
+
+:root[data-theme="gray"][data-accent="indigo"] {
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+}
+
+:root[data-theme="gray"][data-accent="grape"] {
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+}
+
+:root[data-theme="gray"][data-accent="jade"] {
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+}
+
+:root[data-theme="gray"][data-accent="forest"] {
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+}
+
+:root[data-theme="gray"][data-accent="orange"] {
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+}
+
+:root[data-theme="gray"][data-accent="rouge"] {
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+}
+
+:root[data-theme="gray"][data-accent="gray"] {
+  --ink-hover: 33 38 47;
+  --ink-active: 17 17 19;
+  --action: 24 24 27;
+  --action-hover: 33 38 47;
+  --action-soft: 239 239 239;
+  --action-ink: 24 24 27;
+  --row-selected: 246 246 246;
+}
+
+:root[data-theme="orange"][data-accent="corporate"] {
+  --ink-hover: 33 55 83;
+  --ink-active: 16 34 57;
+  --action: 23 49 82;
+  --action-hover: 33 55 83;
+  --action-soft: 239 241 243;
+  --action-ink: 23 49 82;
+  --row-selected: 246 247 248;
+}
+
+:root[data-theme="orange"][data-accent="indigo"] {
+  --ink-hover: 50 56 84;
+  --ink-active: 34 36 58;
+  --action: 49 51 83;
+  --action-hover: 50 56 84;
+  --action-soft: 241 241 243;
+  --action-ink: 49 51 83;
+  --row-selected: 247 247 248;
+}
+
+:root[data-theme="orange"][data-accent="grape"] {
+  --ink-hover: 56 46 89;
+  --ink-active: 41 25 64;
+  --action: 59 36 91;
+  --action-hover: 56 46 89;
+  --action-ink: 59 36 91;
+  --row-selected: 247 246 248;
+}
+
+:root[data-theme="orange"][data-accent="jade"] {
+  --ink-hover: 33 60 64;
+  --ink-active: 17 40 37;
+  --action: 24 57 53;
+  --action-hover: 33 60 64;
+  --action-soft: 239 241 241;
+  --action-ink: 24 57 53;
+  --row-selected: 246 247 247;
+}
+
+:root[data-theme="orange"][data-accent="forest"] {
+  --ink-hover: 35 60 51;
+  --ink-active: 19 41 23;
+  --action: 27 58 33;
+  --action-hover: 35 60 51;
+  --action-soft: 239 241 239;
+  --action-ink: 27 58 33;
+  --row-selected: 246 247 246;
+}
+
+:root[data-theme="orange"][data-accent="orange"] {
+  --ink-hover: 71 47 42;
+  --ink-active: 57 27 13;
+  --action: 81 38 19;
+  --action-hover: 71 47 42;
+  --action-soft: 243 240 238;
+  --action-ink: 81 38 19;
+}
+
+:root[data-theme="orange"][data-accent="rouge"] {
+  --ink-hover: 71 42 59;
+  --ink-active: 57 20 31;
+  --action: 81 29 45;
+  --action-hover: 71 42 59;
+  --action-soft: 243 239 240;
+  --action-ink: 81 29 45;
+}
+
+:root[data-theme="orange"][data-accent="gray"] {
+  --ink-hover: 47 51 59;
+  --ink-active: 31 30 31;
+  --action: 45 43 45;
+  --action-hover: 47 51 59;
+  --action-soft: 240 240 240;
+  --action-ink: 45 43 45;
+  --row-selected: 247 247 247;
+}
+
+@media not print {
+  :root[data-color-scheme="dark"][data-accent="sky"] {
+    --amber: 124 162 255;
+    --amber-soft: 43 53 78;
+    --amber-active: 144 176 255;
+    --action: 193 211 255;
+    --action-hover: 212 224 255;
+    --action-soft: 58 62 74;
+    --action-ink: 209 222 255;
+    --on-action: 20 21 24;
+    --row-selected: 42 45 52;
+    --nav-active: 124 162 255;
+    --nav-active-soft: 45 52 69;
+    --secondary-fill: 50 60 82;
+    --secondary-fill-hover: 55 66 93;
+    --secondary-ink: 144 176 255;
+    --ink-hover: 212 224 255;
+    --ink-active: 170 186 224;
+    --chart-1: 131 168 255;
+    --chart-2: 255 165 102;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 124 162 255;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 52 61 82;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 39 46 61;
+    --chart-seq-2: 51 65 99;
+    --chart-seq-3: 67 89 141;
+    --chart-seq-4: 86 116 190;
+    --chart-seq-5: 109 145 235;
+    --chart-seq-6: 145 178 255;
+    --chart-seq-7: 193 212 255;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 45 46 48;
+    --chart-div-pos-1: 75 97 151;
+    --chart-div-pos-2: 100 136 225;
+    --chart-div-pos-3: 145 178 255;
+  }
+
+  :root[data-color-scheme="dark"][data-accent="corporate"] {
+    --amber: 123 181 245;
+    --amber-soft: 42 57 76;
+    --amber-active: 143 192 247;
+    --action: 192 220 250;
+    --action-hover: 211 231 252;
+    --action-soft: 58 64 73;
+    --action-ink: 208 229 251;
+    --on-action: 20 21 24;
+    --row-selected: 42 45 52;
+    --nav-active: 123 181 245;
+    --nav-active-soft: 45 55 68;
+    --secondary-fill: 50 63 80;
+    --secondary-fill-hover: 55 71 91;
+    --secondary-ink: 143 192 247;
+    --ink-hover: 211 231 252;
+    --ink-active: 169 194 220;
+    --chart-1: 117 175 239;
+    --chart-2: 255 165 102;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 123 181 245;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 49 62 79;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 35 47 61;
+    --chart-seq-2: 42 68 97;
+    --chart-seq-3: 50 93 140;
+    --chart-seq-4: 60 122 188;
+    --chart-seq-5: 78 153 232;
+    --chart-seq-6: 121 185 255;
+    --chart-seq-7: 181 216 255;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 58 102 149;
+    --chart-div-pos-2: 68 143 222;
+    --chart-div-pos-3: 121 185 255;
+  }
+
+  :root[data-color-scheme="dark"][data-accent="indigo"] {
+    --amber: 165 173 243;
+    --amber-soft: 52 55 75;
+    --amber-active: 179 185 245;
+    --action: 212 216 249;
+    --action-hover: 225 228 251;
+    --action-soft: 61 63 73;
+    --action-ink: 223 226 251;
+    --on-action: 20 21 24;
+    --row-selected: 43 45 52;
+    --nav-active: 165 173 243;
+    --nav-active-soft: 51 53 68;
+    --secondary-fill: 59 62 80;
+    --secondary-fill-hover: 65 69 90;
+    --secondary-ink: 179 185 245;
+    --ink-hover: 225 228 251;
+    --ink-active: 187 190 219;
+    --chart-1: 157 164 234;
+    --chart-2: 255 165 102;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 165 173 243;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 57 60 78;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 42 44 61;
+    --chart-seq-2: 59 63 98;
+    --chart-seq-3: 80 85 140;
+    --chart-seq-4: 105 110 189;
+    --chart-seq-5: 131 138 233;
+    --chart-seq-6: 164 172 255;
+    --chart-seq-7: 202 209 255;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 45 46 48;
+    --chart-div-pos-1: 88 93 150;
+    --chart-div-pos-2: 123 129 223;
+    --chart-div-pos-3: 164 172 255;
+  }
+
+  :root[data-color-scheme="dark"][data-accent="grape"] {
+    --amber: 185 162 251;
+    --amber-soft: 56 53 77;
+    --amber-active: 196 176 252;
+    --action: 222 211 253;
+    --action-hover: 232 224 254;
+    --action-soft: 62 62 73;
+    --action-ink: 230 222 254;
+    --on-action: 20 21 24;
+    --row-selected: 43 45 52;
+    --nav-active: 185 162 251;
+    --nav-active-soft: 53 52 69;
+    --secondary-fill: 63 60 81;
+    --secondary-fill-hover: 70 66 92;
+    --secondary-ink: 196 176 252;
+    --ink-hover: 232 224 254;
+    --ink-active: 195 186 223;
+    --chart-1: 177 154 242;
+    --chart-2: 255 165 102;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 124 170 255;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 185 162 251;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 124 170 255;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 61 58 80;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 50 61 82;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 47 43 59;
+    --chart-seq-2: 69 60 95;
+    --chart-seq-3: 95 80 136;
+    --chart-seq-4: 125 103 182;
+    --chart-seq-5: 156 130 225;
+    --chart-seq-6: 187 162 255;
+    --chart-seq-7: 215 204 255;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 46 45 48;
+    --chart-div-pos-1: 103 88 145;
+    --chart-div-pos-2: 147 121 215;
+    --chart-div-pos-3: 187 162 255;
+  }
+
+  :root[data-color-scheme="dark"][data-accent="jade"] {
+    --amber: 99 208 197;
+    --amber-soft: 37 63 65;
+    --amber-active: 122 215 206;
+    --action: 181 233 227;
+    --action-hover: 203 240 235;
+    --action-soft: 56 66 69;
+    --action-ink: 200 239 234;
+    --on-action: 20 21 24;
+    --row-selected: 41 46 50;
+    --nav-active: 99 208 197;
+    --nav-active-soft: 41 58 61;
+    --secondary-fill: 45 69 71;
+    --secondary-fill-hover: 49 78 79;
+    --secondary-ink: 122 215 206;
+    --ink-hover: 203 240 235;
+    --ink-active: 159 205 200;
+    --chart-1: 81 192 181;
+    --chart-2: 255 165 102;
+    --chart-3: 124 170 255;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 99 208 197;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 124 170 255;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 42 66 67;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 50 61 82;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 27 51 48;
+    --chart-seq-2: 16 77 71;
+    --chart-seq-3: 0 105 98;
+    --chart-seq-4: 0 138 129;
+    --chart-seq-5: 0 172 161;
+    --chart-seq-6: 0 207 194;
+    --chart-seq-7: 116 236 224;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 56 102 149;
+    --chart-div-pos-2: 63 144 221;
+    --chart-div-pos-3: 117 186 255;
+  }
+
+  :root[data-color-scheme="dark"][data-accent="forest"] {
+    --amber: 112 211 141;
+    --amber-soft: 40 64 52;
+    --amber-active: 133 218 158;
+    --action: 187 234 201;
+    --action-hover: 207 240 217;
+    --action-soft: 57 66 65;
+    --action-ink: 204 239 215;
+    --on-action: 20 21 24;
+    --row-selected: 41 46 49;
+    --nav-active: 112 211 141;
+    --nav-active-soft: 43 59 53;
+    --secondary-fill: 48 69 59;
+    --secondary-fill-hover: 52 78 65;
+    --secondary-ink: 133 218 158;
+    --ink-hover: 207 240 217;
+    --ink-active: 165 206 177;
+    --chart-1: 96 195 126;
+    --chart-2: 255 165 102;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 124 170 255;
+    --chart-1-strong: 112 211 141;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 124 170 255;
+    --chart-1-soft: 45 66 56;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 50 61 82;
+    --chart-seq-1: 35 50 38;
+    --chart-seq-2: 40 76 50;
+    --chart-seq-3: 46 105 65;
+    --chart-seq-4: 54 139 82;
+    --chart-seq-5: 70 173 104;
+    --chart-seq-6: 104 205 134;
+    --chart-seq-7: 156 233 176;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 56 102 149;
+    --chart-div-pos-2: 63 144 221;
+    --chart-div-pos-3: 117 186 255;
+  }
+
+  :root[data-color-scheme="dark"][data-accent="orange"] {
+    --amber: 245 167 123;
+    --amber-soft: 70 54 48;
+    --amber-active: 247 180 143;
+    --action: 250 213 192;
+    --action-hover: 252 226 211;
+    --action-soft: 67 63 63;
+    --action-ink: 251 224 208;
+    --on-action: 20 21 24;
+    --row-selected: 45 45 48;
+    --nav-active: 245 167 123;
+    --nav-active-soft: 62 53 51;
+    --secondary-fill: 75 61 56;
+    --secondary-fill-hover: 85 67 60;
+    --secondary-ink: 247 180 143;
+    --ink-hover: 252 226 211;
+    --ink-active: 220 187 169;
+    --chart-1: 226 150 106;
+    --chart-2: 124 170 255;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 245 167 123;
+    --chart-2-strong: 124 170 255;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 71 57 52;
+    --chart-2-soft: 50 61 82;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 58 42 32;
+    --chart-seq-2: 92 56 36;
+    --chart-seq-3: 131 74 41;
+    --chart-seq-4: 174 96 47;
+    --chart-seq-5: 216 120 61;
+    --chart-seq-6: 251 152 93;
+    --chart-seq-7: 255 198 167;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 56 102 149;
+    --chart-div-pos-2: 63 144 221;
+    --chart-div-pos-3: 117 186 255;
+  }
+
+  :root[data-color-scheme="dark"][data-accent="rouge"] {
+    --amber: 255 149 181;
+    --amber-soft: 72 50 61;
+    --amber-active: 255 165 192;
+    --action: 255 204 220;
+    --action-hover: 255 219 231;
+    --action-soft: 68 61 68;
+    --action-ink: 255 217 229;
+    --on-action: 20 21 24;
+    --row-selected: 45 44 50;
+    --nav-active: 255 149 181;
+    --nav-active-soft: 63 50 59;
+    --secondary-fill: 77 57 67;
+    --secondary-fill-hover: 88 63 75;
+    --secondary-ink: 255 165 192;
+    --ink-hover: 255 219 231;
+    --ink-active: 224 180 194;
+    --chart-1: 238 134 166;
+    --chart-2: 255 165 102;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 166 178 197;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 124 170 255;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 255 149 181;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 166 178 197;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 124 170 255;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 73 54 64;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 59 63 71;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 50 61 82;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 59 40 45;
+    --chart-seq-2: 93 52 64;
+    --chart-seq-3: 131 68 88;
+    --chart-seq-4: 175 86 115;
+    --chart-seq-5: 217 109 144;
+    --chart-seq-6: 252 140 175;
+    --chart-seq-7: 255 192 209;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 56 102 149;
+    --chart-div-pos-2: 63 144 221;
+    --chart-div-pos-3: 117 186 255;
+  }
+
+  :root[data-color-scheme="dark"][data-accent="gray"] {
+    --amber: 180 180 187;
+    --amber-soft: 55 57 63;
+    --amber-active: 191 191 197;
+    --action: 219 219 223;
+    --action-hover: 230 230 233;
+    --action-soft: 62 64 68;
+    --action-ink: 228 228 231;
+    --on-action: 20 21 24;
+    --row-selected: 43 45 50;
+    --nav-active: 180 180 187;
+    --nav-active-soft: 53 54 60;
+    --secondary-fill: 62 63 69;
+    --secondary-fill-hover: 69 71 76;
+    --secondary-ink: 191 191 197;
+    --ink-hover: 230 230 233;
+    --ink-active: 193 193 196;
+    --chart-1: 156 172 200;
+    --chart-2: 255 165 102;
+    --chart-3: 96 204 197;
+    --chart-4: 245 204 88;
+    --chart-5: 196 149 244;
+    --chart-6: 124 170 255;
+    --chart-7: 255 133 121;
+    --chart-8: 146 212 255;
+    --chart-9: 249 157 198;
+    --chart-10: 127 210 118;
+    --chart-1-strong: 180 180 187;
+    --chart-2-strong: 255 165 102;
+    --chart-3-strong: 96 204 197;
+    --chart-4-strong: 245 204 88;
+    --chart-5-strong: 196 149 244;
+    --chart-6-strong: 124 170 255;
+    --chart-7-strong: 255 133 121;
+    --chart-8-strong: 146 212 255;
+    --chart-9-strong: 249 157 198;
+    --chart-10-strong: 127 210 118;
+    --chart-1-soft: 57 62 71;
+    --chart-2-soft: 77 60 52;
+    --chart-3-soft: 45 68 71;
+    --chart-4-soft: 75 68 49;
+    --chart-5-soft: 65 57 80;
+    --chart-6-soft: 50 61 82;
+    --chart-7-soft: 77 54 55;
+    --chart-8-soft: 55 70 82;
+    --chart-9-soft: 75 59 71;
+    --chart-10-soft: 51 69 55;
+    --chart-seq-1: 40 46 56;
+    --chart-seq-2: 61 67 77;
+    --chart-seq-3: 85 91 102;
+    --chart-seq-4: 113 120 132;
+    --chart-seq-5: 143 150 162;
+    --chart-seq-6: 173 181 193;
+    --chart-seq-7: 205 213 226;
+    --chart-div-neg-3: 255 144 133;
+    --chart-div-neg-2: 212 102 92;
+    --chart-div-neg-1: 144 78 71;
+    --chart-div-mid: 44 46 48;
+    --chart-div-pos-1: 56 102 149;
+    --chart-div-pos-2: 63 144 221;
+    --chart-div-pos-3: 117 186 255;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+}
+
+/* </easy-appearance:generated> */
+
+/* 字号档(type scale,正文 14)。层级自上而下:页标题 22 > 统计数字 26(仅数字) >
+   区块标题 16 = 卡片标题 16 = 对话框 / 抽屉标题 16 = 正文加强 16 > 正文 14 > 字段标签 13(medium)>
+   说明 12(12px 是承载意义文字的下限)。微字 micro 12/14 只给半高控件(16px,`ControlSize "2xs"` / `FieldStack` 行),不作正文用。
+   Tailwind 类:text-page-title / text-section-title / text-card-title / text-body / text-body-plus /
+   text-label / text-caption / text-micro / text-stat / text-prose;行高按 Tailwind v4 的 --text-*--line-height 约定成对给出,
+   text-label 另带 --text-label--font-weight(500),标签不必再写 font-medium。
+   组件里不写 Tailwind 内置字号(text-xs / text-sm / text-base / text-lg …):它们不在档内,行高也不成对。 */
+:root {
+  --text-size-page-title: 22px;
+  --text-size-page-title-lh: 28px;
+  --text-size-section-title: 16px;
+  --text-size-section-title-lh: 24px;
+  --text-size-card-title: 16px;
+  --text-size-card-title-lh: 24px;
+  --text-size-body: 14px;
+  --text-size-body-lh: 22px;
+  --text-size-body-plus: 16px;
+  --text-size-body-plus-lh: 24px;
+  --text-size-label: 13px;
+  --text-size-label-lh: 20px;
+  --text-size-label-weight: 500;
+  --text-size-caption: 12px;
+  --text-size-caption-lh: 18px;
+  --text-size-micro: 12px;
+  --text-size-micro-lh: 14px;
+  --text-size-stat: 26px;
+  --text-size-stat-lh: 32px;
+  --text-size-prose: 15px;
+  --text-size-prose-lh: 28px;
+}
+
+/* All three steps are spelled out, so `data-ui-density` is always the authority:
+   once the shell publishes a step, the rendered rhythm is the user's choice
+   even if the `:root` defaults above are ever retuned. */
+:root[data-ui-density="compact"] {
+  --ui-gap-sm: 4px;
+  --ui-gap-md: 4px;
+  --ui-gap-lg: 8px;
+  --ui-field-gap: 4px;
+  --ui-section-gap: 12px;
+  --ui-card-pad: 8px;
+  --ui-card-header-pb: 4px;
+  --ui-list-row-py: 4px;
+  --ui-desc-row-gap: 4px;
+  --ui-desc-col-gap: 12px;
+  --ui-page-header-pb: 4px;
+  --ui-page-header-facts-mt: 4px;
+  --ui-shell-pb: 12px;
+  --ui-shell-px: 12px;
+  --ui-shell-px-xl: 16px;
+  --ui-dialog-px: 16px;
+  --ui-dialog-py: 12px;
+}
+
+:root[data-ui-density="cozy"] {
+  --ui-gap-sm: 4px;
+  --ui-gap-md: 8px;
+  --ui-gap-lg: 12px;
+  --ui-field-gap: 4px;
+  --ui-section-gap: 16px;
+  --ui-card-pad: 12px;
+  --ui-card-header-pb: 8px;
+  --ui-list-row-py: 6px;
+  --ui-desc-row-gap: 6px;
+  --ui-desc-col-gap: 16px;
+  --ui-page-header-pb: 8px;
+  --ui-page-header-facts-mt: 8px;
+  --ui-shell-pb: 16px;
+  --ui-shell-px: 16px;
+  --ui-shell-px-xl: 24px;
+  --ui-dialog-px: 20px;
+  --ui-dialog-py: 16px;
+}
+
+:root[data-ui-density="comfortable"] {
+  --ui-gap-sm: 8px;
+  --ui-gap-md: 16px;
+  --ui-gap-lg: 16px;
+  --ui-field-gap: 8px;
+  --ui-section-gap: 24px;
+  --ui-card-pad: 16px;
+  --ui-card-header-pb: 12px;
+  --ui-list-row-py: 10px;
+  --ui-desc-row-gap: 10px;
+  --ui-desc-col-gap: 24px;
+  --ui-page-header-pb: 16px;
+  --ui-page-header-facts-mt: 12px;
+  --ui-shell-pb: 24px;
+  --ui-shell-px: 24px;
+  --ui-shell-px-xl: 32px;
+  --ui-dialog-px: 24px;
+  --ui-dialog-py: 20px;
+}
+
+/* 纵向节奏的三档栈。写成普通 CSS 而不是 Tailwind 的 `space-y-*`:间距要跟着
+   「行距」偏好整体切换,一处改全站动,而 `space-y-4` 是写死的一个数。
+   回退值只服务没引入本文件的宿主(不塌成 0),不是档位取值 —— 本文件总会定义这些变量。
+
+   用法:表单 / 卡片正文里一行一行往下排的容器用 `ui-stack`(= `ui-stack-md`,字段之间),
+   同一组里挨得更紧的用 `ui-stack-sm`,页面上一张张卡片之间用 `ui-stack-lg`。
+   纯文字的小簇(标题 + 一行说明)保持 `space-y-1/2` —— 那是排版,不是行距。 */
+/* 进 components 层 + :where() 零特异性:行距是默认节奏,但子元素需要例外时可以直接覆盖,不必 `!important`。
+   覆盖手段:子元素写 `mt-*` / `my-*` 工具类(utilities 层更高),或给子元素加 `data-stack-exempt` 整条豁免。
+   (原先是无层规则,会无条件压过子元素上的 mt-*,例外只能靠 `!` 或改结构。) */
+@layer components {
+  :where(.ui-stack > * + *:not([data-stack-exempt])) {
+    margin-top: var(--ui-gap-md, 4px);
+  }
+
+  :where(.ui-stack-sm > * + *:not([data-stack-exempt])) {
+    margin-top: var(--ui-gap-sm, 4px);
+  }
+
+  /* `ui-stack-md` = `ui-stack`:档名与 FormGrid gap 的 sm / md / lg 对齐,写 md 不会静默失效。 */
+  :where(.ui-stack-md > * + *:not([data-stack-exempt])) {
+    margin-top: var(--ui-gap-md, 4px);
+  }
+
+  :where(.ui-stack-lg > * + *:not([data-stack-exempt])) {
+    margin-top: var(--ui-gap-lg, 8px);
+  }
+
+  /* antd 的可搜索 Select 聚焦时在自己前面插一个零尺寸的朗读节点(`<span aria-live>`):排在第一行的选择框由此变成「第二个子元素」,
+     被上面几条加上行距,控件往下跳一档。朗读节点在最前时,它后面的选择框仍是第一行。 */
+  :is(.ui-stack, .ui-stack-sm, .ui-stack-md, .ui-stack-lg) > span[aria-live]:first-child + .ant-select {
+    margin-top: 0;
+  }
+
+  /* 字段(表单栅格 / 表单分区)后面紧跟的任何别的内容 —— 手写的按钮行、链接、提示文字 —— 与上面那组隔一档分组间距 `--ui-gap-lg`。
+     字段自己的外边距是 0(它不是 antd 样式化的 Form.Item,拿不到 `--ant-form-item-margin-bottom`),
+     不加这条,字段的校验提示(18px 说明行)就会和下面的按钮行贴在一起,输入框也与按钮行零间距。
+     用 margin-top(与 ActionRow、`.ui-stack` 同一个属性),不叠加;`:where()` 零特异性 + components 层:
+     宿主的 `mt-*` 工具类或 `data-stack-exempt` 照常覆盖 / 豁免。
+     不含:字段 / 栅格 / 分区之间(各自的节奏:`FIELD_STACK_CLASS` / 栅格 gap)、
+     `FormFooter` 与各类页脚(吸底条 / 卡片页脚自带分隔线与留白)、隐藏节点;`layout="inline"` 的横排表单不受影响。
+     字段与内容之间隔着隐藏节点(`input[type=hidden]` / `[hidden]` / antd `Form.Item hidden`,最多两个)时同样生效:隐藏节点不占位,
+     紧邻兄弟选择器会被它们断开,所以另写两个「跨过隐藏节点」的变体,与巡检跳过不可见兄弟的口径一致。 */
+  :where(
+    form:not(.ant-form-inline) > :is([data-part="field"], [data-part="form-grid"], [data-part="form-section"]) + :not(
+      [data-part="field"],
+      [data-part="form-grid"],
+      [data-part="form-section"],
+      [data-part="form-footer"],
+      [data-part$="-footer"],
+      [data-test-id$="-footer"],
+      footer,
+      [hidden],
+      .ant-form-item-hidden,
+      input[type="hidden"],
+      [data-stack-exempt]
+    ),
+    form:not(.ant-form-inline) > :is([data-part="field"], [data-part="form-grid"], [data-part="form-section"]) + :is([hidden], .ant-form-item-hidden, input[type="hidden"]) + :not(
+      [data-part="field"],
+      [data-part="form-grid"],
+      [data-part="form-section"],
+      [data-part="form-footer"],
+      [data-part$="-footer"],
+      [data-test-id$="-footer"],
+      footer,
+      [hidden],
+      .ant-form-item-hidden,
+      input[type="hidden"],
+      [data-stack-exempt]
+    ),
+    form:not(.ant-form-inline) > :is([data-part="field"], [data-part="form-grid"], [data-part="form-section"]) + :is([hidden], .ant-form-item-hidden, input[type="hidden"]) + :is([hidden], .ant-form-item-hidden, input[type="hidden"]) + :not(
+      [data-part="field"],
+      [data-part="form-grid"],
+      [data-part="form-section"],
+      [data-part="form-footer"],
+      [data-part$="-footer"],
+      [data-test-id$="-footer"],
+      footer,
+      [hidden],
+      .ant-form-item-hidden,
+      input[type="hidden"],
+      [data-stack-exempt]
+    )
+  ) {
+    margin-top: var(--ui-gap-lg, 8px);
+  }
+}
+
+@theme inline {
+  --color-paper: rgb(var(--paper));
+  --color-paper-deep: rgb(var(--paper-deep));
+  --color-paper-soft: rgb(var(--paper-soft));
+  --color-paper-subtle: rgb(var(--paper-subtle));
+  --color-ink: rgb(var(--ink));
+  --color-ink-soft: rgb(var(--ink-soft));
+  --color-ink-faint: rgb(var(--ink-faint));
+  --color-hairline: rgb(var(--hairline));
+  --color-hairline-strong: rgb(var(--hairline-strong));
+  --color-hairline-soft: rgb(var(--hairline-soft));
+  --color-amber: rgb(var(--amber));
+  --color-amber-soft: rgb(var(--amber-soft));
+  --color-amber-ink: rgb(var(--amber));
+  --color-action: rgb(var(--action));
+  --color-action-hover: rgb(var(--action-hover));
+  --color-action-soft: rgb(var(--action-soft));
+  --color-row-selected: rgb(var(--row-selected));
+  --color-nav-active: rgb(var(--nav-active));
+  --color-nav-active-soft: rgb(var(--nav-active-soft));
+  --color-secondary-fill: rgb(var(--secondary-fill));
+  --color-secondary-fill-hover: rgb(var(--secondary-fill-hover));
+  --color-secondary-ink: rgb(var(--secondary-ink));
+  --color-action-ink: rgb(var(--action-ink));
+  --color-on-action: rgb(var(--on-action));
+  --color-signal: rgb(var(--signal));
+  --color-signal-ink: rgb(var(--signal-ink));
+  --color-signal-soft: rgb(var(--signal-soft));
+  --color-bond: rgb(var(--bond));
+  --color-evergreen: rgb(var(--evergreen));
+  --color-evergreen-ink: rgb(var(--evergreen-ink));
+  --color-evergreen-soft: rgb(var(--evergreen-soft));
+  --color-plum: rgb(var(--plum));
+  --color-plum-ink: rgb(var(--plum-ink));
+  --color-status-draft: rgb(var(--status-draft));
+  --color-status-pending: rgb(var(--status-pending));
+  --color-status-pending-ink: rgb(var(--status-pending-ink));
+  --color-status-pending-soft: rgb(var(--status-pending-soft));
+  --color-status-active: rgb(var(--status-active));
+  --color-status-stop: rgb(var(--status-stop));
+  --color-status-archive: rgb(var(--status-archive));
+  --color-overlay-scrim: rgb(var(--overlay-scrim));
+  --color-avatar-1: rgb(var(--avatar-1));
+  --color-avatar-1-soft: rgb(var(--avatar-1-soft));
+  --color-avatar-2: rgb(var(--avatar-2));
+  --color-avatar-2-soft: rgb(var(--avatar-2-soft));
+  --color-avatar-3: rgb(var(--avatar-3));
+  --color-avatar-3-soft: rgb(var(--avatar-3-soft));
+  --color-avatar-4: rgb(var(--avatar-4));
+  --color-avatar-4-soft: rgb(var(--avatar-4-soft));
+  --color-avatar-5: rgb(var(--avatar-5));
+  --color-avatar-5-soft: rgb(var(--avatar-5-soft));
+  --color-avatar-6: rgb(var(--avatar-6));
+  --color-avatar-6-soft: rgb(var(--avatar-6-soft));
+  --color-avatar-7: rgb(var(--avatar-7));
+  --color-avatar-7-soft: rgb(var(--avatar-7-soft));
+  --color-avatar-8: rgb(var(--avatar-8));
+  --color-avatar-8-soft: rgb(var(--avatar-8-soft));
+
+  --color-background: rgb(var(--paper));
+  --color-foreground: rgb(var(--ink));
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+
+  --radius-control: var(--radius-control);
+  --radius-surface: var(--radius-surface);
+  --radius-dialog: var(--radius-dialog);
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
+
+  /* 字号档 → text-page-title 等(见上方 :root 字号档注释)。 */
+  --text-page-title: var(--text-size-page-title);
+  --text-page-title--line-height: var(--text-size-page-title-lh);
+  --text-section-title: var(--text-size-section-title);
+  --text-section-title--line-height: var(--text-size-section-title-lh);
+  --text-card-title: var(--text-size-card-title);
+  --text-card-title--line-height: var(--text-size-card-title-lh);
+  --text-body: var(--text-size-body);
+  --text-body--line-height: var(--text-size-body-lh);
+  --text-body-plus: var(--text-size-body-plus);
+  --text-body-plus--line-height: var(--text-size-body-plus-lh);
+  --text-label: var(--text-size-label);
+  --text-label--line-height: var(--text-size-label-lh);
+  --text-label--font-weight: var(--text-size-label-weight);
+  --text-caption: var(--text-size-caption);
+  --text-caption--line-height: var(--text-size-caption-lh);
+  --text-micro: var(--text-size-micro);
+  --text-micro--line-height: var(--text-size-micro-lh);
+  --text-stat: var(--text-size-stat);
+  --text-stat--line-height: var(--text-size-stat-lh);
+  --text-prose: var(--text-size-prose);
+  --text-prose--line-height: var(--text-size-prose-lh);
+}
+
+/* Tailwind stops at 2xl (96rem / 1536px), which leaves 1080p-and-wider desktops
+   — where these apps actually live — with no way to spend the extra width. The
+   two steps below let layouts add columns / breathing room instead of just
+   stretching the same cards. Plain `@theme` (not `@theme inline`) so the
+   `3xl:` / `4xl:` variants get registered. */
+@theme {
+  --breakpoint-3xl: 120rem; /* 1920px — 1080p and up */
+  --breakpoint-4xl: 160rem; /* 2560px — 1440p ultrawide and up */
+}
+
+/* 元素级 reset 进 base 层:排在 Tailwind preflight 之后(同层后声明者胜),
+   宿主 <body className="bg-…"> 之类的工具类可以覆盖。 */
+@layer base {
+  html,
+  body {
+    background: rgb(var(--paper));
+    color: rgb(var(--ink));
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv01", "cv02";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Typography helpers —— 保持无层:`.font-mono` 与 Tailwind 同名工具类重名,
+   这里补的 font-feature-settings 要稳定生效。 */
+.font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "ss02", "tnum", "zero";
+}
+
+table,
+.tabular,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selection */
+::selection {
+  background: rgb(var(--amber) / 0.2);
+  color: rgb(var(--ink));
+}
+
+/* Focus ring — only for genuine keyboard navigation (:focus-visible), crisp and
+   tight so it reads as an intentional highlight rather than a detached box.
+   保持无层(可访问性兜底):进 base 层会被组件上的 `focus:outline-none` 工具类吃掉键盘焦点环。 */
+/* antd 控件自带聚焦样式与外观(@layer antd)。键盘焦点环与下面的原生输入框 reset 用 :not(:where(…)) 把 antd 控件排除:
+   无层规则不论特异性都压过分层的 antd,不排除的话点击 antd 输入框会多一圈描边、底色字号被 reset 改掉。
+   排除列表包在 :where() 里,不额外增加特异性(焦点环仍是 :focus-visible 的 0-1-0,与改造前相同;reset 为 0),
+   富文本 .easy-rte-content(Tiptap 给可编辑根节点 tabindex,鼠标点击也命中 :focus-visible)也在排除列表里:
+   它的样式在 @layer components,无层的焦点环会压过它自己的 outline:none,外框已有聚焦色,不再叠一圈。
+   [class^="ant-"], [class*=" ant-"] 只认以 ant- 开头的类名,不误伤 tenant-* / variant-*。
+   两份排除列表必须一致(theme-layers.test.ts 校验)。 */
+:where(input, select, textarea, button, a, [tabindex]):not(:where([class^="ant-"], [class*=" ant-"], .ant-picker input, .ant-select input, .ant-input-number input, .ant-cascader input, .ant-pagination input, .ant-mentions textarea, .easy-rte-content)):focus-visible {
+  outline: 2px solid rgb(var(--amber));
+  outline-offset: 1px;
+}
+
+/* 行内链接(Button `inline`):文字贴盒边,常放在单行省略(overflow hidden)的表格格子里,外扩 1px 的焦点环会被裁 ——
+   改为内缩,与可排序表头 / 页签 / 可激活行同口径。无层(要压过上面的通用焦点环,工具类在 utilities 层压不过),特异性 0-2-0。 */
+.easy-inline-link:focus-visible {
+  outline-offset: -2px;
+}
+
+/* antd 可排序表头(th tabindex=0)自身的键盘聚焦只变字色,排除后补一条窄范围的焦点环(components 层,高于 antd)。 */
+@layer components {
+  th.ant-table-column-has-sorters:focus-visible {
+    outline: 2px solid rgb(var(--amber));
+    outline-offset: -2px;
+  }
+}
+
+/* antd Form 标签字重 = 原生 Field 的 `text-label`(13px / 500)。antd 没有标签字重 token(Form 只有 labelFontSize / labelColor 等),
+   字号与间距走 EASY_ANTD_COMPONENTS.Form;字重只能在这里补(components 层,压过 @layer antd)。 */
+@layer components {
+  .ant-form-item .ant-form-item-label > label {
+    font-weight: var(--text-size-label-weight, 500);
+  }
+}
+
+/* 单选 Select(含 EntityPicker / FieldSelect / 各类选择器)盒高 = 所在尺寸档的控件高(sm 24 / md 32 / lg 40),已选值一行:
+   antd 6 单选根节点没有 height,盒高 = 上下内边距 + 内容行盒,内边距按 `font-height` 算 —— 内容行盒比它高(中文回退字体的行高、
+   labelRender 回的节点)时选择框随之变高,明细表格里整行被撑高。这里把根节点钉在 antd 自己的尺寸变量 `--ant-select-height`
+   (随 size 切换,不另写数字)上。内容层的单行截断 antd 已有(textEllipsis);选项带 className / style 时多出的已选值层
+   (`.ant-select-content-value`,块级 div)antd 不截断,这里补上;全文在 rc-select 写的 `title` 里(悬停可见)。
+   不动:多选 / 标签模式(`-multiple`,按行增高是它的设计)、自定义输入(`-customize`,宿主自画内容);
+   输入中的搜索框在内容层里绝对定位铺满,清除 / 后缀图标在内容层之外。components 层,压过 @layer antd。 */
+@layer components {
+  .ant-select-single:not(.ant-select-customize) {
+    height: var(--ant-select-height);
+  }
+  .ant-select-single:not(.ant-select-customize) .ant-select-content-value {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* 库的选择类字段(FieldSelect / FieldAutoComplete / EntityPicker / TreePicker / RegionCascader / 标签输入……)是块级盒:
+   antd 的 Select 根节点是 inline-flex,放在普通块容器(`ui-stack` 的一行、`<div>`)里按文字基线对齐,聚焦或清空时内容的基线变了,
+   整个控件上下跳几像素、行高也跟着变。标记 `data-field-block` 由字段连线(`field-adapters.tsx`)统一写在根节点上,
+   裸 antd Select(分页器、句子中间的选择框)不受影响。宽度:块容器里铺满,弹性 / 栅格容器里照旧,宿主的 `w-*` 照常生效。components 层,压过 @layer antd。 */
+@layer components {
+  .ant-select[data-field-block] {
+    display: flex;
+  }
+}
+
+/* ── 控件文字垂直居中:antd DatePicker / RangePicker / 单选 Select / InputNumber,sm / md / lg,全部指针 ──
+   不变量:文字行盒在控件盒里上下居中,且行盒高度是确定的像素值(正文行高 22px;lg 24px),不随宿主改字号 token、
+   触屏 16px 字号、回退字体的「normal」行高而漂移 —— 此前只有粗指针块把行高钉成像素,细指针依赖 antd 的无单位行高。
+   - 日期框:根与输入槽都按交叉轴居中;输入框的高度 = 行高(浏览器在输入框内把文字行居中),不带上下内边距;
+     区间的分隔符、后缀图标同一条中线。
+   - 单选 Select:内容层在选择框里居中(根节点盒高已钉在 `--ant-select-height`,见上一块),内容行高同一像素值。
+   - 数字框:输入框行高同一像素值(上下内边距仍由 antd 的尺寸变量给,盒高不变)。
+   行盒居中之后,字形本身还会随字体度量偏 1–2px(例如只有文泉驿的 Linux 上 14px 数字偏高),那是字体的事,CSS 不做逐字体补偿;
+   巡检 `control-text-vertical` 量的是字形中线,超过 2px 才报。
+   - 半高档(`easy-size-2xs`,0.56.0):行盒取 micro 行高 14px(16px 盒减上下边框);盒高与内边距见下一块「半高控件」。
+     粗指针块(无层)把输入行高钉回 22px,触屏下半高档即 small 的 24px。
+   不动:多选 / 标签模式、自定义输入(`-customize`)、多行文本。components 层,压过 @layer antd;与下方粗指针块取值一致。
+   本块只管垂直对齐,不写任何密度(行距)相关的值。 */
+@layer components {
+  .ant-picker,
+  .ant-select-single:not(.ant-select-customize),
+  .ant-input-number {
+    --easy-control-text-line: var(--text-size-body-lh, 22px);
+  }
+  .ant-picker-large,
+  .ant-select-lg.ant-select-single:not(.ant-select-customize),
+  .ant-input-number-lg {
+    --easy-control-text-line: var(--text-size-body-plus-lh, 24px);
+  }
+  .ant-input.easy-size-2xs,
+  .ant-input-affix-wrapper.easy-size-2xs,
+  .ant-input-group-wrapper.easy-size-2xs,
+  .ant-input-number.easy-size-2xs {
+    --easy-control-text-line: var(--text-size-micro-lh, 14px);
+  }
+  .ant-picker {
+    align-items: center;
+  }
+  .ant-picker .ant-picker-input {
+    align-items: center;
+    align-self: center;
+  }
+  .ant-picker .ant-picker-input > input {
+    height: var(--easy-control-text-line);
+    padding-block: 0;
+    line-height: var(--easy-control-text-line);
+  }
+  .ant-picker .ant-picker-range-separator,
+  .ant-picker .ant-picker-suffix {
+    align-self: center;
+  }
+  .ant-select-single:not(.ant-select-customize) .ant-select-content {
+    align-self: center;
+    line-height: var(--easy-control-text-line);
+  }
+  .ant-input-number .ant-input-number-input {
+    line-height: var(--easy-control-text-line);
+  }
+}
+
+/* ── 半高控件(0.56.0):`ControlSize "2xs"` = 16px(= md 32 的一半,`CONTROL.height2XS`)──
+   用途只有一个:表格单元格里上下叠放两个设置(`FieldStack`),两行合计 = 一个 md 控件高,该行与只放一个 md 控件的行同高。
+   antd 没有 16px 档:适配件(`FieldInput` / `FieldInputNumber`)以 small 为底,在根节点加 `easy-size-2xs`;这里压成
+   盒高 16、无上下内边距、文字 micro 12/14(行盒 14 + 上下边框 = 16),数字框不显示增减按钮,前后缀同字号;
+   带前后置标签(`addonBefore` / `addonAfter`,根类落在 `.ant-input-group-wrapper` 上)时输入框与标签格同为 16px。
+   只在细指针下生效(`not all and (pointer: coarse)`):触屏输入字号必须 ≥ 16px(防 iOS 聚焦放大),16px 的盒放不下,
+   粗指针下半高档就是 small 的 24px(原生字段同理,见 `CONTROL_SIZE_CLASS["2xs"]` 的 `pointer-coarse:` 类)。
+   components 层,压过 @layer antd。 */
+@layer components {
+  @media not all and (pointer: coarse) {
+    .ant-input.easy-size-2xs,
+    .ant-input-affix-wrapper.easy-size-2xs,
+    .ant-input-group-wrapper.easy-size-2xs .ant-input-group > .ant-input,
+    .ant-input-group-wrapper.easy-size-2xs .ant-input-group > .ant-input-affix-wrapper,
+    .ant-input-group-wrapper.easy-size-2xs .ant-input-group-addon,
+    .ant-input-number.easy-size-2xs {
+      height: 16px;
+      min-height: 0;
+      padding-block: 0;
+      padding-inline: 4px;
+      align-items: center;
+      font-size: var(--text-size-micro, 12px);
+      line-height: var(--easy-control-text-line);
+    }
+    .ant-input-affix-wrapper.easy-size-2xs > input.ant-input,
+    .ant-input-group-wrapper.easy-size-2xs .ant-input-affix-wrapper > input.ant-input,
+    .ant-input-number.easy-size-2xs .ant-input-number-input {
+      height: var(--easy-control-text-line);
+      padding: 0;
+      font-size: var(--text-size-micro, 12px);
+      line-height: var(--easy-control-text-line);
+    }
+    .ant-input-affix-wrapper.easy-size-2xs .ant-input-prefix,
+    .ant-input-affix-wrapper.easy-size-2xs .ant-input-suffix,
+    .ant-input-group-wrapper.easy-size-2xs .ant-input-affix-wrapper .ant-input-prefix,
+    .ant-input-group-wrapper.easy-size-2xs .ant-input-affix-wrapper .ant-input-suffix,
+    .ant-input-number.easy-size-2xs .ant-input-number-prefix,
+    .ant-input-number.easy-size-2xs .ant-input-number-suffix {
+      height: var(--easy-control-text-line);
+      font-size: var(--text-size-micro, 12px);
+      line-height: var(--easy-control-text-line);
+    }
+    /* 前后置标签组是 display: table,继承 antd 14/22 的行盒会把匿名单元格撑到 22px:组本身同取微字行高,单元格顶对齐。 */
+    .ant-input-group-wrapper.easy-size-2xs .ant-input-group {
+      font-size: var(--text-size-micro, 12px);
+      line-height: var(--easy-control-text-line);
+    }
+    .ant-input-group-wrapper.easy-size-2xs .ant-input-group > .ant-input-affix-wrapper {
+      vertical-align: top;
+    }
+    .ant-input-number.easy-size-2xs .ant-input-number-actions {
+      display: none;
+    }
+    /* 宿主显式给了 controls:按钮已隐藏,antd 悬停时为按钮让出的后缀右距(handleWidth)也收回,单位不跳动。 */
+    .ant-input-number.easy-size-2xs:hover:not(.ant-input-number-without-controls) .ant-input-number-suffix {
+      margin-inline-end: 0;
+    }
+  }
+}
+
+/* GuideTour(`easy-guide-tour`)标题行:两列网格,标题单行省略 + 文字关闭钮,不浮动(浮动会让短标题逐字折行)。 */
+@layer components {
+  .easy-guide-tour .ant-tour-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-width: min(16rem, calc(100vw - 32px));
+  }
+  .easy-guide-tour .ant-tour-section > * {
+    grid-column: 1 / -1;
+  }
+  .easy-guide-tour .ant-tour-section > .ant-tour-header {
+    grid-row: 1;
+    grid-column: 1;
+    width: auto;
+    min-width: 0;
+    padding-inline-end: 8px;
+  }
+  .easy-guide-tour .ant-tour-section .ant-tour-title {
+    min-width: 0;
+  }
+  .easy-guide-tour .ant-tour-title > [data-part="guide-tour-title"] {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .easy-guide-tour .ant-tour-section > .ant-tour-close {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    position: relative;
+    inset: auto;
+    margin-block-start: 16px;
+    margin-inline-end: 16px;
+    width: auto;
+    min-width: 22px;
+    height: auto;
+    min-height: 22px;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+  /* 「不再显示」:页脚动作可换行(仅在一行放不下时);展开后「前缀 + 选项」就地替换触发钮,与标准按钮同行。 */
+  .easy-guide-tour .ant-tour-footer {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: var(--ui-gap-sm);
+  }
+  .easy-guide-tour .ant-tour-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    row-gap: var(--ui-gap-sm);
+    min-width: 0;
+  }
+  .easy-guide-tour-snooze {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .easy-guide-tour-snooze-label,
+  .easy-guide-tour-snooze-sep {
+    color: rgb(var(--ink-faint));
+    white-space: nowrap;
+  }
+}
+
+/* Never show a focus box from mouse/programmatic focus (e.g. dialogs moving focus). */
+:where(input, select, textarea, button, a, [tabindex]):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Native form resets —— 保持无层:它压过组件上的工具类,宿主的原生输入框因此继承所在容器的字号、透明底。
+   EasyUI 原生字段(Input / Select / Textarea,带 `data-size`)不吃字号重置:字号 / 行高归尺寸档工具类
+   (`CONTROL_SIZE_CLASS`:sm / md 14、lg 16,= antd 同档),与同一行的 antd 控件同字号;字体族等由 preflight 的 `font: inherit` 给。
+   触屏防放大的 16px 见下方 `pointer: coarse` 块。antd 控件同样排除在外,交给 @layer antd。 */
+:where(input, select, textarea):not(:where([class^="ant-"], [class*=" ant-"], .ant-picker input, .ant-select input, .ant-input-number input, .ant-cascader input, .ant-pagination input, .ant-mentions textarea, .easy-rte-content)) {
+  background: transparent;
+  color: inherit;
+}
+:where(input, select, textarea):not(:where([class^="ant-"], [class*=" ant-"], .ant-picker input, .ant-select input, .ant-input-number input, .ant-cascader input, .ant-pagination input, .ant-mentions textarea, .easy-rte-content, [data-size])) {
+  font: inherit;
+}
+
+/* 多行文本的字数计数(`showCount`):antd 把它画在文本框下方、不占高度,会压住下一个字段的标签。
+   这里放进文本框右下角内:文本框底部留出一行,计数靠右下角,不再占文本框以外的位置。无层,压过 @layer antd。 */
+.ant-input-textarea-show-count .ant-input-data-count {
+  bottom: 6px;
+  inset-inline-end: 10px;
+}
+.ant-input-textarea-show-count > textarea.ant-input {
+  padding-bottom: 28px;
+}
+
+/* 触屏(iOS / 钉钉内置浏览器)输入框字号 < 16px 会在聚焦时整页放大:粗指针下原生与 antd 输入控件统一 16px。
+   原生 / EasyUI 字段盒高由 h-8 固定;antd 单行输入框的盒高 = 上下内边距 + 行高 + 边框,16px 沿用无单位行高会撑高约 4px,
+   所以同块再把行高钉到 22px(= 正文 14/22 档的行高,antd 上下内边距按它派生,盒高回到 32px,与按钮同高)。large 档同理钉到 24px(lineHeightLG,盒高 40px)。不写 height —— 那会压掉 size="sm" 的 24px。
+   多行 textarea 不改行高;Select 的选择框高度由 controlHeight 变量决定,不受字号影响。无层,压过 @layer antd 与工具类。
+   `UrlField` / `UrlInput` 的显示态叠层(`url-field-display`,0.72.1)同取 16px:它代替输入框显示文字,必须与输入框同字号(行高由同档字号类给,与输入框一致)。 */
+@media (pointer: coarse) {
+  :where(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])),
+  .ant-input,
+  .ant-input-number-input,
+  .ant-picker input,
+  .ant-select-input,
+  .ant-mentions textarea,
+  .ant-cascader input,
+  [data-part="url-field-display"] {
+    font-size: 16px;
+  }
+
+  input.ant-input,
+  .ant-input-number-input,
+  .ant-picker-input > input {
+    line-height: 22px;
+  }
+
+  input.ant-input-lg,
+  .ant-input-number-lg .ant-input-number-input,
+  .ant-picker-large .ant-picker-input > input {
+    line-height: 24px;
+  }
+}
+
+:where(select):not(:where([class^="ant-"], [class*=" ant-"])) {
+  background-color: rgb(var(--paper));
+  /* 下拉三角:两块「魔法角」渐变拼成 10×6 的倒三角,颜色取 `--ink-soft` 令牌,随主题 / 深色切换。
+     (<select> 没有伪元素可挂 mask,data-URI SVG 又读不到 CSS 变量,所以用渐变。) */
+  --easy-select-chevron: rgb(var(--ink-soft) / 0.55);
+  background-image:
+    linear-gradient(to top right, transparent 50%, var(--easy-select-chevron) 50%),
+    linear-gradient(to top left, transparent 50%, var(--easy-select-chevron) 50%);
+  background-size: 5px 6px, 5px 6px;
+  background-repeat: no-repeat;
+  background-position: right calc(0.65rem + 5px) center, right 0.65rem center;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.65rem;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--ink) / 0.15);
+  border-radius: 999px;
+  border: 2px solid rgb(var(--paper));
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--ink) / 0.28); }
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Keyframes */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes treeRowIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Shell / toast CSS motion — keep motion/react off the critical path */
+@keyframes easyNavPanelInRight {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes easyNavPanelInLeft {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes easyDrawerBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes easyDrawerBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes easyDrawerPanelIn {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes easyDrawerPanelOut {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@keyframes easyToastIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes easyToastOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(24px); }
+}
+/* 导航进度条(NavigationProgress):不定量增长 + 收尾补满淡出。
+   用 transform: scaleX 而不是 width —— 只走合成层,导航在途时不掉帧。
+   增长曲线刻意很长(10s)且缓出:越接近 90% 越慢,永远走不到头,真正落地时由
+   `.easy-nav-progress-done` 补满。 */
+@keyframes easyNavProgressGrow {
+  from { transform: scaleX(0.04); }
+  to { transform: scaleX(0.9); }
+}
+@keyframes easyNavProgressDone {
+  0% { transform: scaleX(0.9); opacity: 1; }
+  55% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+.animate-fade-up { animation: fadeUp var(--duration-slow) var(--ease-out-paper) backwards; }
+.animate-fade-in { animation: fadeIn var(--duration-base) var(--ease-out-paper) both; }
+.animate-ticker { animation: ticker 60s linear infinite; }
+.animate-tree-row-in { animation: treeRowIn var(--duration-fast) var(--ease-out-paper) both; }
+/* 骨架闪光:墨色 7% 底 + 3% 高光的透明叠色 —— 落在卡片(paper)与画布(paper-deep)上都看得见
+   (原 paper-deep → paper 两色只差 1.09:1,在白卡上高光等于卡片底,几乎是静灰);深色下墨色是浅色,同样成立。 */
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--ink) / 0.07) 0%,
+    rgb(var(--ink) / 0.03) 50%,
+    rgb(var(--ink) / 0.07) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* Nav panel enter (Sidebar / MobileNav drill) — MOTION.list / --duration-fast */
+.easy-nav-panel-enter-right {
+  animation: easyNavPanelInRight var(--duration-fast) var(--ease-out-paper) both;
+}
+.easy-nav-panel-enter-left {
+  animation: easyNavPanelInLeft var(--duration-fast) var(--ease-out-paper) both;
+}
+
+/* 导航进度条 —— 2px 细轨,贴在内容列顶边(AppShell 的 relative 包裹层里);
+   进度填充走操作色(「深色统一」),不用亮色主色 */
+.easy-nav-progress-grow,
+.easy-nav-progress-done {
+  background: rgb(var(--action));
+  transform-origin: left center;
+  /* 关键帧被 prefers-reduced-motion 关掉时的兜底:直接整条显示(纯显示/隐藏)。 */
+  transform: scaleX(1);
+}
+.easy-nav-progress-grow {
+  animation: easyNavProgressGrow 10s var(--ease-out-paper) both;
+}
+.easy-nav-progress-done {
+  animation: easyNavProgressDone var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) both;
+}
+
+/* 视觉隐藏、读屏可读 —— 只给状态区域的文案用(NavigationProgress 的 label)。 */
+.easy-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Mobile drawer backdrop + panel.
+   浮层类的时长先读 --easy-motion-duration(组件 motion={{ duration }} 写在节点上),缺省走 token;
+   入场 fill `backwards`(播完不留 transform),退场保留 `both`(停在终态直到 JS 卸载)。 */
+.easy-drawer-backdrop-enter {
+  animation: easyDrawerBackdropIn var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) backwards;
+}
+.easy-drawer-backdrop-exit {
+  animation: easyDrawerBackdropOut var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) both;
+}
+.easy-drawer-panel-enter {
+  animation: easyDrawerPanelIn var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) backwards;
+}
+.easy-drawer-panel-exit {
+  animation: easyDrawerPanelOut var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) both;
+}
+
+/* Toast enter/exit — replaces motion/react in Toaster */
+.easy-toast-enter {
+  animation: easyToastIn var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) backwards;
+}
+.easy-toast-exit {
+  animation: easyToastOut var(--easy-motion-duration, var(--duration-fast)) var(--ease-out-paper) both;
+}
+
+/* PopoverSurface enter/exit — MOTION.state / --duration-fast (no motion/react) */
+.easy-popover-enter {
+  animation: easyPopoverIn var(--easy-motion-duration, var(--duration-fast)) var(--ease-out-paper) backwards;
+}
+.easy-popover-exit {
+  animation: easyPopoverOut var(--easy-motion-duration, var(--duration-fast)) var(--ease-out-paper) both;
+  pointer-events: none;
+}
+@keyframes easyPopoverIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes easyPopoverOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+
+/* Dialog overlay + panel — MOTION.dialog / --duration-dialog (no motion/react) */
+.easy-dialog-overlay-enter {
+  animation: easyDialogOverlayIn var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) backwards;
+}
+.easy-dialog-overlay-exit {
+  animation: easyDialogOverlayOut var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) both;
+}
+.easy-dialog-panel-enter {
+  animation: easyDialogPanelIn var(--easy-motion-duration, var(--duration-dialog)) var(--ease-pop) backwards;
+}
+.easy-dialog-panel-exit {
+  animation: easyDialogPanelOut var(--easy-motion-duration, var(--duration-dialog)) var(--ease-pop) both;
+}
+@keyframes easyDialogOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes easyDialogOverlayOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes easyDialogPanelIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes easyDialogPanelOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* CollapseReveal — height via grid 0fr/1fr, no motion/react */
+.easy-collapse {
+  display: grid;
+  transition:
+    grid-template-rows var(--duration-page) var(--ease-out-paper),
+    opacity var(--duration-page) var(--ease-out-paper);
+}
+.easy-collapse-closed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.easy-collapse-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.easy-collapse > .easy-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+/* 展开时不裁剪(焦点环 / 扩出的点击热区),只在收起过渡中裁剪:胶囊等带外扩热区的行级退场用 */
+.easy-collapse-overflow-open.easy-collapse-open > .easy-collapse-inner {
+  overflow: visible;
+  /* 不再是滚动容器后自动最小宽度 = 内容的 min-content(长标签撑出行);显式 0 让网格项可收缩,内层的 truncate 才生效 */
+  min-width: 0;
+}
+
+/* CollapsibleRail — docked side panel, width 0 ↔ --easy-rail-width (set inline from the
+   `width` prop). Width uses the same ease-in-out as the sidebar collapse; the content box keeps
+   its full width and stays anchored to the docked edge, so it slides out instead of reflowing. */
+.easy-rail {
+  display: flex;
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+  width: var(--easy-rail-width);
+  transition:
+    width var(--duration-base) var(--ease-press),
+    opacity var(--duration-base) var(--ease-out-paper);
+}
+.easy-rail-left {
+  justify-content: flex-start;
+}
+.easy-rail-right {
+  justify-content: flex-end;
+}
+.easy-rail-open {
+  opacity: 1;
+}
+.easy-rail-closed {
+  width: 0;
+  opacity: 0;
+}
+.easy-rail > .easy-rail-inner {
+  flex: none;
+  width: var(--easy-rail-width);
+  min-height: 0;
+}
+
+/* SlideOver from the right — mirrors the left .easy-drawer-panel-* pair (--duration-base) */
+.easy-drawer-panel-enter-right {
+  animation: easyDrawerPanelInRight var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) backwards;
+}
+.easy-drawer-panel-exit-right {
+  animation: easyDrawerPanelOutRight var(--easy-motion-duration, var(--duration-base)) var(--ease-out-paper) both;
+}
+@keyframes easyDrawerPanelInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes easyDrawerPanelOutRight {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+/* TabSwitch — enter replay on keep-mounted tab bodies (navigation spec via --easy-motion-*; fallback --duration-fast).
+   forward = new tab is after the previous one (slides in from the right), backward = before.
+   Fill mode `backwards` (not `both`): a retained transform would turn the panel into the
+   containing block of every fixed / sticky descendant after the animation ends. */
+.easy-tab-switch-enter-forward {
+  animation: easyTabSwitchInForward var(--easy-motion-duration, var(--duration-fast)) var(--easy-motion-ease, var(--ease-out-paper)) backwards;
+}
+.easy-tab-switch-enter-backward {
+  animation: easyTabSwitchInBackward var(--easy-motion-duration, var(--duration-fast)) var(--easy-motion-ease, var(--ease-out-paper)) backwards;
+}
+.easy-tab-switch-enter-fade {
+  animation: fadeIn var(--easy-motion-duration, var(--duration-fast)) var(--easy-motion-ease, var(--ease-out-paper)) backwards;
+}
+/* 位移取 --easy-motion-distance(TabSwitch 把 navigation 规格写在面板自身上;DESIGN-SPEC 1.7 navigation 位移 0 = 只淡入),
+   宿主要滑动传 motion={{ distance: 12 }};未写变量(宿主直接用类)时回退历史 12px。 */
+@keyframes easyTabSwitchInForward {
+  from { opacity: 0; transform: translateX(var(--easy-motion-distance, 12px)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes easyTabSwitchInBackward {
+  from { opacity: 0; transform: translateX(calc(-1 * var(--easy-motion-distance, 12px))); }
+  to { opacity: 1; transform: none; }
+}
+
+/* AsyncStateTransition crossfade (MOTION.state / --duration-fast);ValueSwap 共用同一组先出后入类与时序(swap-sequence.ts) */
+.easy-async-state,
+.easy-value-swap {
+  transition: opacity var(--duration-fast) var(--ease-out-paper);
+}
+.easy-async-state-out,
+.easy-value-swap-out {
+  opacity: 0;
+}
+.easy-async-state-in,
+.easy-value-swap-in {
+  opacity: 1;
+  animation: fadeIn var(--duration-fast) var(--ease-out-paper) both;
+}
+.easy-async-state-steady,
+.easy-value-swap-steady {
+  opacity: 1;
+}
+
+/* KeyedCrossfade 重叠交叉淡入淡出(state 档):层放在内层舞台(外层承载宿主 className / 内边距),舞台只由当前层撑开,退场层绝对定位叠在上方淡出后卸载。
+   入场 fill-mode 用 backwards(不是 both):保留的 opacity:1 会压住随后切到退场类时的淡出。 */
+.easy-keyed-crossfade-stage {
+  position: relative;
+}
+/* 交叉期间裁掉比新层高的旧层(不盖住下方内容);播完即去掉,阴影 / 焦点环恢复。
+   lockHeight 时舞台已取两层中较高者,无需裁:不裁,图表溢出 SVG 的焦点环 / 标注照常显示。 */
+.easy-keyed-crossfade-stage[data-crossfading]:not([data-lock-height]) {
+  overflow: hidden;
+}
+.easy-keyed-crossfade-layer {
+  transition: opacity var(--duration-fast) var(--ease-out-paper);
+}
+.easy-keyed-crossfade-enter {
+  animation: fadeIn var(--duration-fast) var(--ease-out-paper) backwards;
+}
+.easy-keyed-crossfade-exit {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 减少动态兜底保持无层 + !important:压过 EasyUI 动效类;antd 自己的 !important 过渡在 @layer antd 中反而更高(重要声明层序反转),由 EasyAntdConfig 在减少动态时关闭 antd motion 处理。 */
+@media (prefers-reduced-motion: reduce) {
+  /* 全局兜底:中和 transition(如 Button 的颜色 / 位移过渡)与关键帧,但不动 transform
+     —— transform 被用于静态定位(-translate-x/y-1/2 居中、active:translate-y-px),清零会错位。 */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-tree-row-in,
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-ticker,
+  .animate-shimmer,
+  .animate-spin,
+  .animate-pulse,
+  .easy-nav-panel-enter-right,
+  .easy-nav-panel-enter-left,
+  .easy-nav-progress-grow,
+  .easy-nav-progress-done,
+  .easy-drawer-backdrop-enter,
+  .easy-drawer-backdrop-exit,
+  .easy-drawer-panel-enter,
+  .easy-drawer-panel-exit,
+  .easy-drawer-panel-enter-right,
+  .easy-drawer-panel-exit-right,
+  .easy-toast-enter,
+  .easy-toast-exit,
+  .easy-tab-switch-enter-forward,
+  .easy-tab-switch-enter-backward,
+  .easy-tab-switch-enter-fade,
+  .easy-popover-enter,
+  .easy-popover-exit,
+  .easy-dialog-overlay-enter,
+  .easy-dialog-overlay-exit,
+  .easy-dialog-panel-enter,
+  .easy-dialog-panel-exit,
+  .easy-async-state-in,
+  .easy-value-swap-in,
+  .easy-keyed-crossfade-enter,
+  .easy-fade-up,
+  .easy-pop-in,
+  .easy-success-check,
+  .easy-success-check-circle,
+  .easy-success-check-mark {
+    animation: none !important;
+  }
+  .easy-success-check-circle,
+  .easy-success-check-mark {
+    stroke-dashoffset: 0 !important;
+  }
+  .easy-lift,
+  .easy-lift:hover,
+  .easy-lift:focus-visible {
+    transform: none !important;
+    transition: none !important;
+  }
+  .easy-collapse,
+  .easy-rail {
+    transition: none !important;
+  }
+  .easy-async-state-out,
+  .easy-async-state-in,
+  .easy-async-state-steady {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}
+
+/* 可复用表面类 —— 进 components 层:工具类(shadow-overlay、rounded-*、悬停阴影……)
+   不用 `!` 就能覆盖;antd 在更低的 antd 层,不受影响。 */
+@layer components {
+  /* Card surface */
+  .paper-card {
+    background: rgb(var(--paper));
+    border: 1px solid rgb(var(--hairline));
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Eyebrow label — the small line above a page / dialog title. Callers pass real,
+     translated copy here ("访问设置", "身份与权限"), so:
+     - no `text-transform: uppercase`: it does nothing to CJK and shouts in Latin;
+     - no `letter-spacing`: spreading the glyphs apart only makes a CJK line harder to scan;
+     - 12px, not 11px: same floor as field labels/hints (see field.tsx).
+     Weight + `--ink-faint` carry the hierarchy against the title below it. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgb(var(--ink-faint));
+  }
+}
+
+/* ===== WORKSPACE — 工作区容器 + ws-* 变体(见 docs/WORKSPACE.md) =====
+   页面内容按「工作区」(AppShell 的 <main> 内容盒)宽度自适应,不按视口。
+   EasyUI Dialog 面板的正文与页脚(各自一个容器)、antd Modal / Drawer 正文也是工作区容器(尺寸 = 对话框)。
+   阈值 = 旧视口断点在旧 240px 侧栏下给出的内容宽度;须与 src/breakpoints.ts 的
+   BREAKPOINTS_REM.workspace 一致(breakpoints.test.ts 核对)。变体按升序声明:后声明者在层叠中胜出。
+   注意:容器元素会成为 position: fixed 后代的包含块,需视口定位的浮层请 portal 到 body。 */
+.easy-workspace,
+.ant-modal-body,
+.ant-drawer-body {
+  container: workspace / inline-size;
+}
+
+@custom-variant ws-sm {
+  @container workspace (width >= 30rem) {
+    @slot;
+  }
+}
+@custom-variant ws-md {
+  @container workspace (width >= 40rem) {
+    @slot;
+  }
+}
+@custom-variant ws-lg {
+  @container workspace (width >= 44rem) {
+    @slot;
+  }
+}
+@custom-variant ws-xl {
+  @container workspace (width >= 60rem) {
+    @slot;
+  }
+}
+@custom-variant ws-2xl {
+  @container workspace (width >= 75rem) {
+    @slot;
+  }
+}
+/* ===== /WORKSPACE ===== */
+
+/* StatCard 页脚趋势图列:只拿涨跌 / 说明剩下的宽度(收缩权重 100,挤时它先让),自身是尺寸容器;
+   让到窄于整条折线(6rem = 96px)就把折线藏掉 —— 不让 Sparkline 压住 Delta。见 src/primitives/stat-card.tsx。 */
+.easy-stat-trend {
+  flex: 0 100 6rem;
+  container: easy-stat-trend / inline-size;
+}
+@container easy-stat-trend (width < 6rem) {
+  .easy-stat-trend > * {
+    display: none;
+  }
+}
+
+/* DescriptionList:按名值清单自己的宽度排两列,不按工作区 —— 放在 1/3 宽侧栏卡片里的清单
+   工作区再宽也只排一列(否则「甲方（总厂）」这类名折行、整块排成棋盘)。外包一层 .easy-dl 尺寸容器
+   (容器查询不能作用于自身)。dl-row = 清单 ≥ 18rem 时规格表每格名值左右排,dl-hrow = 清单 ≥ 21rem 时横排清单名左值右,
+   dl-2col = 清单 ≥ 32rem 时(名上值下 / 规格表)两列,dl-h2col = 清单 ≥ 44rem 时横排清单两列;
+   须与 src/breakpoints.ts 的 BREAKPOINTS_REM.descriptionList* 一致(breakpoints.test.ts 核对)。变体按升序声明。
+   见 src/primitives/description-list.tsx。 */
+.easy-dl {
+  container: easy-dl / inline-size;
+}
+@custom-variant dl-row {
+  @container easy-dl (width >= 18rem) {
+    @slot;
+  }
+}
+@custom-variant dl-hrow {
+  @container easy-dl (width >= 21rem) {
+    @slot;
+  }
+}
+@custom-variant dl-2col {
+  @container easy-dl (width >= 32rem) {
+    @slot;
+  }
+}
+@custom-variant dl-h2col {
+  @container easy-dl (width >= 44rem) {
+    @slot;
+  }
+}
+
+/* Field `labelPlacement="start"`:字段根(.easy-field-start)是尺寸容器,按字段**自身**宽决定标签并排还是回落到上方 ——
+   放不下「最宽标签列 10rem + 列间距 0.75rem + 控件列最小宽 6.5rem」就整行堆叠,控件列不会被标签列挤没(Ant Design 窄了改纵向同理)。
+   field-cols = 工作区不是手机宽度(≥ ws-sm)且字段宽 ≥ 17.25rem;容器查询不能作用于自身,所以只用在字段根的子节点上。
+   须与 src/breakpoints.ts 的 BREAKPOINTS_REM.fieldStartTwoColumns 一致(breakpoints.test.ts 核对)。
+   见 src/primitives/field-views.tsx。 */
+.easy-field-start {
+  container: easy-field / inline-size;
+}
+@custom-variant field-cols {
+  @container workspace (width >= 30rem) {
+    @container easy-field (width >= 17.25rem) {
+      @slot;
+    }
+  }
+}
+
+/* ===== SIDEBAR — 可收起侧栏(200px ⇄ 64px 窄轨,见 src/shell/Sidebar.tsx) =====
+   整段保持无层:宽度 / 显隐状态机要压过侧栏内部节点上的 w-* / opacity 工具类。
+   宽度只走 --easy-sidebar-w;水合前 data-sidebar-state="auto",48–80rem 视口直接画成窄轨
+   (断点写 rem,与 Tailwind md / xl 及 PHONE_MEDIA_QUERY / SIDEBAR_NARROW_QUERY 同随默认字号缩放),
+   所以 SSR 首屏不跳。transition 只在水合后一帧(data-ready)且未要求减少动态时开启。 */
+.easy-sidebar {
+  --easy-sidebar-w: 200px;
+  width: var(--easy-sidebar-w);
+  overflow: visible; /* 底部用户 / 通知弹层可能伸出侧栏右侧 */
+}
+.easy-sidebar[data-sidebar-state="collapsed"] {
+  --easy-sidebar-w: 64px;
+}
+.easy-sidebar[data-animating] {
+  overflow: hidden; /* 宽度动画期间裁掉固定 200px 的展开层 */
+}
+
+/* 两层都贴左;宽度扣掉 1px 右边框,滚动条紧贴边框。
+   变可见:visibility 立即切(焦点马上能落到新出现的按钮上);变隐藏:等淡出结束再切。 */
+.easy-sidebar-expanded { width: 199px; }
+.easy-sidebar-rail { width: 63px; visibility: hidden; opacity: 0; }
+.easy-sidebar[data-sidebar-state="collapsed"] .easy-sidebar-expanded { visibility: hidden; opacity: 0; }
+.easy-sidebar[data-sidebar-state="collapsed"] .easy-sidebar-rail { visibility: visible; opacity: 1; }
+
+/* 常驻页脚槽(用户 + 通知):展开 = 200px 一行 + 顶部浅分隔线;收起 = 64px 居中竖排 */
+.easy-sidebar-footer {
+  width: 199px;
+  /* 展开态是确定的长度(内容高 + 内边距 0.5rem×2 + 1px 分隔线),收起态 auto:有了确定的起止值,下方的高度过渡才会触发。
+     内容高由页脚槽实测写进 --easy-sidebar-footer-content-h(行高低不一时底部不留空);
+     实测前(服务端首帧)按 --easy-sidebar-footer-rows × 2.5rem 估算 */
+  height: calc(var(--easy-sidebar-footer-content-h, calc(var(--easy-sidebar-footer-rows, 1) * 2.5rem)) + 1rem + 1px);
+  padding: 0.5rem;
+  border-top: 1px solid rgb(var(--hairline-soft));
+}
+.easy-sidebar[data-sidebar-state="collapsed"] .easy-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 63px;
+  height: auto;
+  padding: 0 0 0.5rem;
+  border-top-color: transparent;
+}
+
+/* 嵌套 @media 表达 48rem ≤ 宽 < 80rem,与 SIDEBAR_NARROW_QUERY 精确互补。用 Level 3 语法
+   (不用范围写法)是为了让 JS 与 CSS 共用同一条、各引擎都能解析的查询字符串。完整布局仍以
+   Tailwind v4 浏览器支持为下限(Chrome 111 / Safari 16.4 / Firefox 128):max-md: 是 Level 4、ws-* 依赖容器查询。 */
+@media (min-width: 48rem) {
+  @media not all and (min-width: 80rem) {
+    .easy-sidebar[data-sidebar-state="auto"] { --easy-sidebar-w: 64px; }
+    .easy-sidebar[data-sidebar-state="auto"] .easy-sidebar-expanded { visibility: hidden; opacity: 0; }
+    .easy-sidebar[data-sidebar-state="auto"] .easy-sidebar-rail { visibility: visible; opacity: 1; }
+    /* 水合前页脚按收起版式竖排(64px 居中);槽里此时仍是 "sidebar" 摆放的内容,
+       下面把它画成窄轨的样子(铃铛在上、只留头像),水合换成 "rail" 内容时高度一致、不跳 */
+    .easy-sidebar[data-sidebar-state="auto"] .easy-sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      width: 63px;
+      height: auto;
+      padding: 0 0 0.5rem;
+      border-top-color: transparent;
+    }
+    /* 侧栏摆放的顺序是 用户 → 铃铛,反向竖排即与窄轨同为铃铛在上 */
+    .easy-sidebar[data-sidebar-state="auto"] .easy-sidebar-footer [data-placement="sidebar"] {
+      flex-direction: column-reverse;
+      align-items: center;
+      padding-block: 0.5rem;
+    }
+    .easy-sidebar[data-sidebar-state="auto"] .easy-sidebar-footer [data-placement="sidebar"] > * {
+      flex: none;
+      width: auto;
+    }
+    .easy-sidebar[data-sidebar-state="auto"] .easy-sidebar-footer [data-placement="sidebar"] [aria-haspopup] {
+      width: 2.25rem;
+      height: 2.25rem;
+      justify-content: center;
+      padding: 0;
+    }
+    .easy-sidebar[data-sidebar-state="auto"] .easy-sidebar-footer [data-placement="sidebar"] [data-part="topbar-user-identity"] {
+      display: none;
+    }
+  }
+}
+
+/* 宿主 renderFooter 返回 null 时槽位为空:不留固定高度和分隔线。
+   特异性须高于收起态/水合前规则(0,3,0)的 padding,否则窄轨底部仍留 8px */
+.easy-sidebar[data-sidebar-state] .easy-sidebar-footer.easy-sidebar-footer:empty {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 布局宽度用标准 ease-in-out:ease-out-paper 太靠前,前一半就收完、后一半在爬 */
+  .easy-sidebar[data-ready] {
+    transition: width var(--duration-page) var(--ease-press);
+  }
+  /* 页脚在收起 / 展开一开始就换内容(一行 ⇄ 竖排),高度随宽度一起过渡而不是瞬间跳;
+     interpolate-size 让固定值 ⇄ auto 可插值,不支持的浏览器退化为直接切换 */
+  .easy-sidebar[data-ready] .easy-sidebar-footer {
+    interpolate-size: allow-keywords;
+    transition: height var(--duration-page) var(--ease-press);
+  }
+  .easy-sidebar[data-ready] .easy-sidebar-expanded,
+  .easy-sidebar[data-ready] .easy-sidebar-rail {
+    transition:
+      opacity var(--duration-base) var(--ease-out-paper),
+      visibility 0s linear var(--duration-base);
+  }
+  .easy-sidebar[data-ready]:not([data-sidebar-state="collapsed"]) .easy-sidebar-expanded,
+  .easy-sidebar[data-ready][data-sidebar-state="collapsed"] .easy-sidebar-rail {
+    transition:
+      opacity var(--duration-base) var(--ease-out-paper),
+      visibility 0s;
+  }
+}
+
+/* 头部按钮(收起 / 钉住):有悬停能力的设备上浮在头部行右端,不占品牌宽度;
+   纸色底 + 左侧短渐隐盖住截断的标题尾巴;侧栏悬停 / 内部有焦点时才露出。
+   只淡入淡出外层,按钮自己的颜色 / 底色过渡(transition-colors)不受影响。触屏设备留在文档流里常显。 */
+@media (hover: hover) {
+  .easy-sidebar-header-action {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 0.5rem 0 0.25rem;
+    background: rgb(var(--paper));
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out-paper);
+  }
+  .easy-sidebar-header-action::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 100%;
+    bottom: 0;
+    width: 1rem;
+    background: linear-gradient(to right, rgb(var(--paper) / 0), rgb(var(--paper)));
+    pointer-events: none;
+  }
+  .easy-sidebar:hover .easy-sidebar-header-action,
+  .easy-sidebar:focus-within .easy-sidebar-header-action { opacity: 1; }
+}
+
+/* 窥视浮层:从窄轨右侧轻滑出 */
+.easy-sidebar-peek {
+  animation: easySidebarPeekIn var(--duration-base) var(--ease-out-paper) both;
+}
+@keyframes easySidebarPeekIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* 导航角标(NavLink / NavPanel 的 badge,含窄轨圆点):出现 / 数值变化时轻弹一下 */
+.easy-nav-badge-pop {
+  animation: easyNavBadgePop var(--duration-base) var(--ease-pop) both;
+}
+@keyframes easyNavBadgePop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 细滚动条(侧栏导航等窄滚动区) */
+.easy-scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink) / 0.18) transparent;
+}
+.easy-scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.easy-scrollbar-thin::-webkit-scrollbar-thumb { border: 0; background: rgb(var(--ink) / 0.15); }
+.easy-scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgb(var(--ink) / 0.28); }
+
+@media (prefers-reduced-motion: reduce) {
+  .easy-sidebar,
+  .easy-sidebar-expanded,
+  .easy-sidebar-rail,
+  .easy-sidebar-header-action {
+    transition: none !important;
+  }
+  .easy-sidebar-peek,
+  .easy-nav-badge-pop {
+    animation: none !important;
+  }
+}
+/* ===== /SIDEBAR ===== */
+
+/* ===== MOTION HELPERS (Reveal / SuccessCheck / EmptyState illustration) ===== */
+/* Hover lift — cards / tiles that open something. MOTION.state / --duration-fast */
+.easy-lift {
+  transition:
+    transform var(--duration-fast) var(--ease-out-paper),
+    box-shadow var(--duration-fast) var(--ease-out-paper);
+}
+.easy-lift:hover,
+.easy-lift:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-raised);
+}
+/* Reveal enter — --duration-page;inline `--easy-delay` 做错峰(staggerDelay)。 */
+.easy-fade-up {
+  animation: easyFadeUp var(--duration-page) var(--ease-out-paper) var(--easy-delay, 0ms);
+  animation-fill-mode: backwards;
+}
+@keyframes easyFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Pop-in — EmptyState illustration etc. --duration-base / --ease-pop */
+.easy-pop-in {
+  animation: easyPopIn var(--duration-base) var(--ease-pop) backwards;
+}
+@keyframes easyPopIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+/* SuccessCheck — the circle draws over --duration-dialog, then the check over --duration-base, with a subtle pop.
+   pathLength=1 on the SVG shapes → dasharray/offset 1 works for any size. */
+.easy-success-check {
+  animation: easyPopIn var(--duration-dialog) var(--ease-pop) backwards;
+}
+.easy-success-check-circle,
+.easy-success-check-mark {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.easy-success-check-circle {
+  animation: easySuccessDraw var(--duration-dialog) var(--ease-out-paper) forwards;
+}
+.easy-success-check-mark {
+  animation: easySuccessDraw var(--duration-base) var(--ease-out-paper) var(--duration-dialog) forwards;
+}
+@keyframes easySuccessDraw {
+  to { stroke-dashoffset: 0; }
+}
+/* ===== /MOTION HELPERS ===== */
+
+/* 安全区 / 底部导航的唯一表达式。--easy-safe-bottom 在 :root 与 .easy-safe-bottom 上逐元素求值(main 内 inset 归零时随之为 0);
+   --easy-safe-bottom-viewport 只在 :root 求值一次,子孙继承算好的值(视口级,给 fixed 悬浮钮)。
+   --easy-bottom-nav-cell = BottomTabBar 格高(组件直接用它);--easy-bottom-nav-height = 格高 + border-t 1px;
+   底栏可见且贴视口底时 <html data-easy-bottom-nav>,悬浮钮据此抬高。 */
+:root,
+.easy-safe-bottom {
+  --easy-safe-bottom: max(var(--easy-safe-bottom-min, 0px), var(--easy-safe-bottom-inset, env(safe-area-inset-bottom)));
+}
+:root {
+  --easy-safe-bottom-viewport: var(--easy-safe-bottom);
+  --easy-bottom-nav-cell: 3.5rem;
+  --easy-bottom-nav-height: calc(var(--easy-bottom-nav-cell) + 1px);
+}
+:root[data-easy-bottom-nav] {
+  --easy-float-nav: var(--easy-bottom-nav-height);
+}
+/* ===== TOUCH TARGETS & SAFE AREAS(手机粗指针)=====
+   .easy-hit:粗指针(触屏)下把「命中区」补到至少 44×44px,视觉尺寸与布局不变 ——
+   放大的是透明 ::after,它不占流。细指针(鼠标)下完全不生效。
+   position: relative 只是为了给 ::after 定位;已是 absolute/fixed 的元素因为本类在
+   components 层、定位工具类在 utilities 层,工具类会压过它,::after 照样以元素自身为参照。
+   .easy-safe-bottom:贴底容器避开 Home 指示条;
+   --easy-safe-*-min 给出无安全区时的最小内边距;--easy-safe-bottom-inset 覆盖安全区本身
+   (紧凑外壳在带底栏的 main 内设为 0px:底栏已经让开 Home 指示条,main 里的吸底条不再重复留白)。 */
+@layer components {
+  @media (pointer: coarse) {
+    .easy-hit {
+      position: relative;
+    }
+    .easy-hit::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+  .easy-safe-bottom {
+    padding-bottom: var(--easy-safe-bottom);
+  }
+  /* 悬浮按钮(BackToTop / FloatAction)的底 / 右边距:基础距离(--easy-float-offset)+ 底部导航(有底栏时)+ 视口安全区。
+     安全区读 :root 上算好的 --easy-safe-bottom-viewport —— 悬浮钮按视口定位,紧凑外壳在 main 内把 inset 归零不影响它。 */
+  .easy-float-edge {
+    inset-block-end: calc(var(--easy-float-offset, 24px) + var(--easy-float-nav, 0px) + var(--easy-safe-bottom-viewport));
+    inset-inline-end: calc(24px + env(safe-area-inset-right, 0px));
+  }
+}
+/* ===== /TOUCH TARGETS & SAFE AREAS ===== */
+
+/* ===== 动效(MotionPolicy)=====
+   由 src/motion-policy.tsx 的 motionStyle() 写入 --easy-motion-duration / --easy-motion-distance / --easy-motion-ease;
+   缺省值与 DURATION.page / 8px / --ease-out-paper 一致。只动 opacity + transform;--easy-motion-delay 用于列表错峰(motionDelayMs)。
+   fill-mode 用 backwards:延迟期间保持起始(隐藏)态,播完不再留住终态,否则元素会一直是层叠上下文 / 包含块,
+   并压住内联退出样式与 .easy-lift:hover。工具类放在 components 层,宿主的 animate-none 等 utilities 可覆盖。 */
+@property --easy-motion-duration { syntax: "*"; inherits: false; }
+@property --easy-motion-distance { syntax: "*"; inherits: false; }
+@property --easy-motion-ease { syntax: "*"; inherits: false; }
+@property --easy-motion-delay { syntax: "*"; inherits: false; }
+@keyframes easy-motion-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--easy-motion-distance, 8px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes easy-motion-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes easy-motion-exit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--easy-motion-distance, 4px));
+  }
+}
+@layer components {
+  /* 服务端输出里区块与外层入场区域同时带入场类:水合前只播外层那一层(水合后 Section 自己摘类)。 */
+  .easy-motion-enter .easy-section.easy-motion-enter {
+    animation: none;
+  }
+  .easy-motion-enter {
+    animation: easy-motion-enter var(--easy-motion-duration, var(--duration-page)) var(--easy-motion-ease, var(--ease-out-paper)) backwards;
+    animation-delay: var(--easy-motion-delay, 0ms);
+  }
+  .easy-motion-fade {
+    animation: easy-motion-fade var(--easy-motion-duration, var(--duration-page)) var(--easy-motion-ease, var(--ease-out-paper)) backwards;
+    animation-delay: var(--easy-motion-delay, 0ms);
+  }
+  /* 退场:播完停在透明态(forwards),由宿主在 animationend / 兜底计时后卸载;退场期间不再拦截指针。 */
+  .easy-motion-exit {
+    animation: easy-motion-exit var(--easy-motion-duration, var(--duration-base)) var(--easy-motion-ease, var(--ease-press)) forwards;
+    pointer-events: none;
+  }
+}
+/* 减少动态:直接显示终态,不播放任何入场(无层 + !important,压过一切)。 */
+@media (prefers-reduced-motion: reduce) {
+  .easy-motion-enter,
+  .easy-motion-fade {
+    animation: none !important;
+  }
+}
+/* Timeline steps 当前步光晕:圆形图标外一圈柔和的环;data-halo="glow" 时只做不透明度的缓慢小幅呼吸
+   (不缩放、不位移、不占位),"static" / 减少动态时是静态环。 */
+@keyframes easyStepGlow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@layer components {
+  .easy-step-halo {
+    box-shadow: 0 0 0 3px rgb(var(--amber) / 0.16), 0 0 6px 1px rgb(var(--amber) / 0.12);
+    pointer-events: none;
+  }
+  .easy-step-halo[data-halo="glow"] {
+    animation: easyStepGlow 3.2s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .easy-step-halo {
+    animation: none !important;
+  }
+}
+/* ProgressBar 进行中:不确定态游动条(窄条自左向右游过轨道,cubic 缓动)与已填部分上的柔光(光带每周期扫一次,后段静止;
+   光带用白色低透明度常量 —— 填充是操作色,深色主题下纸色是深色,会变成一道阴影)。
+   只动 transform;基础态即「静态呈现」:游动条停在起点 35% 宽、柔光带在框外 —— 无动效时组件不加这两个类,
+   系统减少动态 / 级别 none 时下面的兜底再关一次。 */
+@keyframes easyProgressRunner {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+@keyframes easyProgressSheen {
+  0% { transform: translateX(-100%); }
+  55%, 100% { transform: translateX(200%); }
+}
+@layer components {
+  .easy-progress-runner {
+    animation: easyProgressRunner 1.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  .easy-progress-sheen {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.3) 50%, rgb(255 255 255 / 0) 100%);
+    transform: translateX(-100%);
+    animation: easyProgressSheen 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .easy-progress-runner,
+  .easy-progress-sheen {
+    animation: none !important;
+  }
+}
+/* ===== /动效 ===== */
+
+/* 详情卡片正文(Section)缺省内缩;直接放表格(ClientTable / DataTable 的根 data-part="table-root",含手机卡片模式)时自动出血,宿主不必逐页写 bodyFlush。 */
+[data-part="section-body"]:has(> [data-part="table-root"]) {
+  padding-inline: 0;
+}
+
+/* 列表模板贴边表面的正文区(0.87):正文区补回卡片水平内边距(`--eui-list-inset`,与筛选条同一判定,见 list-page-template.tsx),
+   汇总行 / 说明 / 空状态与筛选条左缘对齐;正文里的表格 / 卡片列表用负外边距出血回卡片内缘(`list-flush-edge` 不变)。
+   只拉「最外层」的表格:嵌在正文里另一张卡片、通栏块(CardBleed 自己出血)、表格 / 卡片列表里的不动。
+   后代选择器而不是包一层组件:KeepPreviousFrame、TabPanel、Fragment 里的表格同样命中。 */
+@layer components {
+  /* 缺省不内缩;贴边卡片表面上由正文区的工具类(`[--eui-list-inset:var(--ui-card-pad,16px)]`,utilities 层)覆盖。 */
+  [data-part="template-body"] {
+    --eui-list-inset: 0px;
+  }
+  [data-part="template-body"][data-inset] :is(.eui-table, .ant-table-wrapper, [data-part="cards-body"]) {
+    margin-inline: calc(-1 * var(--eui-list-inset, 0px));
+  }
+  /* 裸 antd `<Table>`:antd 给 `.ant-table-wrapper` 写了 `max-width: 100%`(= 正文区内容宽),出血后右侧会短 2 × inset;放开上限。 */
+  [data-part="template-body"][data-inset] .ant-table-wrapper {
+    max-width: none;
+  }
+  /* 嵌套的不出血:选择器更具体,压过上两条;revert-layer 退回 antd 层自己的取值。 */
+  [data-part="template-body"][data-inset] :is([data-part="card"], [data-bleeds], .eui-table, .ant-table-wrapper, [data-part="cards-body"]) :is(.eui-table, .ant-table-wrapper, [data-part="cards-body"]) {
+    margin-inline: revert-layer;
+    max-width: revert-layer;
+  }
+}

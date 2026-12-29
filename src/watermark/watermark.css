@@ -1,0 +1,18 @@
+/* ===== WATERMARK — 明水印覆盖层(`EasyWatermark`,见 docs/WATERMARK.md;由 easy-watermark.tsx 引入,不进 theme.css) =====
+   铺满 EasyWatermark 的包裹层(relative;包住应用外壳或打印纸面内容),不吃指针。
+   print-color-adjust 会继承:写在外层,antd 画的水印块随之按原色打印(打印文档的纸面默认省墨 economy)。 */
+.easy-watermark-visible {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+/* 隐水印覆盖层(`invisible-layers.ts` 挂在 body 下,固定铺满视口):只为屏幕截图 / 拍屏,打印不印。 */
+@media print {
+  .easy-watermark-invisible {
+    display: none !important;
+  }
+}
+/* ===== /WATERMARK ===== */

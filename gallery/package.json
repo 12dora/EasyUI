@@ -1,0 +1,24 @@
+{
+  "name": "@easy-enterprise/ui-gallery",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "playwright test",
+    "bundle": "node ./scripts/check-bundle.mjs"
+  },
+  "dependencies": {
+    "@easy-enterprise/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/vite": "4.3.2",
+    "@vitejs/plugin-react": "5.2.0",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.2",
+    "vite": "7.3.6"
+  }
+}

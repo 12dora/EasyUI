@@ -1,0 +1,140 @@
+{
+  "src/antd/entity-picker.behavior.test.tsx": {
+    "real-wait": 2
+  },
+  "src/antd/field-adapters-choice.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/antd/form-field-failure.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/antd/form-field-spike.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/antd/person-picker-display.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/data/use-optimistic-list.behavior.test.tsx": {
+    "local-shell": 1,
+    "real-wait": 1
+  },
+  "src/dingtalk/jsapi.test.ts": {
+    "real-wait": 1
+  },
+  "src/enterprise/behavior-test-utils.tsx": {
+    "real-wait": 1
+  },
+  "src/enterprise/feedback.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/enterprise/passkeys.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/enterprise/security-step-up-cancel.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/enterprise/shell-session/notification-feed.test.ts": {
+    "local-shell": 1
+  },
+  "src/errors/error-reporter.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/hotkeys/hotkeys.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/motion-abort-entry.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/motion-abort.test.ts": {
+    "local-shell": 1
+  },
+  "src/next/next-antd-provider.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/next/next-nav-link.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/next/next-router-guard.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/next/next-router.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/pdf/pdf-preview-find.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/pdf/pdf-preview-fullscreen.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/pdf/pdf-preview-reading.behavior.test.tsx": {
+    "local-shell": 2
+  },
+  "src/pdf/pdf-preview.behavior.test.tsx": {
+    "local-shell": 3
+  },
+  "src/primitives/animated-number.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/primitives/inert-siblings.test.ts": {
+    "local-shell": 1
+  },
+  "src/primitives/modal-open-watch.behavior.test.ts": {
+    "local-shell": 1
+  },
+  "src/primitives/section-nav.behavior.test.tsx": {
+    "local-shell": 3,
+    "real-wait": 25
+  },
+  "src/primitives/tab-overflow-failure.behavior.test.tsx": {
+    "local-shell": 1,
+    "real-wait": 1
+  },
+  "src/primitives/toaster-hover.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/primitives/toaster.stack.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/primitives/unsaved-changes-dialog-save.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/primitives/unsaved-changes-history.behavior.test.tsx": {
+    "real-wait": 8
+  },
+  "src/primitives/use-scroll-spy.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/print/print-document.behavior.test.tsx": {
+    "local-shell": 3
+  },
+  "src/reader/document-reader.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/reader/use-reader-hits.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/shell/navigation-progress.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/shell/use-sidebar-peek.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/table/editable-table-layout.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/templates/templates.more.behavior.test.tsx": {
+    "real-wait": 1
+  },
+  "src/upload/protected-image.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/watermark/easy-watermark.behavior.test.tsx": {
+    "local-shell": 1
+  },
+  "src/watermark/invisible-layers.behavior.test.ts": {
+    "local-shell": 1
+  },
+  "src/watermark/visible-watchdog.behavior.test.tsx": {
+    "local-shell": 1
+  }
+}

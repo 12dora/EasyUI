@@ -1,0 +1,9 @@
+/* 陈列站样式入口:与宿主 globals.css 同一顺序。
+   layers.css 必须最先:它只声明 @layer 顺序,后面的 Tailwind / antd 层才按预期叠放。 */
+@import "@easy-enterprise/ui/layers.css";
+@import "tailwindcss";
+/* 扫描组件库源码与陈列页本身,组件里的工具类才会被生成。 */
+@source "../../src";
+@source "./";
+@import "@easy-enterprise/ui/theme.css";
+@import "@easy-enterprise/ui/table.css";
